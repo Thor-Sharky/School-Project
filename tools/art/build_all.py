@@ -123,7 +123,55 @@ def build_combat_fx():
     reg.add_anim(tres, "hit", path, (32, 32), [(1, 0), (2, 0), (3, 0), (0, 0)], 14, False)
 
 
-STAGES = [build_palette, build_player, build_effects, build_combat_fx]
+def build_enemies():
+    import slime
+    import skeleton
+    # ---- slimes: one SpriteFrames per colour variant
+    for variant, colours in (("green", slime.GREEN), ("crimson", slime.CRIMSON)):
+        tres = f"res://Resources/SpriteFrames/slime_{variant}_frames.tres"
+        for name, fn, fps, loop, desc in (
+                ("idle", slime.idle, 6, True, "wobble"),
+                ("move", slime.move, 10, True, "squash, stretch, rise, apex, fall, land "
+                 "(move only on frames 1-4)"),
+                ("hurt", slime.hurt, 10, False, "white flash, squish"),
+                ("death", slime.death, 10, False, "flash, splat, droplets, dissolve")):
+            frames = fn(colours)
+            path = f"res://Assets/Sprites/Enemies/slime_{variant}_{name}.png"
+            reg.save_sheet(path, [frames], (24, 24), [name],
+                           "Anchor (bottom centre) at pixel (12, 22).", anims=[
+                               {"name": name, "desc": f"{len(frames)} frames @ {fps} fps, "
+                                f"{'loop' if loop else 'play once'} — {desc}"}])
+            reg.add_anim(tres, name, path, (24, 24), [(i, 0) for i in range(len(frames))],
+                         fps, loop)
+    # ---- skeleton
+    tres = "res://Resources/SpriteFrames/skeleton_frames.tres"
+    cell = (32, 32)
+    note = "rows: down, up, left, right. Anchor (16, 28)."
+    R = skeleton.RIG
+    for name, fn, fps, loop, durations, desc in (
+            ("idle", R.idle_frames, 4, True, None, "rattle bob"),
+            ("walk", R.walk_frames, 7, True, None, "shamble cycle"),
+            ("attack", lambda d: R.attack_frames(d, skeleton.rusty_blade), 10, False,
+             [3, 1, 1, 2], "wind-up (held 3x, telegraph), swing, strike, recover"),
+            ("hurt", R.hurt_frames, 10, False, None, "white flash, red recoil")):
+        rows = [fn(d) for d in DIRS]
+        path = f"res://Assets/Sprites/Enemies/skeleton_{name}.png"
+        reg.save_sheet(path, rows, cell, DIRS, note, anims=[
+            {"name": f"{name}_<dir>", "desc": f"{len(rows[0])} frames @ {fps} fps"
+             f"{' (frame durations ' + str(durations) + ')' if durations else ''}, "
+             f"{'loop' if loop else 'play once'} — {desc}"}])
+        for r, d in enumerate(DIRS):
+            frames = [(c, r, durations[c] if durations else 1.0) for c in range(len(rows[0]))]
+            reg.add_anim(tres, f"{name}_{d}", path, cell, frames, fps, loop)
+    path = "res://Assets/Sprites/Enemies/skeleton_death.png"
+    frames = skeleton.death_frames()
+    reg.save_sheet(path, [frames], cell, ["death"], "Anchor (16, 28).", anims=[
+        {"name": "death", "desc": "6 frames @ 9 fps, play once — flash, collapse x3, "
+         "bone pile fading"}])
+    reg.add_anim(tres, "death", path, cell, [(i, 0) for i in range(6)], 9, False)
+
+
+STAGES = [build_palette, build_player, build_effects, build_combat_fx, build_enemies]
 
 
 def main():

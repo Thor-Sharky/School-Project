@@ -25,8 +25,11 @@ Legend: [x] done and verified by a test or screenshot · [ ] not done
 - [x] Player damage, 1 s blinking invulnerability, knockback, death animation + `died` signal
 
 ## Stage 4 — Enemies & damage
-- [ ] Slime, skeleton (art + AI)
-- [ ] Health, i-frames, knockback, drops, death, game over trigger
+- [x] Slime art (green + crimson variants: idle, hop, hurt, splat death) and hop-AI with contact damage (`test_enemies`)
+- [x] Skeleton art (4-dir idle/walk/attack/hurt, bone-pile death) and chase + telegraphed melee AI
+- [x] Shared `Enemy` base: health, aggro radius, knockback w/ resistance, hurt flash, death, kill stats
+- [x] Player i-frames verified to space contact damage; `died` signal feeds game over (screen in Stage 7)
+- [ ] Loot drops (coins/hearts) — wired in Stage 6 when pickups exist
 
 ## Stage 5 — Dungeon & rooms
 - [ ] Tileset + 5 rooms with TileMapLayer

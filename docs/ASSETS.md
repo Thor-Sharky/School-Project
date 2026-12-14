@@ -89,3 +89,94 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 - Animation `idle`: frame 0
 - Animation `hit`: frames 1-3 then 0 @ 14 fps, play once — wobble
 - Notes: Frame 0 = idle. Anchor (16, 28).
+
+### `res://Assets/Sprites/Enemies/slime_green_idle.png`
+
+- Frame size: **24x24 px**, grid 4 cols x 1 rows (sheet 96x24 px)
+- Rows: row 0: idle (4 frames)
+- Animation `idle`: 4 frames @ 6 fps, loop — wobble
+- Notes: Anchor (bottom centre) at pixel (12, 22).
+
+### `res://Assets/Sprites/Enemies/slime_green_move.png`
+
+- Frame size: **24x24 px**, grid 6 cols x 1 rows (sheet 144x24 px)
+- Rows: row 0: move (6 frames)
+- Animation `move`: 6 frames @ 10 fps, loop — squash, stretch, rise, apex, fall, land (move only on frames 1-4)
+- Notes: Anchor (bottom centre) at pixel (12, 22).
+
+### `res://Assets/Sprites/Enemies/slime_green_hurt.png`
+
+- Frame size: **24x24 px**, grid 2 cols x 1 rows (sheet 48x24 px)
+- Rows: row 0: hurt (2 frames)
+- Animation `hurt`: 2 frames @ 10 fps, play once — white flash, squish
+- Notes: Anchor (bottom centre) at pixel (12, 22).
+
+### `res://Assets/Sprites/Enemies/slime_green_death.png`
+
+- Frame size: **24x24 px**, grid 6 cols x 1 rows (sheet 144x24 px)
+- Rows: row 0: death (6 frames)
+- Animation `death`: 6 frames @ 10 fps, play once — flash, splat, droplets, dissolve
+- Notes: Anchor (bottom centre) at pixel (12, 22).
+
+### `res://Assets/Sprites/Enemies/slime_crimson_idle.png`
+
+- Frame size: **24x24 px**, grid 4 cols x 1 rows (sheet 96x24 px)
+- Rows: row 0: idle (4 frames)
+- Animation `idle`: 4 frames @ 6 fps, loop — wobble
+- Notes: Anchor (bottom centre) at pixel (12, 22).
+
+### `res://Assets/Sprites/Enemies/slime_crimson_move.png`
+
+- Frame size: **24x24 px**, grid 6 cols x 1 rows (sheet 144x24 px)
+- Rows: row 0: move (6 frames)
+- Animation `move`: 6 frames @ 10 fps, loop — squash, stretch, rise, apex, fall, land (move only on frames 1-4)
+- Notes: Anchor (bottom centre) at pixel (12, 22).
+
+### `res://Assets/Sprites/Enemies/slime_crimson_hurt.png`
+
+- Frame size: **24x24 px**, grid 2 cols x 1 rows (sheet 48x24 px)
+- Rows: row 0: hurt (2 frames)
+- Animation `hurt`: 2 frames @ 10 fps, play once — white flash, squish
+- Notes: Anchor (bottom centre) at pixel (12, 22).
+
+### `res://Assets/Sprites/Enemies/slime_crimson_death.png`
+
+- Frame size: **24x24 px**, grid 6 cols x 1 rows (sheet 144x24 px)
+- Rows: row 0: death (6 frames)
+- Animation `death`: 6 frames @ 10 fps, play once — flash, splat, droplets, dissolve
+- Notes: Anchor (bottom centre) at pixel (12, 22).
+
+### `res://Assets/Sprites/Enemies/skeleton_idle.png`
+
+- Frame size: **32x32 px**, grid 4 cols x 4 rows (sheet 128x128 px)
+- Rows: row 0: down (4 frames), row 1: up (4 frames), row 2: left (4 frames), row 3: right (4 frames)
+- Animation `idle_<dir>`: 4 frames @ 4 fps, loop — rattle bob
+- Notes: rows: down, up, left, right. Anchor (16, 28).
+
+### `res://Assets/Sprites/Enemies/skeleton_walk.png`
+
+- Frame size: **32x32 px**, grid 4 cols x 4 rows (sheet 128x128 px)
+- Rows: row 0: down (4 frames), row 1: up (4 frames), row 2: left (4 frames), row 3: right (4 frames)
+- Animation `walk_<dir>`: 4 frames @ 7 fps, loop — shamble cycle
+- Notes: rows: down, up, left, right. Anchor (16, 28).
+
+### `res://Assets/Sprites/Enemies/skeleton_attack.png`
+
+- Frame size: **32x32 px**, grid 4 cols x 4 rows (sheet 128x128 px)
+- Rows: row 0: down (4 frames), row 1: up (4 frames), row 2: left (4 frames), row 3: right (4 frames)
+- Animation `attack_<dir>`: 4 frames @ 10 fps (frame durations [3, 1, 1, 2]), play once — wind-up (held 3x, telegraph), swing, strike, recover
+- Notes: rows: down, up, left, right. Anchor (16, 28).
+
+### `res://Assets/Sprites/Enemies/skeleton_hurt.png`
+
+- Frame size: **32x32 px**, grid 2 cols x 4 rows (sheet 64x128 px)
+- Rows: row 0: down (2 frames), row 1: up (2 frames), row 2: left (2 frames), row 3: right (2 frames)
+- Animation `hurt_<dir>`: 2 frames @ 10 fps, play once — white flash, red recoil
+- Notes: rows: down, up, left, right. Anchor (16, 28).
+
+### `res://Assets/Sprites/Enemies/skeleton_death.png`
+
+- Frame size: **32x32 px**, grid 6 cols x 1 rows (sheet 192x32 px)
+- Rows: row 0: death (6 frames)
+- Animation `death`: 6 frames @ 9 fps, play once — flash, collapse x3, bone pile fading
+- Notes: Anchor (16, 28).
