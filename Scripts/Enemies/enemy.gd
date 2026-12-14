@@ -127,7 +127,8 @@ func _die() -> void:
 
 
 func _drop_loot() -> void:
-	pass  # Coins/hearts are wired up with the collectibles (Stage 6).
+	Loot.drop_random(self, global_position + Vector2(0, -2), coin_drop_chance,
+			coin_drop_min, coin_drop_max, heart_drop_chance)
 
 
 # ------------------------------------------------------------- subclass hooks

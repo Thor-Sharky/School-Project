@@ -21,6 +21,33 @@ func run() -> void:
 	check(frames.has_animation("death") and frames.get_frame_count("death") == 6, "knight death 6 frames")
 	check(not frames.get_animation_loop("attack_down"), "attack does not loop")
 	check(frames.get_animation_loop("walk_down"), "walk loops")
+	_check_frames("items_frames", {"coin": [6, 16, true], "heart": [4, 16, true],
+			"key_iron": [4, 16, true], "key_gold": [4, 16, true]})
+	_check_frames("chest_frames", {"wood_closed": [1, 16, false], "wood_open": [3, 16, false],
+			"wood_opened": [1, 16, false], "ornate_closed": [1, 16, false],
+			"ornate_open": [3, 16, false], "ornate_opened": [1, 16, false]})
+	var doors := {"exit": [4, 32, true]}
+	for kind in ["iron", "gold", "gate"]:
+		doors[kind + "_closed"] = [1, 32, false]
+		doors[kind + "_open"] = [3, 32, false]
+		doors[kind + "_opened"] = [1, 32, false]
+	_check_frames("door_frames", doors)
+
+
+## spec: anim -> [frame count, square frame size, loops]
+func _check_frames(res_name: String, spec: Dictionary) -> void:
+	var frames: SpriteFrames = load("res://Resources/SpriteFrames/%s.tres" % res_name)
+	if not check(frames != null, res_name + " loads"):
+		return
+	for anim in spec:
+		var want: Array = spec[anim]
+		if not check(frames.has_animation(anim), "%s has %s" % [res_name, anim]):
+			continue
+		check_eq(frames.get_frame_count(anim), want[0], "%s/%s frame count" % [res_name, anim])
+		var tex := frames.get_frame_texture(anim, 0)
+		check(tex != null and tex.get_size() == Vector2(want[1], want[1]),
+				"%s/%s frames are %dx%d" % [res_name, anim, want[1], want[1]])
+		check_eq(frames.get_animation_loop(anim), want[2], "%s/%s loop flag" % [res_name, anim])
 
 
 func _check_all_textures(dir_path: String) -> void:

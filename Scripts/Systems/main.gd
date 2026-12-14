@@ -3,12 +3,19 @@ extends Node2D
 ## and performs room transitions (camera pan + player walks through the door).
 
 signal room_entered(room: Room)
+signal game_finished(won: bool)
 
 const TRANSITION_TIME := 0.5
+const GAME_OVER_SCENE := "res://Scenes/UI/GameOver.tscn"
+const VICTORY_SCENE := "res://Scenes/UI/Victory.tscn"
+
+## When false the end screens are not loaded (used by automated tests).
+@export var auto_advance: bool = true
 
 var rooms: Array[Room] = []
 var current_room: Room
 var transitioning: bool = false
+var finished: bool = false
 
 @onready var player: Player = $World/Player
 @onready var camera: GameCamera = $Camera
@@ -28,6 +35,8 @@ func _ready() -> void:
 	camera.snap_to_target()
 	current_room.set_active(true)
 	room_entered.emit.call_deferred(current_room)
+	player.died.connect(_on_player_died)
+	GameState.victory_reached.connect(_on_victory)
 
 
 func room_at(world_pos: Vector2) -> Room:
@@ -38,7 +47,7 @@ func room_at(world_pos: Vector2) -> Room:
 
 
 func _physics_process(_delta: float) -> void:
-	if transitioning or player.is_dead():
+	if transitioning or finished or player.is_dead():
 		return
 	if current_room.contains_point(player.global_position):
 		return
@@ -63,3 +72,34 @@ func _transition_to(next: Room) -> void:
 		player.controls_enabled = true
 	transitioning = false
 	room_entered.emit(current_room)
+
+
+# ------------------------------------------------------------------ run end
+func _on_player_died() -> void:
+	if finished:
+		return
+	finished = true
+	GameState.run_active = false
+	game_finished.emit(false)
+	get_tree().create_timer(0.9, false).timeout.connect(_go_to.bind(GAME_OVER_SCENE))
+
+
+func _on_victory() -> void:
+	if finished:
+		return
+	finished = true
+	current_room.set_active(false)
+	player.controls_enabled = false
+	player.auto_walk(Vector2.UP, 1.5, 0.45)
+	AudioManager.play_sfx("victory")
+	game_finished.emit(true)
+	get_tree().create_timer(1.2, false).timeout.connect(_go_to.bind(VICTORY_SCENE))
+
+
+func _go_to(path: String) -> void:
+	if not auto_advance or not is_inside_tree():
+		return
+	if ResourceLoader.exists(path):
+		SceneFader.change_scene(path)
+	else:
+		push_warning("End screen not built yet: " + path)

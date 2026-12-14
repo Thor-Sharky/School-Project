@@ -214,8 +214,56 @@ def build_environment():
                                       "alpha falloff. Use texture_scale 1 for crisp bands."})
 
 
+def build_items():
+    import items
+    tres = "res://Resources/SpriteFrames/items_frames.tres"
+    for name, frames, fps, desc in (
+            ("coin", items.coin_frames(), 10, "spin"),
+            ("heart", items.heart_frames(), 6, "pulse + glint"),
+            ("key_iron", items.key_frames("iron"), 6, "glint"),
+            ("key_gold", items.key_frames("gold"), 6, "glint")):
+        path = f"res://Assets/Sprites/Items/{name}.png"
+        reg.save_sheet(path, [frames], (16, 16), [name], "Pickup, anchor (8, 14).", anims=[
+            {"name": name, "desc": f"{len(frames)} frames @ {fps} fps, loop — {desc}"}])
+        reg.add_anim(tres, name, path, (16, 16), [(i, 0) for i in range(len(frames))], fps, True)
+
+    tres = "res://Resources/SpriteFrames/chest_frames.tres"
+    path = "res://Assets/Sprites/Items/chest.png"
+    reg.save_sheet(path, [items.chest_frames(False), items.chest_frames(True)], (16, 16),
+                   ["wood", "ornate"], "Anchor (8, 14).", anims=[
+                       {"name": "<kind>_closed", "desc": "frame 0"},
+                       {"name": "<kind>_open", "desc": "frames 1-3 @ 8 fps (frame 2 held 3x: "
+                        "treasure glow), play once"},
+                       {"name": "<kind>_opened", "desc": "frame 3 (empty)"}])
+    for r, kind in enumerate(("wood", "ornate")):
+        reg.add_anim(tres, f"{kind}_closed", path, (16, 16), [(0, r)], 1, False)
+        reg.add_anim(tres, f"{kind}_open", path, (16, 16), [(1, r), (2, r, 3.0), (3, r)], 8, False)
+        reg.add_anim(tres, f"{kind}_opened", path, (16, 16), [(3, r)], 1, False)
+
+    tres = "res://Resources/SpriteFrames/door_frames.tres"
+    path = "res://Assets/Sprites/Items/doors.png"
+    kinds = ("iron", "gold", "gate")
+    reg.save_sheet(path, [items.door_frames(k) for k in kinds], (32, 32), list(kinds),
+                   "Fills a 2x2-tile wall opening; origin = bottom centre of the frame.",
+                   anims=[{"name": "<kind>_closed", "desc": "frame 0"},
+                          {"name": "<kind>_open", "desc": "frames 1-3 @ 10 fps, play once — "
+                           "door slides up into the wall"},
+                          {"name": "<kind>_opened", "desc": "frame 3"}])
+    for r, kind in enumerate(kinds):
+        reg.add_anim(tres, f"{kind}_closed", path, (32, 32), [(0, r)], 1, False)
+        reg.add_anim(tres, f"{kind}_open", path, (32, 32), [(1, r), (2, r), (3, r)], 10, False)
+        reg.add_anim(tres, f"{kind}_opened", path, (32, 32), [(3, r)], 1, False)
+    path = "res://Assets/Sprites/Items/exit_stairs.png"
+    reg.save_sheet(path, [items.exit_frames()], (32, 32), ["exit"],
+                   "Exit stairway in a 2x2 wall opening; origin = bottom centre.", anims=[
+                       {"name": "exit", "desc": "4 frames @ 5 fps, loop — shimmering daylight"}])
+    reg.add_anim(tres, "exit", path, (32, 32), [(i, 0) for i in range(4)], 5, True)
+    reg.save_image("res://Assets/Sprites/UI/prompt_e.png", items.prompt_e(),
+                   "Interact prompt shown above chests.")
+
+
 STAGES = [build_palette, build_player, build_effects, build_combat_fx, build_enemies,
-          build_environment]
+          build_environment, build_items]
 
 
 def main():

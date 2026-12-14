@@ -245,3 +245,61 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 
 - Frame size: **72x72 px**, grid 1 cols x 1 rows (sheet 72x72 px)
 - Notes: PointLight2D texture: white, banded + dithered alpha falloff. Use texture_scale 1 for crisp bands.
+
+### `res://Assets/Sprites/Items/coin.png`
+
+- Frame size: **16x16 px**, grid 6 cols x 1 rows (sheet 96x16 px)
+- Rows: row 0: coin (6 frames)
+- Animation `coin`: 6 frames @ 10 fps, loop — spin
+- Notes: Pickup, anchor (8, 14).
+
+### `res://Assets/Sprites/Items/heart.png`
+
+- Frame size: **16x16 px**, grid 4 cols x 1 rows (sheet 64x16 px)
+- Rows: row 0: heart (4 frames)
+- Animation `heart`: 4 frames @ 6 fps, loop — pulse + glint
+- Notes: Pickup, anchor (8, 14).
+
+### `res://Assets/Sprites/Items/key_iron.png`
+
+- Frame size: **16x16 px**, grid 4 cols x 1 rows (sheet 64x16 px)
+- Rows: row 0: key_iron (4 frames)
+- Animation `key_iron`: 4 frames @ 6 fps, loop — glint
+- Notes: Pickup, anchor (8, 14).
+
+### `res://Assets/Sprites/Items/key_gold.png`
+
+- Frame size: **16x16 px**, grid 4 cols x 1 rows (sheet 64x16 px)
+- Rows: row 0: key_gold (4 frames)
+- Animation `key_gold`: 4 frames @ 6 fps, loop — glint
+- Notes: Pickup, anchor (8, 14).
+
+### `res://Assets/Sprites/Items/chest.png`
+
+- Frame size: **16x16 px**, grid 4 cols x 2 rows (sheet 64x32 px)
+- Rows: row 0: wood (4 frames), row 1: ornate (4 frames)
+- Animation `<kind>_closed`: frame 0
+- Animation `<kind>_open`: frames 1-3 @ 8 fps (frame 2 held 3x: treasure glow), play once
+- Animation `<kind>_opened`: frame 3 (empty)
+- Notes: Anchor (8, 14).
+
+### `res://Assets/Sprites/Items/doors.png`
+
+- Frame size: **32x32 px**, grid 4 cols x 3 rows (sheet 128x96 px)
+- Rows: row 0: iron (4 frames), row 1: gold (4 frames), row 2: gate (4 frames)
+- Animation `<kind>_closed`: frame 0
+- Animation `<kind>_open`: frames 1-3 @ 10 fps, play once — door slides up into the wall
+- Animation `<kind>_opened`: frame 3
+- Notes: Fills a 2x2-tile wall opening; origin = bottom centre of the frame.
+
+### `res://Assets/Sprites/Items/exit_stairs.png`
+
+- Frame size: **32x32 px**, grid 4 cols x 1 rows (sheet 128x32 px)
+- Rows: row 0: exit (4 frames)
+- Animation `exit`: 4 frames @ 5 fps, loop — shimmering daylight
+- Notes: Exit stairway in a 2x2 wall opening; origin = bottom centre.
+
+### `res://Assets/Sprites/UI/prompt_e.png`
+
+- Frame size: **16x16 px**, grid 1 cols x 1 rows (sheet 16x16 px)
+- Notes: Interact prompt shown above chests.

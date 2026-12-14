@@ -25,6 +25,9 @@ func _on_hurt(_hitbox: Hitbox) -> void:
 	hurtbox.invulnerable = true
 	shape.set_deferred("disabled", true)
 	remove_from_group("solid")
+	var room := _find_room()
+	if room:
+		room.clear_solid_at(global_position)
 	AudioManager.play_sfx("urn_break", 0.1)
 	FX.spawn(self, &"dust", global_position + Vector2(0, -4))
 	_drop_loot()
@@ -32,4 +35,14 @@ func _on_hurt(_hitbox: Hitbox) -> void:
 
 
 func _drop_loot() -> void:
-	pass  # wired to the Loot helper with the collectibles (Stage 6)
+	Loot.drop_random(self, global_position + Vector2(0, -2), coin_drop_chance, 1, 1,
+			heart_drop_chance)
+
+
+func _find_room() -> Room:
+	var n := get_parent()
+	while n:
+		if n is Room:
+			return n
+		n = n.get_parent()
+	return null

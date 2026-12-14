@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Items/Pickup.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Effects/light_small.png" id="2"]
+
+[node name="KeyPickup" instance=ExtResource("1")]
+kind = 2
+
+[node name="Sprite" parent="." index="1"]
+animation = &"key_iron"
+
+[node name="Glow" type="PointLight2D" parent="." index="3"]
+position = Vector2(0, -8)
+color = Color(1, 0.85, 0.5, 1)
+energy = 0.7
+texture = ExtResource("2")

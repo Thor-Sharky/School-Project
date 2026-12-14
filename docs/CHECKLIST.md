@@ -29,7 +29,7 @@ Legend: [x] done and verified by a test or screenshot · [ ] not done
 - [x] Skeleton art (4-dir idle/walk/attack/hurt, bone-pile death) and chase + telegraphed melee AI
 - [x] Shared `Enemy` base: health, aggro radius, knockback w/ resistance, hurt flash, death, kill stats
 - [x] Player i-frames verified to space contact damage; `died` signal feeds game over (screen in Stage 7)
-- [ ] Loot drops (coins/hearts) — wired in Stage 6 when pickups exist
+- [x] Loot drops (coins/hearts) — wired in Stage 6 via the `Loot` helper (`test_progression`)
 
 ## Stage 5 — Dungeon & rooms
 - [x] Tileset art: floors (+ wall shadows), brick faces with edge variants, 47-shape blob-autotile wall tops, decor, rug 9-slice
@@ -42,8 +42,18 @@ Legend: [x] done and verified by a test or screenshot · [ ] not done
 - [x] Level validation: every room reachable, no openings into the void
 
 ## Stage 6 — Collectibles & progression
-- [ ] Coins, hearts, keys, chests, locked doors, gates, exit/victory
+- [x] Item art: spinning coin, heart, iron/gold keys, wooden + ornate chests, iron/gold doors, portcullis gate, exit stairway, "E" prompt
+- [x] `Pickup` (coin / heart / key): pop-out arc with fake height, bounces off walls, never rests inside walls/props, coin magnet, hearts ignored at full HP
+- [x] `Loot` helper: enemy drops, urn drops, coin bursts; spawns into the room's y-sorted Entities
+- [x] `GameState`: coins, keys (add / has / use), victory flag + signal
+- [x] Chests: press E nearby (prompt shown), contents pop out (gold key / 15 coins / heart + 8 coins)
+- [x] Doors: iron + gold doors consume the matching key on bump, explain what they need otherwise; the gate rises when its room is cleared
+- [x] Reward key: the Slime Cavern drops the iron key at its K marker once cleared
+- [x] Exit stairway triggers victory; player death triggers game over (`game_finished` signal, end screens loaded in Stage 7)
+- [x] Full route verified headlessly: cavern key → iron door → clear hall → gate → vault gold key → gold door → exit (`test_progression`, 82 checks)
+- [x] Regression tests for the auto-generated-node-name crash (see KNOWN_BUGS #1)
 
 ## Stage 7 — UI, menus, audio, polish
 - [ ] HUD, main menu, pause, game over, victory
 - [ ] SFX + music
+- [ ] Pixel font + UI theme; restyle door messages / sign bubbles (currently default font, tinted by CanvasModulate)

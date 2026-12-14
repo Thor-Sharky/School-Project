@@ -199,6 +199,7 @@ func _build_room(spec: Dictionary) -> String:
 					"3":
 						node.set("door_type", "gate")
 
+	_assert_no_generated_names(root)
 	var packed := PackedScene.new()
 	var err := packed.pack(root)
 	assert(err == OK, "pack failed for " + spec["id"])
@@ -208,6 +209,14 @@ func _build_room(spec: Dictionary) -> String:
 	root.free()
 	print("built ", path)
 	return path
+
+
+func _assert_no_generated_names(node: Node) -> void:
+	if String(node.name).begins_with("@"):
+		push_error("auto-generated node name would be saved: %s (child of %s)" % [node.name, node.get_parent().name])
+		assert(false)
+	for child in node.get_children():
+		_assert_no_generated_names(child)
 
 
 func _layer(root: Node, layer_name: String, z: int) -> TileMapLayer:
@@ -235,6 +244,10 @@ func _spawn_entity(ch: String, x: int, y: int, parent: Node, root: Node) -> Node
 			node.position = Vector2(x * TILE + 8, y * TILE)
 		"door":
 			node.position = Vector2(x * TILE + TILE, (y + 1) * TILE)
+	# Unique, readable names. Never let Godot auto-name siblings: generated
+	# "@Type@N" names are not meant to be saved, and a saved one can collide
+	# with a name generated at runtime (e.g. dropped loot), corrupting the tree.
+	node.name = "%s_%d_%d" % [node.name, x, y]
 	parent.add_child(node)
 	node.owner = root
 	return node

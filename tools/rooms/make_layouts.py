@@ -223,7 +223,7 @@ ROOMS = [
         "signs": [
             "WASD or Arrow Keys to move.",
             "Left Click, J or Space swings your sword. Practice on the dummy!",
-            "Monsters lurk to the east. Find keys to open locked doors and ESCAPE.",
+            "Monsters lurk to the east. Press E to open chests, find keys for locked doors and ESCAPE!",
         ],
         "chests": [],
     },

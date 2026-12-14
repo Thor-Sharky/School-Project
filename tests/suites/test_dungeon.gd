@@ -16,6 +16,8 @@ func run() -> void:
 	_test_pathfinding()
 	await _test_room_cleared()
 	await unload_scene(main)
+	_test_no_generated_names()
+	await _test_reload_after_runtime_spawns()
 
 
 func _room(id: String) -> Room:
@@ -159,3 +161,38 @@ func _test_layout_connectivity() -> void:
 			queue.append(n)
 	check_eq(reached_rooms.size(), 5, "all 5 rooms reachable from the start")
 	check_eq(leaks, 0, "no walkable cell opens onto the void")
+
+
+## Regression: the room builder once saved auto-generated "@Type@N" child names.
+## Godot generates the same names for children added at runtime without a
+## uniqueness check, so dropped loot could collide with a saved node, corrupt
+## the tree and crash the next time Main was loaded.
+func _test_no_generated_names() -> void:
+	var bad: Array[String] = []
+	var dirs := ["res://Scenes"]
+	while not dirs.is_empty():
+		var dir: String = dirs.pop_back()
+		for sub in DirAccess.get_directories_at(dir):
+			dirs.append(dir.path_join(sub))
+		for f in DirAccess.get_files_at(dir):
+			if f.ends_with(".tscn") and FileAccess.get_file_as_string(dir.path_join(f)).contains("[node name=\"@"):
+				bad.append(f)
+	check(bad.is_empty(), "no scene saves auto-generated '@' node names %s" % str(bad))
+
+
+func _test_reload_after_runtime_spawns() -> void:
+	for cycle in 3:
+		var m: Node = await load_scene("res://Main.tscn")
+		var cavern: Room = null
+		for r in m.rooms:
+			if r.room_id == "Room02_SlimeCavern":
+				cavern = r
+		for i in 15:
+			cavern.entities.add_child(Node2D.new())
+		Loot.burst_coins(cavern, cavern.global_position + Vector2(300, 200), 15)
+		await wait_physics(30)
+		await unload_scene(m)
+	var final: Node = await load_scene("res://Main.tscn")
+	await wait_physics(10)
+	check_eq(final.rooms.size(), 5, "Main reloads cleanly after runtime spawns (3 cycles)")
+	await unload_scene(final)
