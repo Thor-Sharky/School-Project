@@ -50,3 +50,42 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 
 - Frame size: **16x8 px**, grid 1 cols x 1 rows (sheet 16x8 px)
 - Notes: Small drop shadow for items and slimes.
+
+### `res://Assets/Sprites/Effects/slash.png`
+
+- Frame size: **32x32 px**, grid 4 cols x 4 rows (sheet 128x128 px)
+- Rows: row 0: down (4 frames), row 1: up (4 frames), row 2: left (4 frames), row 3: right (4 frames)
+- Animation `slash_<dir>`: 4 frames @ 16 fps, play once — matches knight_attack frame-for-frame
+- Notes: Centre the sprite on the knight's sword pivot (feet - 10px). No outline.
+
+### `res://Assets/Sprites/Effects/hit_spark.png`
+
+- Frame size: **16x16 px**, grid 4 cols x 1 rows (sheet 64x16 px)
+- Rows: row 0: hit_spark (4 frames)
+- Animation `hit_spark`: 4 frames @ 20 fps, play once — impact star on a successful hit
+
+### `res://Assets/Sprites/Effects/poof.png`
+
+- Frame size: **24x24 px**, grid 6 cols x 1 rows (sheet 144x24 px)
+- Rows: row 0: poof (6 frames)
+- Animation `poof`: 6 frames @ 14 fps, play once — enemy death smoke
+
+### `res://Assets/Sprites/Effects/sparkle.png`
+
+- Frame size: **16x16 px**, grid 5 cols x 1 rows (sheet 80x16 px)
+- Rows: row 0: sparkle (5 frames)
+- Animation `sparkle`: 5 frames @ 16 fps, play once — pickup collected
+
+### `res://Assets/Sprites/Effects/dust.png`
+
+- Frame size: **16x16 px**, grid 4 cols x 1 rows (sheet 64x16 px)
+- Rows: row 0: dust (4 frames)
+- Animation `dust`: 4 frames @ 12 fps, play once — footstep / landing dust
+
+### `res://Assets/Sprites/Environment/training_dummy.png`
+
+- Frame size: **32x32 px**, grid 4 cols x 1 rows (sheet 128x32 px)
+- Rows: row 0: idle + hit (4 frames)
+- Animation `idle`: frame 0
+- Animation `hit`: frames 1-3 then 0 @ 14 fps, play once — wobble
+- Notes: Frame 0 = idle. Anchor (16, 28).

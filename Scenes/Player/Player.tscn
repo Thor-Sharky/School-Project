@@ -3,9 +3,20 @@
 [ext_resource type="Script" path="res://Scripts/Player/player.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://Resources/SpriteFrames/knight_frames.tres" id="2"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Effects/shadow.png" id="3"]
+[ext_resource type="SpriteFrames" path="res://Resources/SpriteFrames/effects_frames.tres" id="4"]
+[ext_resource type="Script" path="res://Scripts/Systems/hitbox.gd" id="5"]
+[ext_resource type="Script" path="res://Scripts/Systems/hurtbox.gd" id="6"]
+[ext_resource type="Script" path="res://Scripts/Systems/health.gd" id="7"]
 
 [sub_resource type="RectangleShape2D" id="body_shape"]
 size = Vector2(10, 6)
+
+[sub_resource type="RectangleShape2D" id="sword_shape"]
+resource_local_to_scene = true
+size = Vector2(26, 14)
+
+[sub_resource type="RectangleShape2D" id="hurt_shape"]
+size = Vector2(10, 18)
 
 [node name="Player" type="CharacterBody2D" groups=["player"]]
 collision_layer = 2
@@ -23,6 +34,36 @@ sprite_frames = ExtResource("2")
 animation = &"idle_down"
 offset = Vector2(0, -12)
 
+[node name="Slash" type="AnimatedSprite2D" parent="."]
+visible = false
+z_index = 1
+sprite_frames = ExtResource("4")
+animation = &"slash_down"
+position = Vector2(0, -10)
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -3)
 shape = SubResource("body_shape")
+
+[node name="SwordHitbox" type="Area2D" parent="."]
+position = Vector2(0, 5)
+collision_layer = 8
+collision_mask = 16
+script = ExtResource("5")
+active = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SwordHitbox"]
+shape = SubResource("sword_shape")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 32
+collision_mask = 0
+script = ExtResource("6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -10)
+shape = SubResource("hurt_shape")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("7")
+max_health = 5

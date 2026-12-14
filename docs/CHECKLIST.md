@@ -19,8 +19,10 @@ Legend: [x] done and verified by a test or screenshot · [ ] not done
 - [x] Screenshot tool (`tools/screenshot.sh`) — player verified rendering in-engine
 
 ## Stage 3 — Sword combat
-- [ ] Directional attack, cooldown, temporary hitbox
-- [ ] Slash + hit effects, screen shake
+- [x] LMB/J/Space directional attack along facing, 4-frame swing, lunge, cooldown + input buffer (`test_sword_combat`)
+- [x] Reusable `Hitbox` / `Hurtbox` / `Health` components; sword hitbox live only during strike frames
+- [x] Slash trail, hit spark, screen shake, hit-stop; training dummy target
+- [x] Player damage, 1 s blinking invulnerability, knockback, death animation + `died` signal
 
 ## Stage 4 — Enemies & damage
 - [ ] Slime, skeleton (art + AI)

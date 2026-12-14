@@ -42,6 +42,20 @@ func release(action: StringName) -> void:
 	Input.action_release(action)
 
 
+## Sends a real press + release through the input pipeline (reaches _unhandled_input).
+func tap(action: StringName) -> void:
+	var down := InputEventAction.new()
+	down.action = action
+	down.pressed = true
+	Input.parse_input_event(down)
+	await wait_frames(1)
+	var up := InputEventAction.new()
+	up.action = action
+	up.pressed = false
+	Input.parse_input_event(up)
+	await wait_frames(1)
+
+
 func release_all() -> void:
 	for a in ["move_up", "move_down", "move_left", "move_right", "attack", "interact", "pause"]:
 		Input.action_release(a)

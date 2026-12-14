@@ -90,7 +90,40 @@ def build_effects():
                    "Small drop shadow for items and slimes.")
 
 
-STAGES = [build_palette, build_player, build_effects]
+def build_combat_fx():
+    import effects
+    import props
+    tres = "res://Resources/SpriteFrames/effects_frames.tres"
+    path = "res://Assets/Sprites/Effects/slash.png"
+    rows = [[effects.slash_frame(d, i) for i in range(4)] for d in DIRS]
+    reg.save_sheet(path, rows, (32, 32), DIRS,
+                   "Centre the sprite on the knight's sword pivot (feet - 10px). No outline.",
+                   anims=[{"name": "slash_<dir>", "desc": "4 frames @ 16 fps, play once — "
+                           "matches knight_attack frame-for-frame"}])
+    reg.add_strip_anims(tres, path, (32, 32), DIRS, 4, 16, False, "slash")
+    simple = [
+        ("hit_spark", effects.hit_spark, 4, (16, 16), 20, "impact star on a successful hit"),
+        ("poof", effects.poof, 6, (24, 24), 14, "enemy death smoke"),
+        ("sparkle", effects.sparkle, 5, (16, 16), 16, "pickup collected"),
+        ("dust", effects.dust, 4, (16, 16), 12, "footstep / landing dust"),
+    ]
+    for name, fn, n, cell, fps, desc in simple:
+        path = f"res://Assets/Sprites/Effects/{name}.png"
+        reg.save_sheet(path, [[fn(i) for i in range(n)]], cell, [name], "", anims=[
+            {"name": name, "desc": f"{n} frames @ {fps} fps, play once — {desc}"}])
+        reg.add_anim(tres, name, path, cell, [(i, 0) for i in range(n)], fps, False)
+
+    tres = "res://Resources/SpriteFrames/dummy_frames.tres"
+    path = "res://Assets/Sprites/Environment/training_dummy.png"
+    reg.save_sheet(path, [props.dummy_frames()], (32, 32), ["idle + hit"],
+                   "Frame 0 = idle. Anchor (16, 28).", anims=[
+                       {"name": "idle", "desc": "frame 0"},
+                       {"name": "hit", "desc": "frames 1-3 then 0 @ 14 fps, play once — wobble"}])
+    reg.add_anim(tres, "idle", path, (32, 32), [(0, 0)], 1, False)
+    reg.add_anim(tres, "hit", path, (32, 32), [(1, 0), (2, 0), (3, 0), (0, 0)], 14, False)
+
+
+STAGES = [build_palette, build_player, build_effects, build_combat_fx]
 
 
 def main():

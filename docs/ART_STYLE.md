@@ -54,10 +54,12 @@ material; never more than one ramp step between neighbouring shading bands.
 
 ## 4. Outlines
 
-- Characters, enemies, items, props and FX: **1 px outline**, colour `0`,
+- Characters, enemies, items, props and smoke FX: **1 px outline**, colour `0`,
   4-connected, added automatically by `Canvas.outlined()` after a frame is
   composed. This guarantees every frame of every animation has identical
   outline treatment.
+- Light-based FX (sword slash, hit spark, sparkle, dust) are **not** outlined
+  so they read as light rather than objects.
 - Floor/wall tiles are **not** outlined; they use darker stone tones for
   mortar lines so tiles join seamlessly.
 

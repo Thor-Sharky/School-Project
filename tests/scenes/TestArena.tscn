@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://Scenes/Player/Player.tscn" id="1"]
 [ext_resource type="Script" path="res://Scripts/Systems/game_camera.gd" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/Environment/TrainingDummy.tscn" id="3"]
 
 [sub_resource type="RectangleShape2D" id="wall_h"]
 size = Vector2(800, 16)
@@ -79,6 +80,12 @@ y_sort_enabled = true
 
 [node name="Player" parent="Entities" instance=ExtResource("1")]
 position = Vector2(200, 200)
+
+[node name="TrainingDummy" parent="Entities" instance=ExtResource("3")]
+position = Vector2(600, 120)
+
+[node name="Effects" type="Node2D" parent="." groups=["effects_layer"]]
+z_index = 5
 
 [node name="Camera" type="Camera2D" parent="."]
 script = ExtResource("2")
