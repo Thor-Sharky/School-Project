@@ -1,0 +1,12 @@
+# Godot 4 cache / editor data
+.godot/
+/android/
+*.translation
+export_presets.cfg
+export/
+# Python
+__pycache__/
+*.pyc
+# Test / preview output
+tests/output/
+tools/art/preview/
