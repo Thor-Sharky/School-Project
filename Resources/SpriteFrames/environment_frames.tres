@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Environment/torch.png" id="1"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Environment/brazier.png" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Environment/candelabra.png" id="3"]
 
 [sub_resource type="AtlasTexture" id="atlas_1"]
 atlas = ExtResource("1")
@@ -41,6 +42,22 @@ region = Rect2(32, 0, 16, 32)
 
 [sub_resource type="AtlasTexture" id="atlas_10"]
 atlas = ExtResource("2")
+region = Rect2(48, 0, 16, 32)
+
+[sub_resource type="AtlasTexture" id="atlas_11"]
+atlas = ExtResource("3")
+region = Rect2(0, 0, 16, 32)
+
+[sub_resource type="AtlasTexture" id="atlas_12"]
+atlas = ExtResource("3")
+region = Rect2(16, 0, 16, 32)
+
+[sub_resource type="AtlasTexture" id="atlas_13"]
+atlas = ExtResource("3")
+region = Rect2(32, 0, 16, 32)
+
+[sub_resource type="AtlasTexture" id="atlas_14"]
+atlas = ExtResource("3")
 region = Rect2(48, 0, 16, 32)
 
 [resource]
@@ -84,4 +101,21 @@ animations = [{
 "loop": true,
 "name": &"brazier",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("atlas_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_14")
+}],
+"loop": true,
+"name": &"candelabra",
+"speed": 7.0
 }]

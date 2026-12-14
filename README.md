@@ -10,9 +10,10 @@ assets are used.
 
 | | |
 |---|---|
-| ![Main menu](docs/screenshots/main_menu.png) | ![HUD](docs/screenshots/hud.png) |
-| ![Combat](docs/screenshots/combat.png) | ![Treasure vault](docs/screenshots/vault.png) |
-| ![Pause menu](docs/screenshots/pause.png) | ![Victory](docs/screenshots/victory.png) |
+| ![Main menu](docs/screenshots/main_menu.png) | ![The Forgotten Cells](docs/screenshots/cells.png) |
+| ![Flooded Cistern](docs/screenshots/cistern.png) | ![Hall of Bones](docs/screenshots/hall.png) |
+| ![Combat in the Hall of Bones](docs/screenshots/combat.png) | ![Treasure vault](docs/screenshots/vault.png) |
+| ![Gate of Dawn](docs/screenshots/gate.png) | ![Pause menu](docs/screenshots/pause.png) |
 
 ## Running the game
 
@@ -39,13 +40,25 @@ locked door while carrying the matching key to open it.
 
 ## The dungeon
 
-Five handcrafted rooms:
+The dungeon is one connected building: an old sun temple that became a
+fortress and then a prison. You start in its newest, lowest level and climb
+through older and older halls to the temple's original entrance. The five
+rooms are parts of a single map, so walls and corridors continue from one
+room into the next. `docs/WORLD.md` describes the layout, the story and the
+design rules, with a picture of the whole map.
 
-1. **Forgotten Cell**: the start room, with signs explaining the controls and a training dummy.
-2. **Slime Cavern**: defeat every slime and an **Iron Key** appears. It opens the iron door.
-3. **Hall of Bones**: skeletons guard the hall. The gate to the vault only rises once all of them are defeated.
-4. **Treasure Vault**: open the chests. The ornate one holds the **Gold Key**.
-5. **Gate of Dawn**: unlock the gold door in the Hall of Bones, then climb the stairs into daylight to win.
+1. **The Forgotten Cells**: the prison where you wake. A row of cells, a guard
+   room with a training dummy, and signs that explain the controls.
+2. **Flooded Cistern**: the temple's waterworks, with brick piers, a channel
+   crossed by bridges and a storeroom. Defeat every slime and an **Iron Key**
+   appears. It opens the iron door.
+3. **Hall of Bones**: a pillared nave that became an ossuary, with skull
+   niches, an altar apse and a collapsed east end. The gate to the vault only
+   rises once every skeleton is defeated.
+4. **Treasure Vault**: an octagonal reliquary around a raised dais. Open the
+   chests. The ornate one holds the **Gold Key**.
+5. **Gate of Dawn**: unlock the gold door in the Hall of Bones, then climb the
+   grand staircase into daylight to win.
 
 Enemies sometimes drop coins and hearts, and urns can be smashed for loot.
 At the end you see your coins, the monsters you slew and your time.
@@ -68,7 +81,7 @@ Resources/
   Tilesets/               dungeon TileSet (generated)
   Themes/                 project-wide UI theme (generated)
   default_bus_layout.tres Master / Music / SFX buses
-docs/                     style guide, palette, asset + audio lists, checklist, known bugs
+docs/                     world design, style guide, palette, asset + audio lists, checklist, known bugs
 tests/                    headless test suites and screenshot helpers
 tools/                    asset, level, theme and audio generators
 ```
@@ -104,8 +117,10 @@ Every generated file can be rebuilt from source:
 | What | Command | Output |
 |---|---|---|
 | Sprites, tiles, UI art, font | `python3 tools/art/build_all.py` | `Assets/Sprites`, `Assets/Fonts`, `Resources/SpriteFrames`, `docs/ASSETS.md` |
-| Room layouts | `python3 tools/rooms/make_layouts.py` | `tools/rooms/layouts.json` |
-| TileSet, room scenes, dungeon | `godot --headless --path . -s res://tools/build_dungeon.gd` | `Resources/Tilesets`, `Scenes/Rooms` |
+| Prop scenes (columns, altar, bars...) | `python3 tools/make_prop_scenes.py` | `Scenes/Environment` |
+| Dungeon map | `python3 tools/rooms/make_layouts.py` | `tools/rooms/layouts.json`, `tools/rooms/preview.txt` |
+| TileSet, room scenes, dungeon | `godot --headless --path . -s res://tools/build_dungeon.gd` | `Resources/Tilesets`, `Scenes/Rooms` (5 rooms + `Dungeon.tscn`) |
+| Picture of the whole map | `xvfb-run -a godot --path . --rendering-driver opengl3 -s res://tools/render_map.gd -- out=map.png` | a PNG of the whole fortress |
 | UI theme | `godot --headless --path . -s res://tools/build_theme.gd` | `Resources/Themes/dungeonbound_theme.tres` |
 | Sound effects and music | `python3 tools/audio/make_audio.py` | `Assets/Audio`, `docs/AUDIO.md` |
 
@@ -127,7 +142,7 @@ tools/run_tests.sh test_ui         # a single suite
 | `test_player_movement` | 8-way movement, normalised diagonals, wall collision, animations, camera |
 | `test_sword_combat` | swing timing, hitbox windows, damage, knockback, i-frames, death |
 | `test_enemies` | slime and skeleton AI, contact damage, pathing, loot drops |
-| `test_dungeon` | rooms, transitions, active-room enemies, level validity, reload stability |
+| `test_dungeon` | rooms, transitions, active-room enemies, wall/water/platform collision, pathfinding, map connectivity (every room and object reachable), seamless walls between rooms, reload stability |
 | `test_progression` | coins, hearts, keys, chests, doors, gate, the full route to victory, game over |
 | `test_ui` | audio, music loops and cross-fades, volume settings, HUD, sign dialogue, pause menu, main menu, end screens, scene flow |
 

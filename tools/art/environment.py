@@ -8,6 +8,15 @@ Tileset atlas layout (16 columns):
   rows 4-6  wall tops: 47 blob-autotile shapes (see wall_top_map)
   row 7  floor decor overlays
   row 8  rug 9-slice
+  rows 9-14   wall faces in the other masonry styles (rough, ashlar, ancient)
+  rows 15-19  floor finishes (cobble, temple, marble, worn, earth; 0-5 plain,
+              8-13 with a wall shadow)
+  row 20  stairs (0-3), dais top (4-7) + shadowed (8-11), bridge deck (12-15)
+  row 21  dais riser          row 22  balustrade (16 masks)
+  rows 23-26  water, 16 masks x 4 animation frames
+  row 27  stone inlay (16 masks)    rows 28-29  wall-face details (upper/lower)
+  row 30  arches over passages      row 31  more floor decor
+(see architecture.py for the redesign tiles)
 A JSON map (Resources/Tilesets/tile_map.json) tells the Godot room builder
 which atlas cell to use for every case.
 """
@@ -252,11 +261,35 @@ def rug_tiles():
     return out
 
 
+def top_shadow(c):
+    """with_top_shadow for any material: darken one/two steps along each ramp."""
+    from palette import shift
+    out = c.copy()
+    for y in range(5):
+        for x in range(T):
+            amount = [2, 1, 1, 1, 1][y]
+            if y >= 2 and BAYER4[y % 4][x % 4] / 16.0 > (0.75 - (y - 2) * 0.3):
+                continue
+            ch = out.get(x, y)
+            if ch in (".", "0"):
+                continue
+            out.set(x, y, shift(ch, -amount))
+    return out
+
+
+FACE_STYLES = "rao"           # brick ("b") keeps the original rows 2-3
+FLOOR_ROWS = {"c": 15, "t": 16, "v": 17, "w": 18, "g": 19}
+
+
 def build_tileset():
     """Returns (atlas Canvas, tile_map dict)."""
-    atlas = Canvas(16 * T, 9 * T)
+    import architecture as arch
+    atlas = Canvas(16 * T, 32 * T)
     tmap = {"tile_size": T, "floor": [], "floor_cracked": [], "floor_moss": [],
-            "floor_shadow": {}, "face": {}, "wall_top": {}, "decor": {}, "rug": {}}
+            "floor_shadow": {}, "face": {}, "wall_top": {}, "decor": {}, "rug": {},
+            "face_styles": {}, "floors": {}, "stairs": {}, "dais": [], "dais_shadow": [],
+            "bridge": {}, "riser": {}, "balustrade": {}, "water": {}, "inlay": {},
+            "detail": {}, "arch": {}, "water_frames": 4}
 
     def put(tile, col, row):
         atlas.blit(tile, col * T, row * T)
@@ -291,6 +324,58 @@ def build_tileset():
         tmap["decor"][name] = put(t, i, 7)
     for i, (name, t) in enumerate(rug_tiles().items()):
         tmap["rug"][name] = put(t, i, 8)
+
+    # ---- redesign additions -------------------------------------------
+    tmap["face_styles"]["b"] = tmap["face"]
+    for si, style in enumerate(FACE_STYLES):
+        faces = {}
+        for course in (0, 1):
+            for variant in range(4):
+                for edge in range(4):
+                    t = arch.face_tile_style(style, course, edge, variant,
+                                             900 + si * 100 + course * 50 + variant * 7 + edge)
+                    faces[f"{course}_{variant}_{edge}"] = put(t, variant * 4 + edge, 9 + si * 2 + course)
+        tmap["face_styles"][style] = faces
+    makers = {"c": arch.cobble_tile, "t": arch.temple_tile, "v": arch.marble_tile,
+              "w": arch.worn_tile, "g": arch.earth_tile}
+    for mat, row in FLOOR_ROWS.items():
+        plain, shadow = [], []
+        for v in range(6):
+            t = makers[mat](v, 1000 + row * 20 + v)
+            plain.append(put(t, v, row))
+            shadow.append(put(top_shadow(t), 8 + v, row))
+        tmap["floors"][mat] = {"plain": plain, "shadow": shadow}
+    for key in range(4):
+        tmap["stairs"][str(key)] = put(arch.stairs_tile(bool(key & 1), bool(key & 2)), key, 20)
+        d = arch.dais_tile(key)
+        tmap["dais"].append(put(d, 4 + key, 20))
+        tmap["dais_shadow"].append(put(top_shadow(d), 8 + key, 20))
+        tmap["bridge"][str(key)] = put(arch.bridge_tile(bool(key & 1), bool(key & 2)), 12 + key, 20)
+        tmap["riser"][str(key)] = put(arch.riser_tile(key), key, 21)
+    for m in range(16):
+        tmap["balustrade"][str(m)] = put(arch.balustrade_tile(m), m, 22)
+        base = None
+        for f in range(4):
+            cell = put(arch.water_tile(m, f), (m % 4) * 4 + f, 23 + m // 4)
+            base = base or cell
+        tmap["water"][str(m)] = base
+        tmap["inlay"][str(m)] = put(arch.inlay_tile(m), m, 27)
+    for i, (name, d) in enumerate(arch.details().items()):
+        upper, lower = Canvas(T, T), Canvas(T, T)
+        for y in range(T):
+            for x in range(T):
+                upper.set(x, y, d.get(x, y))
+                lower.set(x, y, d.get(x, y + T))
+        tmap["detail"][name] = [put(upper, i, 28), put(lower, i, 29)]
+    face_fns = {"b": lambda course: face_tile(course, 0, 0, 600 + course * 50)}
+    for si, style in enumerate(FACE_STYLES):
+        face_fns[style] = (lambda st, k: lambda course: arch.face_tile_style(
+            st, course, 0, 0, 900 + k * 100 + course * 50))(style, si)
+    for si, style in enumerate("b" + FACE_STYLES):
+        left, right = arch.arch_tiles(face_fns[style])
+        tmap["arch"][style] = [put(left, si * 2, 30), put(right, si * 2 + 1, 30)]
+    for i, (name, t) in enumerate(arch.decor_tiles_extra().items()):
+        tmap["decor"][name] = put(t, i, 31)
     return atlas, tmap
 
 

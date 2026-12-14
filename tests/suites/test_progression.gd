@@ -131,10 +131,10 @@ func _test_wiring() -> void:
 
 func _test_coin_pickup() -> void:
 	var start := _room("Room01_Start")
-	await _warp(start, Vector2i(14, 16), true)
+	await _warp(start, Vector2i(14, 19), true)
 	var before := GameState.coins
 	var coin_count := _pickups(start, Pickup.Kind.COIN).size()
-	await _hold(&"move_right", 0.5)     # walks across the coin at (16, 16)
+	await _hold(&"move_right", 0.5)     # walks across the guard-room coin at (16, 19)
 	await wait_physics(2)
 	check_eq(GameState.coins, before + 1, "walking over a coin collects it")
 	check_eq(_pickups(start, Pickup.Kind.COIN).size(), coin_count - 1, "collected coin removed")
@@ -171,7 +171,7 @@ func _test_airborne_and_heart() -> void:
 
 func _test_loot_drops() -> void:
 	var cavern := _room("Room02_SlimeCavern")
-	await _warp(cavern, Vector2i(3, 26))
+	await _warp(cavern, Vector2i(30, 4))   # the landing, away from loot
 	var slime: Enemy = cavern.entities.get_children().filter(func(n: Node) -> bool: return n is Slime)[0]
 	slime.coin_drop_chance = 1.0
 	slime.coin_drop_min = 3
@@ -223,7 +223,7 @@ func _test_iron_door_and_reward_key() -> void:
 	var door: Node = _of_type(cavern, "res://Scripts/Items/door.gd")[0]
 	GameState.keys.clear()
 	# locked without a key
-	await _warp(cavern, Vector2i(19, 5))
+	await _warp(cavern, Vector2i(26, 4))
 	player.global_position.x = door.global_position.x
 	await _hold(&"move_up", 0.8)
 	check(not door.is_open, "iron door stays shut without a key")
@@ -265,7 +265,7 @@ func _test_gate() -> void:
 	var doors := _of_type(hall, "res://Scripts/Items/door.gd")
 	var gate: Node = doors.filter(func(d: Node) -> bool: return d.door_type == "gate")[0]
 	check(not gate.is_open and not hall.is_cleared, "gate starts sealed")
-	await _warp(hall, Vector2i(19, 5))
+	await _warp(hall, Vector2i(20, 4))
 	player.global_position.x = gate.global_position.x
 	await _hold(&"move_up", 0.8)
 	check(not gate.is_open, "gate cannot be opened by bumping")
@@ -293,7 +293,7 @@ func _test_vault_chests() -> void:
 	var coin_chest: Node = chests.filter(func(c: Node) -> bool: return c.contents == "coins")[0]
 	var heart_chest: Node = chests.filter(func(c: Node) -> bool: return c.contents == "heart")[0]
 	# interact from far away does nothing
-	await _warp(vault, Vector2i(19, 16))
+	await _warp(vault, Vector2i(21, 19))
 	await tap(&"interact")
 	check(not ornate.is_open, "interact does nothing away from chests")
 	# walk up to the ornate chest and press E
@@ -316,8 +316,8 @@ func _test_vault_chests() -> void:
 	check(GameState.has_key("gold"), "player collects the gold key")
 	check_eq(ornate.sprite.animation, &"ornate_opened", "chest shows its opened frame")
 	# coin chest: 15 coins burst out
+	await _warp(vault, Vector2i(12, 6))   # away from the skeleton's drops and the coins
 	var before := _pickups(vault, Pickup.Kind.COIN)
-	await _warp(vault, Vector2i(19, 21))
 	coin_chest.open()
 	await wait_seconds(0.4)
 	var burst := _pickups(vault, Pickup.Kind.COIN).filter(func(p: Node) -> bool: return not before.has(p))
@@ -337,7 +337,7 @@ func _test_gold_door() -> void:
 	var hall := _room("Room03_BoneHall")
 	var gold: Node = _of_type(hall, "res://Scripts/Items/door.gd").filter(func(d: Node) -> bool: return d.door_type == "gold")[0]
 	check(GameState.has_key("gold"), "holding the gold key")
-	await _warp(hall, Vector2i(59, 5))
+	await _warp(hall, Vector2i(82, 4))
 	player.global_position.x = gold.global_position.x
 	press("move_up")
 	await wait_seconds(0.8)
@@ -355,7 +355,7 @@ func _test_victory() -> void:
 	var stairs: Node = _of_type(exit_room, "res://Scripts/Items/exit_stairs.gd")[0]
 	var results := []
 	main.game_finished.connect(func(won: bool) -> void: results.append(won))
-	await _warp(exit_room, Vector2i(19, 6))
+	await _warp(exit_room, Vector2i(38, 5))
 	player.global_position.x = stairs.global_position.x
 	press("move_up")
 	await wait_seconds(1.2)

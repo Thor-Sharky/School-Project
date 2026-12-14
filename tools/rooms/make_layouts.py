@@ -56,7 +56,7 @@ ROOM_RECTS = {
 # entity type -> number of cells it covers horizontally (2-wide props are
 # anchored on the line between their two cells)
 WIDE = {"rubble_heap", "fallen_column", "weapon_rack", "table", "shelves",
-        "altar", "sarcophagus", "bench"}
+        "altar", "sarcophagus", "bench", "pier_broken", "light_shaft"}
 
 
 class Map:
@@ -165,62 +165,54 @@ class Map:
 # ============================================================ Gate of Dawn
 def gate_of_dawn(M):
     """Oldest part: the temple's original entrance. Gold door (from the Hall
-    of Bones) in the south, a ruined antechamber, then a grand staircase up
-    to the daylight exit in the north."""
+    of Bones) in the south, a ruined antechamber, then a grand staircase
+    between two raised terraces up to the daylight exit in the north."""
     M.at(44, 0)
     M.zone(0, 0, 60, 30, "o", "w")
     # ruined antechamber, entered from the gold door at (38, 28..29)
     M.carve(21, 18, 36, 10)
     M.carve(17, 21, 4, 6)                # west recess, half buried
     M.carve(38, 28, 2, 2)                # passage down to the gold door
-    M.fill(53, 18, 3, 2)                 # fallen masonry bites into the ceiling line
-    M.fill(55, 18, 2, 4)
-    M.cell(52, 27, "#"); M.cell(56, 26, "#"); M.cell(56, 27, "#")
-    # grand stair hall, north of the antechamber
-    M.carve(29, 3, 20, 15)
+    for c in ((21, 18), (21, 19), (56, 18), (56, 19), (55, 18), (52, 27), (56, 26), (56, 27)):
+        M.cell(*c, "#")                  # broken, uneven wall line
+    # grand stair hall: terraces either side of a balustraded staircase
+    M.carve(28, 3, 22, 12)
+    M.carve(33, 15, 12, 3)               # the staircase runs down into the antechamber
     M.carve(38, 1, 2, 2)                 # exit gap in the north wall
-    for y in (6, 12):                    # buttresses along both walls
-        M.pier(29, y, 2, 3)
-        M.pier(47, y, 2, 3)
-    M.paint(33, 9, 12, 7, "^")           # monumental staircase
-    M.paint(33, 3, 12, 6, "t")           # upper landing: temple slabs
+    for y in (4, 9):                     # buttresses along both side walls
+        M.pier(28, y, 1, 3)
+        M.pier(49, y, 1, 3)
+    M.paint(28, 3, 22, 12, "t")
+    M.paint(33, 9, 12, 8, "^")           # monumental staircase
+    M.fill(32, 9, 1, 6, "|")
+    M.fill(45, 9, 1, 6, "|")
     M.paint(37, 3, 4, 6, "i")            # inlaid path to the light
-    M.paint(34, 3, 1, 3, "g"); M.paint(43, 3, 1, 3, "g")
-    M.paint(30, 3, 2, 3, "g"); M.paint(46, 3, 2, 3, "g")
-    M.paint(31, 15, 2, 3, "~"); M.paint(45, 15, 2, 3, "~")
+    for c in ((29, 3), (30, 3), (29, 4), (31, 3), (47, 3), (48, 3), (48, 4), (46, 3),
+              (33, 3), (33, 4), (44, 3), (44, 4), (44, 5), (34, 3), (43, 3)):
+        M.paint(c[0], c[1], 1, 1, "g")      # earth where roots broke the floor
+    M.paint(29, 12, 3, 3, "~"); M.paint(46, 12, 3, 3, "~")
+    M.paint(33, 17, 12, 1, "w")
     # east shrine: an older side chapel, reached through an arch
-    M.carve(49, 8, 7, 7)
-    M.carve(51, 15, 3, 3)               # short passage into the antechamber
-    M.cell(51, 15, "#")
-    M.carve(52, 15, 2, 3)
-    M.paint(49, 8, 7, 7, "~")
-    M.paint(50, 9, 5, 4, "w")
-    # west terrace, a raised gallery overlooking the stairs
-    M.carve(19, 6, 10, 8)
-    M.fill(19, 6, 2, 2)
-    M.paint(21, 7, 8, 6, "t")
-    M.fill(22, 13, 6, 1, "|")            # balustrade along the terrace edge
-    M.paint(21, 13, 1, 1, "^")           # steps down at the corners
-    M.paint(28, 13, 1, 1, "^")
-    M.carve(21, 14, 8, 4)
-    M.paint(21, 14, 8, 4, "w")
+    M.carve(51, 6, 8, 7)
+    M.carve(54, 13, 2, 5)
+    M.paint(51, 6, 8, 7, "~")
+    M.paint(52, 7, 6, 4, "w")
+    M.arch(54, 16)
 
     M.ent("exit", 38, 2)
-    M.ent("light_shaft", 38, 4); M.ent("light_shaft", 40, 5)
-    M.face("ent", "torch", (32, 45), 2)
-    M.face("ent", "torch", (24, 37, 50), 17)
+    M.ent("light_shaft", 38, 4); M.ent("light_shaft", 40, 6)
+    M.face("ent", "torch", (31, 46), 2)
+    M.face("ent", "torch", (24, 50), 17)
     M.face("detail", "relief_sun", (36, 41), 2)
-    M.face("detail", "roots", (31, 47, 35, 42), 2)
-    M.face("detail", "pilaster", (33, 44), 2)
-    M.face("detail", "crack_big", (27, 46), 17)
-    M.face("detail", "roots", (22, 42), 17)
-    M.face("detail", "roots", (51, 53), 7)
-    M.face("detail", "relief_sun", (52,), 7)
-    M.face("detail", "niche_candle", (24, 27), 5)
-    M.face("detail", "pilaster", (33,), 17)
-    M.face("detail", "pilaster", (44,), 17)
-    M.ents("obelisk", ((32, 4), (46, 4)))
-    M.ents("statue_priest", ((22, 8), (27, 8)))
+    M.face("detail", "roots", (29, 48, 34, 43), 2)
+    M.face("detail", "crack_big", (27, 47), 17)
+    M.face("detail", "roots", (22, 52), 17)
+    M.face("detail", "pilaster", (32, 45), 17)
+    M.face("detail", "roots", (51, 58), 5)
+    M.face("detail", "relief_sun", (53, 56), 5)
+    M.ents("obelisk", ((31, 4), (46, 4)))
+    M.ents("statue_priest", ((30, 12), (47, 12)))
+    M.ents("urn", ((29, 9), (48, 9), (51, 12), (58, 12)))
     M.ents("column", ((26, 21), (31, 21), (46, 21), (51, 21)))
     M.ents("column_broken", ((26, 25), (51, 25)))
     M.ent("column", 31, 25); M.ent("column", 46, 25)
@@ -228,20 +220,19 @@ def gate_of_dawn(M):
     M.ent("rubble_heap", 53, 22)
     M.ent("rubble_heap", 18, 21)
     M.ents("brazier", ((36, 27), (42, 27)))
-    M.ent("altar", 52, 9)
-    M.ents("candelabra", ((50, 9), (55, 9)))
-    M.ents("urn", ((49, 13), (55, 13), (19, 10), (19, 12)))
-    M.dec("rubble", ((24, 22), (55, 25), (20, 24), (49, 18), (28, 26), (54, 20)))
-    M.dec("debris", ((25, 19), (33, 26), (44, 19), (50, 24), (23, 15), (53, 12), (35, 17)))
-    M.dec("grass", ((34, 4), (43, 5), (31, 3), (46, 3), (38, 8), (40, 7), (30, 16), (47, 16),
-                    (50, 14), (54, 8), (21, 12)))
-    M.dec("leaves", ((36, 5), (41, 4), (39, 9), (44, 11), (35, 13), (32, 8)))
+    M.ent("altar", 54, 8)
+    M.ents("candelabra", ((52, 7), (57, 7)))
+    M.dec("rubble", ((24, 22), (55, 25), (20, 24), (49, 19), (28, 26), (54, 21)))
+    M.dec("debris", ((25, 19), (33, 26), (44, 19), (50, 24), (53, 12), (35, 18), (30, 14)))
+    M.dec("grass", ((33, 4), (44, 5), (30, 3), (47, 3), (38, 8), (40, 7), (52, 11), (57, 8),
+                    (22, 26), (30, 13), (47, 14)))
+    M.dec("leaves", ((36, 5), (41, 4), (39, 9), (35, 13), (42, 15), (29, 6), (48, 7)))
     M.dec("skull", ((29, 27), (48, 19)))
-    M.dec("bones", ((23, 27), (54, 27), (24, 16)))
-    M.dec("cobweb_l", ((21, 18), (49, 8)))
-    M.dec("cobweb_r", ((55, 8),))
+    M.dec("bones", ((23, 27), (54, 27), (20, 22)))
+    M.dec("cobweb_l", ((22, 18), (51, 6)))
+    M.dec("cobweb_r", ((58, 6), (55, 19)))
     # the last guard
-    M.ents("skeleton", ((34, 11), (43, 11)))
+    M.ents("skeleton", ((35, 11), (42, 11)))
     M.ents("slime_crimson", ((27, 23), (49, 23)))
     M.ent("slime", 38, 21)
 
@@ -280,14 +271,14 @@ def vault(M):
     M.ents("statue_priest", ((9, 12), (34, 12)))
     M.ents("statue", ((18, 23), (25, 23)))
     M.ents("urn", ((2, 10), (6, 10), (37, 10), (41, 10), (18, 27), (25, 27)))
-    M.face("ent", "torch", (19, 24), 21)
+    M.ents("candelabra", ((19, 26), (24, 26)))
     M.face("ent", "banner", (21,), 3)
     M.face("ent", "torch", (16, 27), 3)
     M.face("detail", "relief_sun", (19, 23), 3)
     M.face("detail", "pilaster", (14, 29), 3)
     M.face("detail", "niche_urn", (3, 5, 38, 40), 9)
     M.face("ent", "torch", (4, 39), 9)
-    M.face("detail", "niche_candle", (8, 35), 7)
+    M.face("detail", "niche_candle", (8, 35), 8)
     M.face("detail", "relief_sun", (11, 32), 5)
     M.dec("gold_scatter", ((19, 9), (23, 10), (18, 11), (24, 11), (3, 13), (5, 13),
                            (38, 13), (41, 14), (20, 7), (22, 8)))
@@ -333,8 +324,6 @@ def bone_hall(M):
     M.fill(98, 18, 2, 3)
     M.fill(93, 13, 3, 2)
     M.cell(99, 21, "#")
-    M.carve(91, 2, 1, 1)                # (keeps the transept wall straight)
-    M.cell(91, 2, "#")
     M.paint(88, 18, 8, 8, "%")
     M.paint(4, 14, 3, 12, "%")
     # the carpet of the procession
@@ -353,7 +342,8 @@ def bone_hall(M):
         if x in (21, 51, 81):
             continue
         M.ent("column", x, 15)
-        M.ent("column", x, 24)
+        if x != 87:
+            M.ent("column", x, 24)
     M.ents("column_broken", ((93, 15), (87, 24)))
     M.ents("fallen_column", ((90, 21),))
     M.ents("rubble_heap", ((93, 17), (96, 21)))
@@ -370,16 +360,16 @@ def bone_hall(M):
                 if not (12 <= x <= 29 or 42 <= x <= 61 or 74 <= x <= 91) and x < 92]
     M.face("detail", "niche_skulls", niche_xs, 12)
     M.face("detail", "niche_skulls", (14, 17, 24, 27, 76, 79, 86, 89), 1)
-    M.face("detail", "relief_sun", (51,), 3)
-    M.face("detail", "pilaster", (47, 56), 3)
-    M.face("detail", "niche_candle", (49, 54), 3)
+    M.face("detail", "relief_sun", (51, 52), 1)
+    M.face("detail", "pilaster", (47, 56), 1)
+    M.face("detail", "niche_candle", (49, 54), 1)
     M.face("detail", "jamb_l", (19, 81), 1)
     M.face("detail", "jamb_r", (22, 84), 1)
     M.face("ent", "banner", (18, 23, 80, 85), 1)
     M.face("ent", "torch", (15, 26, 77, 88), 1)
-    M.face("ent", "torch", (7, 34, 40, 64, 70, 94), 12)
-    M.face("detail", "crack_big", (98,), 12)
-    M.face("detail", "crack_big", (95,), 17)
+    M.face("ent", "torch", (7, 34, 40, 64, 70), 12)
+    M.face("detail", "crack_big", (92,), 12)
+    M.face("detail", "crack_big", (97,), 17)
     M.face("detail", "niche_skulls", (2, 3), 15)
     # bones everywhere
     M.dec("skull_pile", ((3, 18), (3, 21), (4, 24)))
@@ -448,7 +438,7 @@ def prison(M):
     M.face("ent", "torch", (9, 21, 33), 10)
     M.face("detail", "chains_wall", (3,), 10)
     M.ent("rubble_heap", 1, 10)
-    M.dec("rubble", ((2, 12), (3, 13), (1, 11)))
+    M.dec("rubble", ((2, 12), (3, 13), (2, 13)))
     M.face("detail", "crack_big", (1,), 8)
     M.ent("sign", 7, 12, text="WASD or Arrow Keys to move.")
     # guard room: racks on the walls, a table, the dummy for practice
@@ -496,9 +486,9 @@ def cistern(M):
     M.fill(21, 6, 3, 1, "!"); M.fill(30, 6, 3, 1, "!")
     M.carve(24, 6, 6, 1)
     M.paint(24, 6, 6, 1, "^")
-    M.paint(22, 2, 10, 4, "t")
+    M.paint(21, 2, 12, 4, "t")
     # main cistern hall
-    M.carve(4, 7, 46, 18)
+    M.carve(4, 7, 46, 17)
     M.carve(0, 20, 4, 3)                 # corridor in from the cells
     # piers carrying the vault
     for x in (9, 17, 34, 42):
@@ -520,19 +510,20 @@ def cistern(M):
     M.paint(40, 18, 10, 6, "~")
     M.paint(4, 7, 4, 3, "~")
     # service corridor down to the storeroom
-    M.carve(20, 25, 2, 5)
-    M.carve(4, 28, 18, 2)
-    M.carve(4, 26, 11, 7)
-    M.paint(4, 26, 11, 7, "c")
+    M.carve(20, 24, 2, 6)
+    M.carve(15, 29, 7, 2)
+    M.carve(4, 27, 11, 6)
+    M.paint(4, 27, 11, 6, "c")
+    M.paint(15, 29, 7, 2, "c")
 
     M.door("iron", 26, 1)
     M.ent("key_spawn", 26, 10)
     M.face("ent", "torch", (23, 30), 1)
     M.face("detail", "relief_sun", (24, 29), 1)
     M.face("ent", "torch", (6, 14, 38), 6)
-    M.face("detail", "spout", (11, 20, 31), 6)
+    M.face("detail", "spout", (11, 20, 40), 6)
     M.face("detail", "crack_big", (44,), 6)
-    M.face("detail", "spout", (6,), 25)
+
     M.ents("brazier", ((22, 3), (31, 3)))
     M.ents("urn", ((5, 8), (48, 13), (32, 8)))
     M.dec("puddle", ((8, 12), (30, 13), (14, 21), (36, 22), (46, 22), (22, 20)))
@@ -541,21 +532,21 @@ def cistern(M):
     M.dec("debris", ((41, 11), (38, 9), (43, 13)))
     M.ents("rubble_heap", ((44, 8),))
     M.ent("pier_broken", 47, 22)
-    M.dec("bones", ((35, 13), (14, 24)))
+    M.dec("bones", ((35, 13), (14, 23)))
     M.dec("skull", ((4, 23),))
     M.dec("cobweb_l", ((4, 7),))
     # storeroom
-    M.ents("shelves", ((5, 26), (9, 26)))
-    M.ents("crate", ((4, 31), (4, 32), (5, 32), (13, 26), (14, 26), (14, 27)))
+    M.ents("shelves", ((5, 27), (9, 27)))
+    M.ents("crate", ((4, 31), (4, 32), (5, 32), (13, 27), (14, 27), (14, 28)))
     M.ents("barrel", ((12, 32), (13, 32), (14, 32), (14, 31)))
-    M.ents("sacks", ((7, 32), (8, 32), (11, 26)))
-    M.ents("urn", ((4, 28), (10, 32)))
-    M.face("ent", "torch", (12,), 25)
-    M.dec("cobweb_r", ((14, 26),))
+    M.ents("sacks", ((7, 32), (8, 32), (11, 27)))
+    M.ents("urn", ((4, 29), (10, 32)))
+    M.face("ent", "torch", (8, 12), 26)
+    M.dec("cobweb_r", ((14, 29),))
     M.ents("coin", ((6, 22), (8, 30)))
     # slimes thrive in the damp
     M.ents("slime", ((9, 13), (30, 10), (12, 20), (26, 20), (38, 22)))
-    M.ent("slime_crimson", 45, 24)
+    M.ent("slime_crimson", 46, 22)
 
 
 def build():

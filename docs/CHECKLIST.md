@@ -70,6 +70,18 @@ Legend: [x] done and verified by a test or screenshot · [ ] not done
 - [x] Screenshots of every screen reviewed (`tools/screenshot.sh` + `tests/shots/ui.gd`)
 - [x] README with run instructions, controls, structure, pipelines and tests
 
+## Redesign — architecture & world building
+- [x] Inspected the old rooms and listed what made them feel artificial: plain rectangles, the same wall everywhere, symmetric block pillars, a rug in every centre, evenly spread props, bare doorways, no purpose (`docs/WORLD.md`)
+- [x] One connected 104x96 map for the whole fortress (`tools/rooms/make_layouts.py`). The rooms are rectangles over it, with borders inside doorways, so walls continue across them (`test_dungeon` seam check)
+- [x] Irregular, L- and T-shaped and octagonal chambers, transepts, apse, side chapels, alcoves, vestibule, storeroom, guard post, collapsed sections
+- [x] Architectural tiles in the shared palette on the 16x16 grid: 3 new masonry styles, 5 floor finishes, stairs, dais, risers, balustrades, bridges, animated water (4 frames), stone inlay, 13 wall carvings, round arches, extra floor decor
+- [x] 18 new prop scenes (`tools/make_prop_scenes.py`): column, broken/fallen column, rubble, weapon rack, armour stand, table, shelves, sacks, altar, sarcophagus, bars (+ broken), priest statue, obelisk, broken pier, candelabra, daylight shaft
+- [x] Each room has a purpose and a story: prison, waterworks and storage, ossuary nave, reliquary, temple entrance. The masonry ages the further up you climb
+- [x] Lintels and arches on a y-sorted Overhead layer; water, risers and balustrades on a colliding Structures layer; both are part of the enemy A* grid (`test_dungeon`)
+- [x] Layout validator: no entity or decor off the floor or overlapping, a single start, rooms at least one screen big. Flood fill: every room, enemy, pickup, chest, sign and door is reachable (`test_dungeon`)
+- [x] Gameplay kept: same rooms, keys, doors, enemy counts per room, transitions, tutorial signs. Full route verified (`test_progression`, 83 checks). All 698 checks pass
+- [x] In-game screenshots of every area and the main menu reviewed; README screenshots and `docs/screenshots/map.png` regenerated
+
 ## Not done / possible extensions
 - Not listened to on real speakers in this environment (no audio device in the container): sounds were checked numerically (levels, DC offset, clicks, loop seams) and through the engine's playback state.
 - Fullscreen toggle and a physical gamepad were not tested (headless / virtual display only); keyboard navigation of every menu is tested.

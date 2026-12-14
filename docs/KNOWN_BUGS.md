@@ -10,7 +10,10 @@ Severity: **critical** (blocks play) · **major** · **minor** · **cosmetic**
 | 4 | minor | **fixed** (Stage 7) | "ObjectDB instances leaked at exit" for sounds still playing when the game quit. `AudioManager.release_all()` stops and drops every stream before quitting (Quit buttons, window close, test runner). |
 | 5 | minor (tooling) | **fixed** (Stage 7) | The test runner hung instead of failing when a suite had a parse error. It now reports the suite as a failure and exits with code 1 (verified by a deliberate parse error). |
 | 6 | cosmetic | **fixed** (Stage 7) | 9-slice panel centres showed big blocks (a dither pattern stretched by the 9-slice); slider tracks were invisible (zero content height). Panel centre is now flat; slider styles have 3 px content margins. |
+| 7 | minor (tooling) | **fixed** (redesign) | `build_dungeon.gd` looked up wall-top atlas cells with `Array.has()` on JSON arrays, which hold floats, so the check could miss. It now keys a dictionary by `Vector2i`. |
+| 8 | minor (tests) | **fixed** (redesign) | Two progression tests failed on the new map because the warp points stood next to loot: the coin magnet collected a coin mid-count. The warps now use clear spots: the cistern landing and the vault's north side. |
 
 ## Limitations (not bugs)
+- Walking through an arched doorway or a door, the knight is mostly hidden for about a third of a second while under the lintel. This is intended: the doorway is drawn as a thick wall above the player. The arch opening is transparent, so the feet stay visible.
 - Audio could not be heard in the build container (no sound device); it was verified numerically and via engine state only.
 - Fullscreen and physical gamepads were not tested in this environment.

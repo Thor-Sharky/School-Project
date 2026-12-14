@@ -1,11 +1,20 @@
 extends SceneTree
 ## Builds the dungeon from data:
-##   1. Resources/Tilesets/dungeon_tileset.tres   (TileSet + wall collision)
-##   2. Scenes/Rooms/<RoomId>.tscn               (TileMapLayers + entities)
-##   3. Scenes/Rooms/Dungeon.tscn                 (all rooms at their offsets)
+##   1. Resources/Tilesets/dungeon_tileset.tres   (TileSet, collision, animated water)
+##   2. Scenes/Rooms/<RoomId>.tscn               (tile layers + entities of one room)
+##   3. Scenes/Rooms/Dungeon.tscn                 (all rooms at their positions)
 ## Usage: godot --headless --path . -s res://tools/build_dungeon.gd
 ## Inputs: Resources/Tilesets/tile_map.json (from tools/art/build_all.py)
 ##         tools/rooms/layouts.json         (from tools/rooms/make_layouts.py)
+##
+## The layout is ONE map of the whole fortress. Every room is a rectangle of
+## it; tiles are chosen from the GLOBAL neighbourhood, so walls, water and
+## floors continue seamlessly across room borders.
+##
+## Layers of a room (z): Floor -10, Rugs -9 (carpets, inlays), Structures -8
+## (water, dais risers, balustrades: solid), Decor -8, Walls -7 (solid),
+## WallDetail -6 (carvings on wall faces), Overhead (arches and lintels over
+## passages, y-sorted with the entities so the player walks behind them).
 
 const TILE := 16
 const ATLAS := "res://Assets/Sprites/Environment/dungeon_tiles.png"
@@ -13,58 +22,80 @@ const TILE_MAP_JSON := "res://Resources/Tilesets/tile_map.json"
 const LAYOUTS_JSON := "res://tools/rooms/layouts.json"
 const TILESET_PATH := "res://Resources/Tilesets/dungeon_tileset.tres"
 const ROOM_SCRIPT := "res://Scripts/Systems/room.gd"
+const WATER_FPS := 5.0
 
-const WALL_CHARS := "#tf"
-const DOOR_CHARS := "123E"
-const DECOR_CHARS := {"o": "bones", "x": "skull", "q": "puddle", "g": "grate",
-	"z": "rubble", "y": "gold_scatter"}
-
-## marker -> [scene path, placement] ; placement: floor | wall | door
+const ENV := "res://Scenes/Environment/"
+## entity type -> [scene, placement]; placement: floor | wide | wall | door
 const ENTITY_SCENES := {
-	"s": ["res://Scenes/Enemies/Slime.tscn", "floor"],
-	"S": ["res://Scenes/Enemies/Slime.tscn", "floor"],
-	"k": ["res://Scenes/Enemies/Skeleton.tscn", "floor"],
-	"D": ["res://Scenes/Environment/TrainingDummy.tscn", "floor"],
-	"n": ["res://Scenes/Environment/Sign.tscn", "floor"],
-	"b": ["res://Scenes/Environment/Barrel.tscn", "floor"],
-	"c": ["res://Scenes/Environment/Crate.tscn", "floor"],
-	"u": ["res://Scenes/Environment/Urn.tscn", "floor"],
-	"B": ["res://Scenes/Environment/Brazier.tscn", "floor"],
-	"T": ["res://Scenes/Environment/Statue.tscn", "floor"],
-	"t": ["res://Scenes/Environment/Torch.tscn", "wall"],
-	"f": ["res://Scenes/Environment/Banner.tscn", "wall"],
-	"$": ["res://Scenes/Items/Coin.tscn", "floor"],
-	"h": ["res://Scenes/Items/HeartPickup.tscn", "floor"],
-	"C": ["res://Scenes/Items/Chest.tscn", "floor"],
-	"G": ["res://Scenes/Items/Chest.tscn", "floor"],
-	"1": ["res://Scenes/Items/Door.tscn", "door"],
-	"2": ["res://Scenes/Items/Door.tscn", "door"],
-	"3": ["res://Scenes/Items/Door.tscn", "door"],
-	"E": ["res://Scenes/Items/ExitStairs.tscn", "door"],
+	"slime": ["res://Scenes/Enemies/Slime.tscn", "floor"],
+	"slime_crimson": ["res://Scenes/Enemies/Slime.tscn", "floor"],
+	"skeleton": ["res://Scenes/Enemies/Skeleton.tscn", "floor"],
+	"dummy": [ENV + "TrainingDummy.tscn", "floor"],
+	"sign": [ENV + "Sign.tscn", "floor"],
+	"barrel": [ENV + "Barrel.tscn", "floor"],
+	"crate": [ENV + "Crate.tscn", "floor"],
+	"urn": [ENV + "Urn.tscn", "floor"],
+	"brazier": [ENV + "Brazier.tscn", "floor"],
+	"statue": [ENV + "Statue.tscn", "floor"],
+	"statue_priest": [ENV + "StatuePriest.tscn", "floor"],
+	"obelisk": [ENV + "Obelisk.tscn", "floor"],
+	"column": [ENV + "Column.tscn", "floor"],
+	"column_broken": [ENV + "ColumnBroken.tscn", "floor"],
+	"armor_stand": [ENV + "ArmorStand.tscn", "floor"],
+	"sacks": [ENV + "Sacks.tscn", "floor"],
+	"candelabra": [ENV + "Candelabra.tscn", "floor"],
+	"bars": [ENV + "Bars.tscn", "floor"],
+	"bars_broken": [ENV + "BarsBroken.tscn", "floor"],
+	"fallen_column": [ENV + "FallenColumn.tscn", "wide"],
+	"rubble_heap": [ENV + "RubbleHeap.tscn", "wide"],
+	"weapon_rack": [ENV + "WeaponRack.tscn", "wide"],
+	"table": [ENV + "Table.tscn", "wide"],
+	"shelves": [ENV + "Shelves.tscn", "wide"],
+	"altar": [ENV + "Altar.tscn", "wide"],
+	"sarcophagus": [ENV + "Sarcophagus.tscn", "wide"],
+	"pier_broken": [ENV + "PierBroken.tscn", "wide"],
+	"light_shaft": [ENV + "LightShaft.tscn", "wide"],
+	"torch": [ENV + "Torch.tscn", "wall"],
+	"banner": [ENV + "Banner.tscn", "wall"],
+	"coin": ["res://Scenes/Items/Coin.tscn", "floor"],
+	"heart": ["res://Scenes/Items/HeartPickup.tscn", "floor"],
+	"chest": ["res://Scenes/Items/Chest.tscn", "floor"],
+	"chest_ornate": ["res://Scenes/Items/Chest.tscn", "floor"],
+	"door": ["res://Scenes/Items/Door.tscn", "door"],
+	"exit": ["res://Scenes/Items/ExitStairs.tscn", "door"],
 }
 
 var tmap: Dictionary
 var tileset: TileSet
-var skipped: Dictionary = {}
+var rows: Array = []
+var mats: Array = []
+var styles: Array = []
+var map_w := 0
+var map_h := 0
+var lintels: Dictionary = {}    # cell -> true: cells drawn as wall on the Overhead layer
 
 
 func _initialize() -> void:
 	tmap = _read_json(TILE_MAP_JSON)
 	tileset = _build_tileset()
 	var layouts: Dictionary = _read_json(LAYOUTS_JSON)
-	var room_paths: Array = []
+	var m: Dictionary = layouts["map"]
+	rows = m["rows"]
+	mats = m["materials"]
+	styles = m["styles"]
+	map_w = int(m["size"][0])
+	map_h = int(m["size"][1])
+	_collect_lintels(layouts)
+	var paths: Array = []
 	for spec in layouts["rooms"]:
-		room_paths.append(_build_room(spec))
-	_build_dungeon(layouts["rooms"], room_paths)
-	if not skipped.is_empty():
-		print("Skipped markers without scenes yet: ", skipped)
+		paths.append(_build_room(spec, layouts))
+	_build_dungeon(layouts["rooms"], paths)
 	print("Dungeon build complete.")
 	quit()
 
 
 func _read_json(path: String) -> Variant:
-	var text := FileAccess.get_file_as_string(path)
-	var data = JSON.parse_string(text)
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	assert(data != null, "could not parse " + path)
 	return data
 
@@ -84,120 +115,189 @@ func _build_tileset() -> TileSet:
 	src.texture = load(ATLAS)
 	src.texture_region_size = Vector2i(TILE, TILE)
 	ts.add_source(src, 0)
+
 	var solid: Dictionary = {}
-	for key in tmap["face"]:
-		solid[_v(tmap["face"][key])] = true
+	var walk: Dictionary = {}
+	for style in tmap["face_styles"]:
+		for key in tmap["face_styles"][style]:
+			solid[_v(tmap["face_styles"][style][key])] = true
 	for key in tmap["wall_top"]:
 		solid[_v(tmap["wall_top"][key])] = true
-	var all_cells: Dictionary = solid.duplicate()
-	for group in ["floor", "floor_cracked", "floor_moss"]:
-		for c in tmap[group]:
-			all_cells[_v(c)] = true
-	for group in ["floor_shadow", "decor", "rug"]:
+	for group in ["riser", "balustrade"]:
 		for key in tmap[group]:
-			all_cells[_v(tmap[group][key])] = true
+			solid[_v(tmap[group][key])] = true
+	for group in ["floor", "floor_cracked", "floor_moss", "dais", "dais_shadow"]:
+		for c in tmap[group]:
+			walk[_v(c)] = true
+	for group in ["floor_shadow", "decor", "rug", "stairs", "bridge", "inlay"]:
+		for key in tmap[group]:
+			walk[_v(tmap[group][key])] = true
+	for mat in tmap["floors"]:
+		for kind in ["plain", "shadow"]:
+			for c in tmap["floors"][mat][kind]:
+				walk[_v(c)] = true
+	var details: Dictionary = {}
+	for name in tmap["detail"]:
+		for c in tmap["detail"][name]:
+			details[_v(c)] = true
+	var tops: Dictionary = {}
+	for key in tmap["wall_top"]:
+		tops[_v(tmap["wall_top"][key])] = true
+	var arches: Dictionary = {}
+	for style in tmap["arch"]:
+		for c in tmap["arch"][style]:
+			arches[_v(c)] = true
+
 	var half := TILE * 0.5
 	var square := PackedVector2Array([Vector2(-half, -half), Vector2(half, -half),
 		Vector2(half, half), Vector2(-half, half)])
+	var all_cells: Dictionary = solid.duplicate()
+	all_cells.merge(walk)
+	all_cells.merge(details)
+	all_cells.merge(arches)
 	for cell in all_cells:
 		src.create_tile(cell)
+		var data := src.get_tile_data(cell, 0)
 		if solid.has(cell):
-			var data := src.get_tile_data(cell, 0)
 			data.add_collision_polygon(0)
 			data.set_collision_polygon_points(0, 0, square)
+		# Overhead tiles y-sort at the foot of the wall they belong to (see
+		# _overhead_layer): arches sit one row above it, lintels two.
+		if arches.has(cell):
+			data.y_sort_origin = 24
+		elif tops.has(cell):
+			data.y_sort_origin = 40
+	# animated water: 4 frames laid out to the right of each base tile
+	var frames := int(tmap["water_frames"])
+	for key in tmap["water"]:
+		var base := _v(tmap["water"][key])
+		src.create_tile(base)
+		src.set_tile_animation_frames_count(base, frames)
+		src.set_tile_animation_speed(base, WATER_FPS)
+		var data := src.get_tile_data(base, 0)
+		data.add_collision_polygon(0)
+		data.set_collision_polygon_points(0, 0, square)
 	var err := ResourceSaver.save(ts, TILESET_PATH)
 	assert(err == OK, "failed to save tileset")
 	return load(TILESET_PATH)
 
 
-# ------------------------------------------------------------------------ rooms
+# ------------------------------------------------------------------ map queries
+func _ch(x: int, y: int) -> String:
+	if x < 0 or y < 0 or x >= map_w or y >= map_h:
+		return "#"
+	return rows[y][x]
+
+
+func _mat(x: int, y: int) -> String:
+	if x < 0 or y < 0 or x >= map_w or y >= map_h:
+		return "#"
+	if _ch(x, y) == "#":
+		return "#"
+	return mats[y][x]
+
+
+func _wall(x: int, y: int) -> bool:
+	return _ch(x, y) == "#"
+
+
 func _hash(x: int, y: int, salt: int) -> int:
 	var h := (x * 73856093) ^ (y * 19349663) ^ (salt * 83492791)
 	h = (h ^ (h >> 13)) * 1274126177
 	return posmod(h ^ (h >> 16), 1000)
 
 
-func _build_room(spec: Dictionary) -> String:
-	var rows: Array = spec["rows"]
-	var mats: Array = spec["materials"]
-	var w: int = int(spec["size"][0])
-	var h: int = int(spec["size"][1])
-	var salt: int = spec["id"].hash() % 9973
-	var mossy: bool = spec["id"].contains("Slime")
+func _collect_lintels(layouts: Dictionary) -> void:
+	# Passages under an arch and doors get a lintel: the wall top drawn over
+	# the passage on the Overhead layer, so the opening reads as a doorway
+	# through a thick wall instead of a gap in it.
+	for o in layouts["overhead"]:
+		var c := _v(o["cell"])
+		for dx in 2:
+			lintels[Vector2i(c.x + dx, c.y - 1)] = true
+	for e in layouts["entities"]:
+		if e["type"] == "door":
+			var c := _v(e["cell"])
+			for dx in 2:
+				lintels[Vector2i(c.x + dx, c.y - 2)] = true
 
+
+# ------------------------------------------------------------------------ rooms
+func _build_room(spec: Dictionary, layouts: Dictionary) -> String:
+	var rect := Rect2i(int(spec["rect"][0]), int(spec["rect"][1]), int(spec["rect"][2]), int(spec["rect"][3]))
 	var root := Node2D.new()
 	root.name = spec["id"]
 	root.y_sort_enabled = true
 	root.set_script(load(ROOM_SCRIPT))
 	root.set("room_id", spec["id"])
 	root.set("display_name", spec["title"])
-	root.set("size_in_tiles", Vector2i(w, h))
+	root.set("size_in_tiles", rect.size)
 	root.set("key_spawn_id", spec.get("key_spawn", ""))
 
 	var floor_layer := _layer(root, "Floor", -10)
 	var rug_layer := _layer(root, "Rugs", -9)
+	var struct_layer := _layer(root, "Structures", -8)
+	struct_layer.collision_enabled = true
 	var decor_layer := _layer(root, "Decor", -8)
 	var wall_layer := _layer(root, "Walls", -7)
 	wall_layer.collision_enabled = true
+	var detail_layer := _layer(root, "WallDetail", -6)
 	var entities := Node2D.new()
 	entities.name = "Entities"
 	entities.y_sort_enabled = true
 	root.add_child(entities)
 	entities.owner = root
+	var over_layer := _layer(root, "Overhead", 0)
+	over_layer.y_sort_enabled = true
 
-	var is_wall := func(x: int, y: int) -> bool:
-		if x < 0 or y < 0 or x >= w or y >= h:
-			return true
-		return WALL_CHARS.contains(rows[y][x])
-	var mat := func(x: int, y: int) -> String:
-		if x < 0 or y < 0 or x >= w or y >= h:
-			return "#"
-		return mats[y][x]
+	for ly in rect.size.y:
+		for lx in rect.size.x:
+			var x := rect.position.x + lx
+			var y := rect.position.y + ly
+			var local := Vector2i(lx, ly)
+			var ch := _ch(x, y)
+			if ch == "#":
+				wall_layer.set_cell(local, 0, _wall_tile(x, y))
+				continue
+			floor_layer.set_cell(local, 0, _floor_tile(x, y))
+			var m := _mat(x, y)
+			if m == "r":
+				rug_layer.set_cell(local, 0, _rug_tile(x, y))
+			elif m == "i":
+				rug_layer.set_cell(local, 0, _inlay_tile(x, y))
+			match ch:
+				"=":
+					struct_layer.set_cell(local, 0, _water_tile(x, y))
+				"!":
+					struct_layer.set_cell(local, 0, _riser_tile(x, y))
+				"|":
+					struct_layer.set_cell(local, 0, _balustrade_tile(x, y))
+			if lintels.has(Vector2i(x, y)):
+				over_layer.set_cell(local, 0, _wall_top_tile(x, y, true))
 
-	var sign_i := 0
-	var chest_i := 0
-	for y in h:
-		for x in w:
-			var ch: String = rows[y][x]
-			var cell := Vector2i(x, y)
-			if is_wall.call(x, y):
-				wall_layer.set_cell(cell, 0, _wall_tile(x, y, is_wall, salt, mossy))
-			else:
-				floor_layer.set_cell(cell, 0, _floor_tile(x, y, mat.call(x, y), is_wall, salt))
-				if mat.call(x, y) == "r":
-					rug_layer.set_cell(cell, 0, _rug_tile(x, y, mat))
-			if DECOR_CHARS.has(ch):
-				decor_layer.set_cell(cell, 0, _v(tmap["decor"][DECOR_CHARS[ch]]))
-			elif ch == "w":
-				var side := "cobweb_l" if x < w / 2 else "cobweb_r"
-				decor_layer.set_cell(cell, 0, _v(tmap["decor"][side]))
-			elif ch == "P":
-				var m := Marker2D.new()
-				m.name = "PlayerStart"
-				m.position = Vector2(x * TILE + 8, y * TILE + 12)
-				root.add_child(m)
-				m.owner = root
-			elif ch == "K":
-				root.set("key_spawn_position", Vector2(x * TILE + 8, y * TILE + 12))
-			elif ENTITY_SCENES.has(ch):
-				var node := _spawn_entity(ch, x, y, entities, root)
-				if node == null:
-					continue
-				match ch:
-					"S":
-						node.set("crimson", true)
-					"n":
-						node.set("text", spec["signs"][sign_i])
-						sign_i += 1
-					"C", "G":
-						_configure_chest(node, spec["chests"][chest_i], ch == "G")
-						chest_i += 1
-					"1":
-						node.set("door_type", "iron")
-					"2":
-						node.set("door_type", "gold")
-					"3":
-						node.set("door_type", "gate")
+	for d in layouts["decor"]:
+		var c := _v(d["cell"])
+		if rect.has_point(c):
+			decor_layer.set_cell(c - rect.position, 0, _v(tmap["decor"][d["name"]]))
+	for d in layouts["details"]:
+		var c := _v(d["cell"])
+		var halves: Array = tmap["detail"][d["name"]]
+		for i in 2:
+			var cell := Vector2i(c.x, c.y - 1 + i)
+			if rect.has_point(cell):
+				detail_layer.set_cell(cell - rect.position, 0, _v(halves[i]))
+	for o in layouts["overhead"]:
+		var c := _v(o["cell"])
+		var pair: Array = tmap["arch"][styles[c.y][c.x - 1]]
+		for i in 2:
+			var cell := Vector2i(c.x + i, c.y)
+			if rect.has_point(cell):
+				over_layer.set_cell(cell - rect.position, 0, _v(pair[i]))
+
+	for e in layouts["entities"]:
+		var c := _v(e["cell"])
+		if rect.has_point(c):
+			_place_entity(e, c - rect.position, root, entities)
 
 	_assert_no_generated_names(root)
 	var packed := PackedScene.new()
@@ -230,90 +330,184 @@ func _layer(root: Node, layer_name: String, z: int) -> TileMapLayer:
 	return layer
 
 
-func _spawn_entity(ch: String, x: int, y: int, parent: Node, root: Node) -> Node2D:
-	var info: Array = ENTITY_SCENES[ch]
-	if not ResourceLoader.exists(info[0]):
-		skipped[ch] = skipped.get(ch, 0) + 1
-		return null
+func _place_entity(e: Dictionary, cell: Vector2i, root: Node, parent: Node) -> void:
+	var kind: String = e["type"]
+	if kind == "player_start":
+		var m := Marker2D.new()
+		m.name = "PlayerStart"
+		m.position = Vector2(cell.x * TILE + 8, cell.y * TILE + 12)
+		root.add_child(m)
+		m.owner = root
+		return
+	if kind == "key_spawn":
+		root.set("key_spawn_position", Vector2(cell.x * TILE + 8, cell.y * TILE + 12))
+		return
+	assert(ENTITY_SCENES.has(kind), "no scene for entity type " + kind)
+	var info: Array = ENTITY_SCENES[kind]
 	var scene: PackedScene = load(info[0])
 	var node: Node2D = scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 	match info[1]:
 		"floor":
-			node.position = Vector2(x * TILE + 8, y * TILE + 14)
+			node.position = Vector2(cell.x * TILE + 8, cell.y * TILE + 14)
+		"wide":
+			node.position = Vector2(cell.x * TILE + TILE, cell.y * TILE + 14)
 		"wall":
-			node.position = Vector2(x * TILE + 8, y * TILE)
+			node.position = Vector2(cell.x * TILE + 8, cell.y * TILE)
 		"door":
-			node.position = Vector2(x * TILE + TILE, (y + 1) * TILE)
+			node.position = Vector2(cell.x * TILE + TILE, (cell.y + 1) * TILE)
 	# Unique, readable names. Never let Godot auto-name siblings: generated
 	# "@Type@N" names are not meant to be saved, and a saved one can collide
 	# with a name generated at runtime (e.g. dropped loot), corrupting the tree.
-	node.name = "%s_%d_%d" % [node.name, x, y]
+	node.name = "%s_%d_%d" % [node.name, cell.x, cell.y]
 	parent.add_child(node)
 	node.owner = root
-	return node
+	match kind:
+		"slime_crimson":
+			node.set("crimson", true)
+		"sign":
+			node.set("text", e["text"])
+		"chest", "chest_ornate":
+			node.set("ornate", kind == "chest_ornate")
+			node.set("contents", e.get("item", "coins"))
+			node.set("coin_amount", int(e.get("coins", 0)))
+			node.set("key_id", e.get("key_id", ""))
+		"door":
+			node.set("door_type", e["door_type"])
 
 
-func _configure_chest(node: Node, data: Dictionary, ornate: bool) -> void:
-	node.set("ornate", ornate)
-	node.set("contents", data.get("item", "coins"))
-	node.set("coin_amount", int(data.get("coins", 0)))
-	node.set("key_id", data.get("key_id", ""))
+# ------------------------------------------------------------------ tile choice
+func _pick_variant(r: int) -> int:
+	return [0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 3, 4, 5][r % 13]
 
 
-func _floor_tile(x: int, y: int, material: String, is_wall: Callable, salt: int) -> Vector2i:
-	var r := _hash(x, y, salt)
-	var col: int
-	if material == "~" or r < 15:
-		col = 8 + (r % 2)
-	elif material == "%" or r > 975:
-		col = 6 + (r % 2)
+func _floor_tile(x: int, y: int) -> Vector2i:
+	var m := _mat(x, y)
+	var shadow := _wall(x, y - 1)
+	var r := _hash(x, y, 11)
+	match m:
+		"^":
+			var key := (1 if _mat(x - 1, y) != "^" else 0) | (2 if _mat(x + 1, y) != "^" else 0)
+			return _v(tmap["stairs"][str(key)])
+		"-":
+			var key := (1 if _ch(x - 1, y) == "=" else 0) | (2 if _ch(x + 1, y) == "=" else 0)
+			return _v(tmap["bridge"][str(key)])
+		"_":
+			return _v(tmap["dais_shadow" if shadow else "dais"][r % 4])
+		"c", "t", "v", "w", "g":
+			var set: Dictionary = tmap["floors"][m]
+			var col := _pick_variant(r)
+			return _v(set["shadow" if shadow else "plain"][col])
+	# flagstones (also under rugs and inlays), mossy or cracked
+	var c: int
+	if m == "~" or r < 15:
+		c = 8 + (r % 2)
+	elif m == "%" or r > 975:
+		c = 6 + (r % 2)
 	else:
-		var pick := r % 14   # weights: 0x5 1x3 2x2 3x2 4x1 5x1
-		col = [0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 5][pick]
-	if is_wall.call(x, y - 1):
-		return _v(tmap["floor_shadow"][str(col)])
-	return Vector2i(col, 0)
+		c = [0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 3, 3, 4, 5][r % 14]
+	if shadow:
+		return _v(tmap["floor_shadow"][str(c)])
+	return Vector2i(c, 0)
 
 
-func _wall_tile(x: int, y: int, is_wall: Callable, salt: int, mossy: bool) -> Vector2i:
-	var below_open: bool = not is_wall.call(x, y + 1)
-	var below2_open: bool = not is_wall.call(x, y + 2)
+func _wall_tile(x: int, y: int) -> Vector2i:
+	var below_open := not _wall(x, y + 1)
+	var below2_open := not _wall(x, y + 2)
 	if below_open or below2_open:
 		var course := 1 if below_open else 0
 		var edge := 0
-		if not is_wall.call(x - 1, y):
+		if not _wall(x - 1, y):
 			edge |= 1
-		if not is_wall.call(x + 1, y):
+		if not _wall(x + 1, y):
 			edge |= 2
-		var r := _hash(x, y, salt + 7)
+		var style: String = styles[y][x]
+		var r := _hash(x, y, 7)
 		var variant := 0
-		if mossy and r < 250:
+		var moss_chance: int = {"b": 220, "o": 200, "a": 50, "r": 60}[style]
+		if r < moss_chance:
 			variant = 3
-		elif r < 70:
-			variant = 3
-		elif r < 150:
+		elif r < moss_chance + 90:
 			variant = 2
-		elif r < 450:
+		elif r < moss_chance + 400:
 			variant = 1
-		return _v(tmap["face"]["%d_%d_%d" % [course, variant, edge]])
+		return _v(tmap["face_styles"][style]["%d_%d_%d" % [course, variant, edge]])
+	return _wall_top_tile(x, y, false)
+
+
+func _wall_top_tile(x: int, y: int, as_lintel: bool) -> Vector2i:
 	var mask := 0
 	var bits := [[0, -1, 1], [1, 0, 2], [0, 1, 4], [-1, 0, 8],
 		[1, -1, 16], [1, 1, 32], [-1, 1, 64], [-1, -1, 128]]
 	for b in bits:
-		if is_wall.call(x + b[0], y + b[1]):
+		var nx: int = x + b[0]
+		var ny: int = y + b[1]
+		var wall := _wall(nx, ny)
+		if as_lintel:
+			# the lintel continues the wall over the passage: it rests on the
+			# arch / door below and joins the lintel cell beside it
+			wall = wall or lintels.has(Vector2i(nx, ny)) or b[1] == 1
+		if wall:
 			mask |= b[2]
 	return _v(tmap["wall_top"][str(mask)])
 
 
-func _rug_tile(x: int, y: int, mat: Callable) -> Vector2i:
-	var n: bool = mat.call(x, y - 1) == "r"
-	var s: bool = mat.call(x, y + 1) == "r"
-	var wst: bool = mat.call(x - 1, y) == "r"
-	var e: bool = mat.call(x + 1, y) == "r"
+func _rug_tile(x: int, y: int) -> Vector2i:
+	var n := _mat(x, y - 1) == "r"
+	var s := _mat(x, y + 1) == "r"
+	var wst := _mat(x - 1, y) == "r"
+	var e := _mat(x + 1, y) == "r"
 	var key := ("n" if not n else ("s" if not s else "")) + ("w" if not wst else ("e" if not e else ""))
 	if key == "":
 		key = "c"
 	return _v(tmap["rug"][key])
+
+
+func _inlay_tile(x: int, y: int) -> Vector2i:
+	var mask := 0
+	if _mat(x, y - 1) != "i":
+		mask |= 1
+	if _mat(x + 1, y) != "i":
+		mask |= 2
+	if _mat(x, y + 1) != "i":
+		mask |= 4
+	if _mat(x - 1, y) != "i":
+		mask |= 8
+	return _v(tmap["inlay"][str(mask)])
+
+
+func _water_tile(x: int, y: int) -> Vector2i:
+	var mask := 0
+	if _ch(x, y - 1) != "=":
+		mask |= 1
+	if _ch(x + 1, y) != "=":
+		mask |= 2
+	if _ch(x, y + 1) != "=":
+		mask |= 4
+	if _ch(x - 1, y) != "=":
+		mask |= 8
+	return _v(tmap["water"][str(mask)])
+
+
+func _riser_tile(x: int, y: int) -> Vector2i:
+	var edge := 0
+	if not "!|".contains(_ch(x - 1, y)):
+		edge |= 1
+	if not "!|".contains(_ch(x + 1, y)):
+		edge |= 2
+	return _v(tmap["riser"][str(edge)])
+
+
+func _balustrade_tile(x: int, y: int) -> Vector2i:
+	var mask := 0
+	if "!|".contains(_ch(x, y - 1)):
+		mask |= 1
+	if "!|".contains(_ch(x + 1, y)):
+		mask |= 2
+	if "!|".contains(_ch(x, y + 1)):
+		mask |= 4
+	if "!|".contains(_ch(x - 1, y)):
+		mask |= 8
+	return _v(tmap["balustrade"][str(mask)])
 
 
 # ---------------------------------------------------------------------- dungeon
@@ -324,7 +518,7 @@ func _build_dungeon(specs: Array, paths: Array) -> void:
 	for i in specs.size():
 		var scene: PackedScene = ResourceLoader.load(paths[i], "", ResourceLoader.CACHE_MODE_REPLACE)
 		var inst: Node2D = scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
-		inst.position = Vector2(_v(specs[i]["offset"]) * TILE)
+		inst.position = Vector2(int(specs[i]["rect"][0]), int(specs[i]["rect"][1])) * TILE
 		root.add_child(inst)
 		inst.owner = root
 	var packed := PackedScene.new()

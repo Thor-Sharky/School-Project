@@ -176,10 +176,13 @@ def build_environment():
     import environment as env
     atlas, tmap = env.build_tileset()
     reg.save_image("res://Assets/Sprites/Environment/dungeon_tiles.png", atlas,
-                   "16x16 tileset atlas (16 cols x 9 rows). Row 0 floors, row 1 shadowed "
-                   "floors, rows 2-3 wall faces (col = variant*4 + edge), rows 4-6 the 47 "
-                   "blob-autotile wall tops, row 7 decor, row 8 rug 9-slice. Exact cell "
-                   "lookup in Resources/Tilesets/tile_map.json.")
+                   "16x16 tileset atlas (16 cols x 32 rows). Row 0 floors, row 1 shadowed "
+                   "floors, rows 2-3 brick wall faces (col = variant*4 + edge), rows 4-6 the 47 "
+                   "blob-autotile wall tops, row 7 decor, row 8 rug 9-slice, rows 9-14 rough/"
+                   "ashlar/ancient wall faces, rows 15-19 floor finishes, rows 20-22 stairs, "
+                   "dais, bridge, riser, balustrade, rows 23-26 animated water (4 frames), "
+                   "row 27 inlay, rows 28-29 wall carvings, row 30 arches, row 31 decor. "
+                   "Exact cell lookup in Resources/Tilesets/tile_map.json.")
     with open(os.path.join(reg.PROJECT, "Resources", "Tilesets", "tile_map.json"), "w") as f:
         json.dump(tmap, f, indent=1)
 
@@ -204,6 +207,31 @@ def build_environment():
     path = "res://Assets/Sprites/Environment/urn.png"
     reg.save_sheet(path, [[env.urn(False), env.urn(True)]], (16, 16), ["urn"],
                    "Breakable urn: frame 0 intact, frame 1 broken. Anchor (8, 14).")
+    import architecture as arch
+    path = "res://Assets/Sprites/Environment/candelabra.png"
+    reg.save_sheet(path, [arch.candelabra_frames()], (16, 32), ["candelabra"],
+                   "Iron candelabrum, anchor (8, 30).", anims=[
+                       {"name": "candelabra", "desc": "4 frames @ 7 fps, loop — candle flicker"}])
+    reg.add_anim(tres, "candelabra", path, (16, 32), [(i, 0) for i in range(4)], 7, True)
+    for name, canvas, note in (
+            ("column", arch.column(), "16x48 temple column, anchor (8, 46)."),
+            ("column_broken", arch.column_broken(), "16x32 broken column, anchor (8, 30)."),
+            ("fallen_column", arch.fallen_column(), "32x16 fallen column drums, anchor (16, 14)."),
+            ("rubble_heap", arch.rubble_heap(), "32x24 heap of fallen masonry, anchor (16, 22)."),
+            ("weapon_rack", arch.weapon_rack(), "32x32 weapon rack, anchor (16, 30)."),
+            ("armor_stand", arch.armor_stand(), "16x32 armour on a stand, anchor (8, 30)."),
+            ("table", arch.table(), "32x24 table, anchor (16, 22)."),
+            ("shelves", arch.shelves(), "32x32 storage shelves, anchor (16, 30)."),
+            ("sacks", arch.sacks(), "16x16 grain sacks, anchor (8, 14)."),
+            ("altar", arch.altar(), "32x24 stone altar, anchor (16, 22)."),
+            ("sarcophagus", arch.sarcophagus(), "32x24 sarcophagus, anchor (16, 22)."),
+            ("bars", arch.bars(), "16x32 cell bars (tile side by side), anchor (8, 30)."),
+            ("bars_broken", arch.bars_broken(), "16x32 bent, torn-out cell bars, anchor (8, 30)."),
+            ("statue_priest", arch.statue_priest(), "16x32 priest statue, anchor (8, 30)."),
+            ("obelisk", arch.obelisk(), "16x48 obelisk, anchor (8, 46)."),
+            ("pier_broken", arch.pier_broken(), "32x32 broken brick pier, anchor (16, 30)."),
+            ("light_shaft", arch.light_shaft(), "32x64 daylight beam, drawn additively.")):
+        reg.save_image(f"res://Assets/Sprites/Environment/{name}.png", canvas, note)
     for name, size in (("light_large", 192), ("light_medium", 128), ("light_small", 72)):
         p = reg.res_to_abs(f"res://Assets/Sprites/Effects/{name}.png")
         env.light_texture(size).save(p)

@@ -10,15 +10,15 @@
 y_sort_enabled = true
 
 [node name="Room01_Start" parent="." instance=ExtResource("1_w0ei2")]
-position = Vector2(0, 800)
+position = Vector2(0, 992)
 
 [node name="Room02_SlimeCavern" parent="." instance=ExtResource("2_cjbem")]
-position = Vector2(640, 800)
+position = Vector2(768, 992)
 
 [node name="Room03_BoneHall" parent="." instance=ExtResource("3_qtlv3")]
-position = Vector2(0, 384)
+position = Vector2(0, 480)
 
 [node name="Room04_Vault" parent="." instance=ExtResource("4_c2blw")]
 
 [node name="Room05_Exit" parent="." instance=ExtResource("5_q1f3b")]
-position = Vector2(640, 0)
+position = Vector2(704, 0)

@@ -22,7 +22,7 @@ func run(tree: SceneTree, scene: Node) -> void:
 			await _wait(tree, 20)
 		"dialog":
 			await _wait(tree, 10)
-			var sign: Node2D = scene.dungeon.find_child("Sign_15_6", true, false)
+			var sign: Node2D = scene.dungeon.find_child("Sign_7_12", true, false)
 			scene.player.global_position = sign.global_position + Vector2(0, 14)
 			await _wait(tree, 40)
 		"pause":

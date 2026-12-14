@@ -183,8 +183,8 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 
 ### `res://Assets/Sprites/Environment/dungeon_tiles.png`
 
-- Frame size: **256x144 px**, grid 1 cols x 1 rows (sheet 256x144 px)
-- Notes: 16x16 tileset atlas (16 cols x 9 rows). Row 0 floors, row 1 shadowed floors, rows 2-3 wall faces (col = variant*4 + edge), rows 4-6 the 47 blob-autotile wall tops, row 7 decor, row 8 rug 9-slice. Exact cell lookup in Resources/Tilesets/tile_map.json.
+- Frame size: **256x512 px**, grid 1 cols x 1 rows (sheet 256x512 px)
+- Notes: 16x16 tileset atlas (16 cols x 32 rows). Row 0 floors, row 1 shadowed floors, rows 2-3 brick wall faces (col = variant*4 + edge), rows 4-6 the 47 blob-autotile wall tops, row 7 decor, row 8 rug 9-slice, rows 9-14 rough/ashlar/ancient wall faces, rows 15-19 floor finishes, rows 20-22 stairs, dais, bridge, riser, balustrade, rows 23-26 animated water (4 frames), row 27 inlay, rows 28-29 wall carvings, row 30 arches, row 31 decor. Exact cell lookup in Resources/Tilesets/tile_map.json.
 
 ### `res://Assets/Sprites/Environment/torch.png`
 
@@ -230,6 +230,98 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 - Frame size: **16x16 px**, grid 2 cols x 1 rows (sheet 32x16 px)
 - Rows: row 0: urn (2 frames)
 - Notes: Breakable urn: frame 0 intact, frame 1 broken. Anchor (8, 14).
+
+### `res://Assets/Sprites/Environment/candelabra.png`
+
+- Frame size: **16x32 px**, grid 4 cols x 1 rows (sheet 64x32 px)
+- Rows: row 0: candelabra (4 frames)
+- Animation `candelabra`: 4 frames @ 7 fps, loop — candle flicker
+- Notes: Iron candelabrum, anchor (8, 30).
+
+### `res://Assets/Sprites/Environment/column.png`
+
+- Frame size: **16x48 px**, grid 1 cols x 1 rows (sheet 16x48 px)
+- Notes: 16x48 temple column, anchor (8, 46).
+
+### `res://Assets/Sprites/Environment/column_broken.png`
+
+- Frame size: **16x32 px**, grid 1 cols x 1 rows (sheet 16x32 px)
+- Notes: 16x32 broken column, anchor (8, 30).
+
+### `res://Assets/Sprites/Environment/fallen_column.png`
+
+- Frame size: **32x16 px**, grid 1 cols x 1 rows (sheet 32x16 px)
+- Notes: 32x16 fallen column drums, anchor (16, 14).
+
+### `res://Assets/Sprites/Environment/rubble_heap.png`
+
+- Frame size: **32x24 px**, grid 1 cols x 1 rows (sheet 32x24 px)
+- Notes: 32x24 heap of fallen masonry, anchor (16, 22).
+
+### `res://Assets/Sprites/Environment/weapon_rack.png`
+
+- Frame size: **32x32 px**, grid 1 cols x 1 rows (sheet 32x32 px)
+- Notes: 32x32 weapon rack, anchor (16, 30).
+
+### `res://Assets/Sprites/Environment/armor_stand.png`
+
+- Frame size: **16x32 px**, grid 1 cols x 1 rows (sheet 16x32 px)
+- Notes: 16x32 armour on a stand, anchor (8, 30).
+
+### `res://Assets/Sprites/Environment/table.png`
+
+- Frame size: **32x24 px**, grid 1 cols x 1 rows (sheet 32x24 px)
+- Notes: 32x24 table, anchor (16, 22).
+
+### `res://Assets/Sprites/Environment/shelves.png`
+
+- Frame size: **32x32 px**, grid 1 cols x 1 rows (sheet 32x32 px)
+- Notes: 32x32 storage shelves, anchor (16, 30).
+
+### `res://Assets/Sprites/Environment/sacks.png`
+
+- Frame size: **16x16 px**, grid 1 cols x 1 rows (sheet 16x16 px)
+- Notes: 16x16 grain sacks, anchor (8, 14).
+
+### `res://Assets/Sprites/Environment/altar.png`
+
+- Frame size: **32x24 px**, grid 1 cols x 1 rows (sheet 32x24 px)
+- Notes: 32x24 stone altar, anchor (16, 22).
+
+### `res://Assets/Sprites/Environment/sarcophagus.png`
+
+- Frame size: **32x24 px**, grid 1 cols x 1 rows (sheet 32x24 px)
+- Notes: 32x24 sarcophagus, anchor (16, 22).
+
+### `res://Assets/Sprites/Environment/bars.png`
+
+- Frame size: **16x32 px**, grid 1 cols x 1 rows (sheet 16x32 px)
+- Notes: 16x32 cell bars (tile side by side), anchor (8, 30).
+
+### `res://Assets/Sprites/Environment/bars_broken.png`
+
+- Frame size: **16x32 px**, grid 1 cols x 1 rows (sheet 16x32 px)
+- Notes: 16x32 bent, torn-out cell bars, anchor (8, 30).
+
+### `res://Assets/Sprites/Environment/statue_priest.png`
+
+- Frame size: **16x32 px**, grid 1 cols x 1 rows (sheet 16x32 px)
+- Notes: 16x32 priest statue, anchor (8, 30).
+
+### `res://Assets/Sprites/Environment/obelisk.png`
+
+- Frame size: **16x48 px**, grid 1 cols x 1 rows (sheet 16x48 px)
+- Notes: 16x48 obelisk, anchor (8, 46).
+
+### `res://Assets/Sprites/Environment/pier_broken.png`
+
+- Frame size: **32x32 px**, grid 1 cols x 1 rows (sheet 32x32 px)
+- Notes: 32x32 broken brick pier, anchor (16, 30).
+
+### `res://Assets/Sprites/Environment/light_shaft.png`
+
+- Frame size: **32x64 px**, grid 1 cols x 1 rows (sheet 32x64 px)
+- Notes: 32x64 daylight beam, drawn additively.
 
 ### `res://Assets/Sprites/Effects/light_large.png`
 

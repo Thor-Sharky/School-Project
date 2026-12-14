@@ -21,6 +21,8 @@ var _enemies: Array[Enemy] = []
 var _astar := AStarGrid2D.new()
 
 @onready var walls: TileMapLayer = $Walls
+## Water, dais risers and balustrades: solid like walls (may be absent).
+@onready var structures: TileMapLayer = get_node_or_null("Structures")
 @onready var entities: Node2D = $Entities
 
 
@@ -95,14 +97,35 @@ func _build_nav_grid() -> void:
 	_astar.offset = Vector2(TILE, TILE) * 0.5
 	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_astar.update()
-	for cell in walls.get_used_cells():
+	var blocked := walls.get_used_cells()
+	if structures:
+		blocked.append_array(structures.get_used_cells())
+	for cell in blocked:
 		if _astar.is_in_boundsv(cell):
 			_astar.set_point_solid(cell)
 	for node in get_tree().get_nodes_in_group("solid"):
 		if is_ancestor_of(node):
-			var cell := world_to_cell(node.global_position + Vector2(0, -2))
-			if _astar.is_in_boundsv(cell):
-				_astar.set_point_solid(cell)
+			for cell in solid_cells_of(node):
+				if _astar.is_in_boundsv(cell):
+					_astar.set_point_solid(cell)
+
+
+## Cells covered by a prop's base: its collision box when it has one (wide
+## props such as tables and altars span two cells), else the cell it stands on.
+func solid_cells_of(node: Node2D) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var shape_node := node.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if shape_node and shape_node.shape is RectangleShape2D:
+		var size: Vector2 = (shape_node.shape as RectangleShape2D).size
+		var r := Rect2(shape_node.global_position - size * 0.5, size).grow(-1.0)
+		var a := world_to_cell(r.position)
+		var b := world_to_cell(r.end)
+		for y in range(a.y, b.y + 1):
+			for x in range(a.x, b.x + 1):
+				out.append(Vector2i(x, y))
+	else:
+		out.append(world_to_cell(node.global_position + Vector2(0, -2)))
+	return out
 
 
 func world_to_cell(world_pos: Vector2) -> Vector2i:
@@ -113,7 +136,8 @@ func world_to_cell(world_pos: Vector2) -> Vector2i:
 ## Frees a prop's nav cell (e.g. a smashed urn) so enemies and loot can use it.
 func clear_solid_at(world_pos: Vector2) -> void:
 	var cell := world_to_cell(world_pos + Vector2(0, -2))
-	if _astar.is_in_boundsv(cell) and walls.get_cell_source_id(cell) == -1:
+	if _astar.is_in_boundsv(cell) and walls.get_cell_source_id(cell) == -1 \
+			and (structures == null or structures.get_cell_source_id(cell) == -1):
 		_astar.set_point_solid(cell, false)
 
 

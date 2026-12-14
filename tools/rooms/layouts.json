@@ -1,369 +1,3749 @@
 {
  "tile_size": 16,
+ "map": {
+  "size": [
+   104,
+   96
+  ],
+  "rows": [
+   "########################################################################################################",
+   "##################################################################################..####################",
+   "##################################################################################..####################",
+   "########################################################################......................##########",
+   "#############..................##########################################....................###########",
+   "############....................#########################################....................###########",
+   "###########......................########################################....................##........#",
+   "##########........................######################################......................#........#",
+   "#########......|...........|.......#####################################......................#........#",
+   "########.......|...........|........#####################################...|............|...##........#",
+   "##.............|...........|..............###############################...|............|...##........#",
+   "##.............|...........|..............###############################...|............|...##........#",
+   "##.............|...........|..............##############################....|............|....#........#",
+   "##.............!!!!!...!!!!!..............##############################....|............|....####..####",
+   "##........................................##############################....|............|....####..####",
+   "#######..............................########################################............#########..####",
+   "#######..............................########################################............#########..####",
+   "########............................#########################################............#########..####",
+   "#########..........................###############################.................................#####",
+   "##########........................################################..................................####",
+   "###########......................################################....................................###",
+   "############....................#############################........................................###",
+   "#############..................##############################........................................###",
+   "##################........###################################........................................###",
+   "##################........###################################........................................###",
+   "##################........###################################........................................###",
+   "##################........###################################.......................................####",
+   "##################........#######################################...............................#...####",
+   "####################..############################################################..####################",
+   "####################..############################################################..####################",
+   "####################..############################################################..####################",
+   "####################..############################################################..####################",
+   "#############................##################..........##################................#############",
+   "#############................#################............#################................#############",
+   "#############................################..............################................#############",
+   "#############................###############.|............|.###############................#############",
+   "#############................##############..|............|..##############................#############",
+   "#############................##############..|............|..##############................#############",
+   "#############................##############..|............|..##############................#############",
+   "#############................##############..|............|..##############................#############",
+   "#############................##############..!!!!!....!!!!!..##############................#############",
+   "#############................###############................###############................#############",
+   "#############................################..............################................#############",
+   "####.........................................................................................###########",
+   "####.........................................................................................###########",
+   "####............................................................................................########",
+   "##..............................................................................................########",
+   "##..............................................................................................########",
+   "##................................................................................................######",
+   "##................................................................................................######",
+   "##................................................................................................######",
+   "##.................................................................................................#####",
+   "##..................................................................................................####",
+   "##..................................................................................................####",
+   "####................................................................................................####",
+   "####................................................................................................####",
+   "####................................................................................................####",
+   "##########.....#############.....###################.....#############..........########################",
+   "##########.....#############.....###################.....#############..........########################",
+   "######################################################################..........########################",
+   "######################################################################..........########################",
+   "##########################################################################..############################",
+   "##########################################################################..############################",
+   "##########################################################################..############################",
+   "#####################################################################............#######################",
+   "#####################################################################............#######################",
+   "#####################################################################............#######################",
+   "#####################################################################............#######################",
+   "####.....#.....#.....#.....#.....####################################!!!......!!!#######################",
+   "####.....#.....#.....#.....#.....###################.........................................###########",
+   "####.....#.....#.....#.....#.....###################..........................................##########",
+   "#..#.....#.....#.....#.....#.....###################.....##......##...............##......##..##########",
+   "#..#.....#.....#.....#.....#.....###################.....##......##...............##......##....########",
+   "##...................................###############.....##......##...............##......##....########",
+   "##...................................###############..............................................######",
+   "##...................................###############..............................................######",
+   "##################..################################..............................................######",
+   "##################..################################========...==========....==========...========######",
+   "##################..################################========...==========....==========...========######",
+   "#######........................#####....############========...==========....==========...========######",
+   "#######........................#####....############........................................======######",
+   "#.....#........................#####....############........................................======######",
+   "#.....#..................................................##......##...............##......##..====######",
+   "#........................................................##......##...............##......##......######",
+   "#........................................................##......##...............##......##......######",
+   "#.....#........................#####################..............................................######",
+   "#.....#........................#####################################..##################################",
+   "#######........................#####################################..##################################",
+   "#######........................#####################################..##################################",
+   "####################################################...........#####..##################################",
+   "####################################################...........#####..##################################",
+   "####################################################..................##################################",
+   "####################################################..................##################################",
+   "####################################################...........#########################################",
+   "####################################################...........#########################################",
+   "########################################################################################################"
+  ],
+  "materials": [
+   "........................................................................................................",
+   "..................................................................................ww....................",
+   "..................................................................................ww....................",
+   "........................................................................tgggtggttiiiittggtgggt..........",
+   ".............vvvvvvvvvvvvvvvvvv.........................................wgtttgtttiiiitttgtttgw..........",
+   "............viiiiiiiiiiiiiiiiivv........................................wttttttttiiiitttgttttw..........",
+   "...........vvivvvvvvvvvvvvvvvivvv.......................................wttttttttiiiittttttttw.~~~~~~~~.",
+   "..........vvvivv___________vvivvvv......................................tttttttttiiiittttttttt.~wwwwww~.",
+   ".........vvvvivv___________vvivvvvv.....................................tttttttttiiiittttttttt.~wwwwww~.",
+   "........vvvvvivv___________vvivvvvvv....................................wtttt^^^^^^^^^^^^ttttw.~wwwwww~.",
+   "..tttttvvvvvvivv___________vvivvvvvvvttttt..............................wtttt^^^^^^^^^^^^ttttw.~wwwwww~.",
+   "..tttttvvvvvvivv___________vvivvvvvvvttttt..............................wtttt^^^^^^^^^^^^ttttw.~~~~~~~~.",
+   "..tttttvvvvvvivv___________vvivvvvvvvttttt..............................t~~~t^^^^^^^^^^^^t~~~t.~~~~~~~~.",
+   "..tttttvvvvvvivvvvvv^^^vvvvvvivvvvvvvttttt..............................t~~~t^^^^^^^^^^^^t~~~t....ww....",
+   "..tttttvvvvvvivvvvvvvvvvvvvvvivvvvvvvttttt..............................t~~~t^^^^^^^^^^^^t~~~t....ww....",
+   ".......vvvvvviiiiiiiiiiiiiiiiivvvvvvv........................................^^^^^^^^^^^^.........ww....",
+   ".......vvvvvvvvvvvvvrrrvvvvvvvvvvvvvv........................................^^^^^^^^^^^^.........ww....",
+   "........vvvvvvvvvvvvrrrvvvvvvvvvvvvv.........................................wwwwwwwwwwww.........ww....",
+   ".........vvvvvvvvvvvrrrvvvvvvvvvvvv..............................wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...",
+   "..........vvvvvvvvvvrrrvvvvvvvvvvv...............................wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...",
+   "...........vvvvvvvvvrrrvvvvvvvvvv................................wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...",
+   "............vvvvvvvvrrrvvvvvvvvv.............................wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...",
+   ".............vvvvtttrrrttttvvvv..............................wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...",
+   "..................ttrrrttt...................................wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...",
+   "..................ttrrrttt...................................wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...",
+   "..................ttrrrttt...................................wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...",
+   "..................ttrrrttt...................................wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...",
+   "..................ttrrrttt.......................................wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...",
+   "....................tt............................................................ww....................",
+   "....................tt............................................................ww....................",
+   "....................tt............................................................tt....................",
+   "....................tt............................................................tt....................",
+   ".............tttttttttttttttt..................tttttttttt..................tttttttttttttttt.............",
+   ".............tttttttttttttttt.................tttttttttttt.................tttttttttttttttt.............",
+   ".............tttttttttttttttt................t____________t................tttttttttttttttt.............",
+   ".............tttttttttttttttt...............tt____________tt...............tttttttttttttttt.............",
+   ".............tttttttttttttttt..............ttt____________ttt..............tttttttttttttttt.............",
+   ".............tttttttttttttttt..............ttt____________ttt..............tttttttttttttttt.............",
+   ".............tttttttttttttttt..............ttt____________ttt..............tttttttttttttttt.............",
+   ".............t^^^^^^rr^^^^^^t..............ttt____________ttt..............t^^^^^^rr^^^^^^t.............",
+   ".............t^^^^^^rr^^^^^^t..............ttttttt^^^^ttttttt..............t^^^^^^rr^^^^^^t.............",
+   ".............tttttttrrttttttt...............ttttiiiiiiiitttt...............tttttttrrttttttt.............",
+   ".............tttttttrrttttttt................tttiiiiiiiittt................tttttttrrttttttt.............",
+   "....ttttttttttttttttrrttttttttttttttttttttttttttttrrrrttttttttttttttttttttttttttttrrtttttttttttttttt....",
+   "....%%%tttttttttttttrrttttttttttttttttttttttttttttrrrrttttttttttttttttttttttttttttrrtttttttttttttttt....",
+   "....%%%tttttttttttttrrttttttttttttttttttttttttttttrrrrttttttttttttttttttttttttttttrrtttttttttttttttt....",
+   "..tt%%%tttttttttttttrrttttttttttttttttttttttttttttrrrrttttttttttttttttttttttttttttrrtttttttttttttttt....",
+   "..tt%%%tttttttttttttrrttttttttttttttttttttttttttttrrrrttttttttttttttttttttttttttttrrtttttttttttttttt....",
+   "..tt%%%tttttttttttttrrttttttttttttttttttttttttttttrrrrttttttttttttttttttttttttttttrrtttt%%%%%%%%tttt....",
+   "..tt%%%trrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr%%%%tttt....",
+   "..tt%%%trrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr%%%%tttt....",
+   "..tt%%%ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt%%%%%%%%tttt....",
+   "..tt%%%ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt%%%%%%%%tttt....",
+   "..tt%%%ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt%%%%%%%%tttt....",
+   "....%%%ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt%%%%%%%%tttt....",
+   "....%%%ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt%%%%%%%%tttt....",
+   "....tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt....",
+   "..........ttttt.............ttttt...................ttttt.............tttttttttt........................",
+   "..........ttttt.............ttttt...................ttttt.............tt^^^^^^tt........................",
+   "......................................................................tt^^^^^^tt........................",
+   "......................................................................tttttttttt........................",
+   "..........................................................................tt............................",
+   "........................................................................................................",
+   "........................................................................................................",
+   ".....................................................................tttttttttttt.......................",
+   ".....................................................................tttttttttttt.......................",
+   ".....................................................................tttttttttttt.......................",
+   ".....................................................................tttttttttttt.......................",
+   "....ccccc.ccccc.ccccc.ccccc.ccccc.......................................^^^^^^..........................",
+   "....ccccc.ccccc.ccccc.ccccc.ccccc...................~~~~............................~~~~~~~~~...........",
+   "....ccccc.ccccc.ccccc.ccccc.ccccc...................~~~~............................~~~~~~~~~~..........",
+   ".^^.ccccc.ccccc.ccccc.ccccc.ccccc...................~~~~............................~~~~~~..~~..........",
+   ".^^.ccccc.ccccc.ccccc.ccccc.ccccc...................................................~~~~~~..~~..........",
+   "..ccccccccccccccccccccccccccccccccccc...............................................~~~~~~..~~..........",
+   "..ccccccccccccccccccccccccccccccccccc...............................................~~~~~~~~~~..........",
+   "..ccccccccccccccccccccccccccccccccccc...............................................~~~~~~~~~~..........",
+   "....................................................................................~~~~~~~~~~..........",
+   "............................................................---..........----..........---..............",
+   "............................................................---..........----..........---..............",
+   "....................................cccc....................---..........----..........---..............",
+   "....................................cccc................................................~~~~............",
+   "....................................cccc................................................~~~~............",
+   "...............................ccccccccccccccccc........................................~~..~~..........",
+   "...............................ccccccccccccccccc........................................~~..~~~~~~......",
+   "...............................ccccccccccccccccc........................................~~..~~~~~~......",
+   "........................................................................................~~~~~~~~~~......",
+   "........................................................................................................",
+   "........................................................................................................",
+   "........................................................................................................",
+   "....................................................ccccccccccc.........................................",
+   "....................................................ccccccccccc.........................................",
+   "....................................................cccccccccccccccccc..................................",
+   "....................................................cccccccccccccccccc..................................",
+   "....................................................ccccccccccc.........................................",
+   "....................................................ccccccccccc.........................................",
+   "........................................................................................................"
+  ],
+  "styles": [
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaoooooooooooooooooooooooooooooooooooooooooooooooooooooooooooo",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+   "rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ]
+ },
  "rooms": [
   {
    "id": "Room01_Start",
-   "title": "Forgotten Cell",
-   "offset": [
+   "title": "The Forgotten Cells",
+   "rect": [
     0,
-    50
-   ],
-   "signs": [
-    "WASD or Arrow Keys to move.",
-    "Left Click, J or Space swings your sword. Practice on the dummy!",
-    "Monsters lurk to the east. Press E to open chests, find keys for locked doors and ESCAPE!"
-   ],
-   "chests": [],
-   "size": [
-    40,
-    24
-   ],
-   "rows": [
-    "########################################",
-    "########################################",
-    "###t#######f########t#######f#######t###",
-    "#w....................................w#",
-    "#......................................#",
-    "#......##.....................##.......#",
-    "#......##......n..............##.......#",
-    "#.T....##.....................##.....T.#",
-    "#.......................n..............#",
-    "#..................................n...#",
-    "#....P.................................#",
-    "#..........................D............",
-    "#.......................................",
-    "#..b...................................#",
-    "#..bc..................................#",
-    "#......##.....................##.......#",
-    "#......##.......$...$...$.....##.......#",
-    "#......##.....................##.......#",
-    "#......................................#",
-    "#.o....................................#",
-    "#...................B..................#",
-    "#uu..................................cu#",
-    "#...x..................................#",
-    "########################################"
-   ],
-   "materials": [
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "............rrrrrrrr....................",
-    "............rrrrrrrr....................",
-    "............rrrrrrrr....................",
-    "............rrrrrrrr....................",
-    "............rrrrrrrr....................",
-    "............rrrrrrrr....................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "............%%..........................",
-    ".............%..........................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................"
+    62,
+    48,
+    34
    ]
   },
   {
    "id": "Room02_SlimeCavern",
-   "title": "Slime Cavern",
-   "offset": [
-    40,
-    50
+   "title": "Flooded Cistern",
+   "rect": [
+    48,
+    62,
+    56,
+    34
    ],
-   "signs": [],
-   "chests": [],
-   "key_spawn": "iron",
-   "size": [
-    40,
-    30
-   ],
-   "rows": [
-    "###################..###################",
-    "###################..###################",
-    "####t#########t####1.####t#########t####",
-    "#................T....T................#",
-    "#......................................#",
-    "#........s.............................#",
-    "#......##......................##......#",
-    "#......##......................##......#",
-    "#.u....##...............q......##....u.#",
-    "#......................................#",
-    "#.............................s........#",
-    ".......................................#",
-    ".................................$.....#",
-    "#....q.............................o...#",
-    "#......................................#",
-    "#..B........s......K................B..#",
-    "#.........................s............#",
-    "#......................................#",
-    "#....................................z.#",
-    "#......................................#",
-    "#......##..........g...........##......#",
-    "#......##......................##......#",
-    "#.....$##......................##......#",
-    "#......................................#",
-    "#...................s..................#",
-    "#.........q......................S.....#",
-    "#...x.........o........................#",
-    "#c..............z....................bb#",
-    "#c.....................................#",
-    "########################################"
-   ],
-   "materials": [
-    "........................................",
-    "........................................",
-    "........................................",
-    ".~~~................................~~~.",
-    ".~~~................................~~~.",
-    "....................................~~~.",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "..............~~~~~.....................",
-    "..............~~~~~.....................",
-    "..............~~~~~.....................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "...~~~~~~...............................",
-    "...~~~~~~...............................",
-    "...~~~~~~...............................",
-    "...~~~~~~...............................",
-    "............................~~~~~~~~....",
-    "............................~~~~~~~~....",
-    "............................~~~~~~~~....",
-    "............................~~~~~~~~....",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................"
-   ]
+   "key_spawn": "iron"
   },
   {
    "id": "Room03_BoneHall",
    "title": "Hall of Bones",
-   "offset": [
+   "rect": [
     0,
-    24
-   ],
-   "signs": [],
-   "chests": [],
-   "size": [
-    80,
-    26
-   ],
-   "rows": [
-    "###################..######################################..###################",
-    "###################..######################################..###################",
-    "#####t#######t#####3.######t###f###t####f####t###f###t#####2.######t#######t####",
-    "#bb..............T....T...............u...u..............T....T................#",
-    "#w..........$...............x...........................................o.....w#",
-    "#...B...................................B..................................B...#",
-    "#.........##............##..........##......##........##............##.........#",
-    "#.........##............##..........##......##........##............##.........#",
-    "#.........##............##..........##......##........##............##.........#",
-    "#............................................................................z.#",
-    "#u......s.......................................................k..............#",
-    "#.............................k................................................#",
-    "#..............................................................................#",
-    "#..............................................................................#",
-    "#..............................................................................#",
-    "#...............................................k.............................u#",
-    "#.z.....................................S......................................#",
-    "#.........##............##..........##......##........##............##.........#",
-    "#.........##............##..........##......##........##............##.........#",
-    "#.........##............##..........##......##........##............##s........#",
-    "#.............k.............................$..................................#",
-    "#................................o.............................................#",
-    "#.......................................B...................o.................c#",
-    "#.h.B.............................................x..............$.........B.cc#",
-    "#..............................................................................#",
-    "###########################################################..###################"
-   ],
-   "materials": [
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "....rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr....",
-    "....rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr....",
-    "....rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr....",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................",
-    "................................................................................"
+    30,
+    104,
+    32
    ]
   },
   {
    "id": "Room04_Vault",
    "title": "Treasure Vault",
-   "offset": [
+   "rect": [
     0,
-    0
-   ],
-   "signs": [],
-   "chests": [
-    {
-     "item": "key",
-     "key_id": "gold",
-     "coins": 0
-    },
-    {
-     "item": "coins",
-     "coins": 15
-    },
-    {
-     "item": "heart",
-     "coins": 8
-    }
-   ],
-   "size": [
-    40,
-    24
-   ],
-   "rows": [
-    "########################################",
-    "########################################",
-    "#####t####f###t####f#####t###f####t#####",
-    "#uw..................................wu#",
-    "#......................................#",
-    "#..T........B..............B........T..#",
-    "#..................G...................#",
-    "#................y....y................#",
-    "#.................y..y.................#",
-    "#......C........................C......#",
-    "#.....y........................y.......#",
-    "#.......y........................y.....#",
-    "#......................................#",
-    "#..................k...................#",
-    "#......................................#",
-    "#.....$..........................$.....#",
-    "#......................................#",
-    "#......................................#",
-    "#.........$.....$......$.....$.........#",
-    "#...h........$............$........h...#",
-    "#......................................#",
-    "#u.......o....................o.......u#",
-    "#......................................#",
-    "###################..###################"
-   ],
-   "materials": [
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    ".............rrrrrrrrrrrrrr.............",
-    ".............rrrrrrrrrrrrrr.............",
-    ".............rrrrrrrrrrrrrr.............",
-    ".............rrrrrrrrrrrrrr.............",
-    ".............rrrrrrrrrrrrrr.............",
-    ".............rrrrrrrrrrrrrr.............",
-    ".............rrrrrrrrrrrrrr.............",
-    ".............rrrrrrrrrrrrrr.............",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................"
+    0,
+    44,
+    30
    ]
   },
   {
    "id": "Room05_Exit",
    "title": "Gate of Dawn",
-   "offset": [
-    40,
-    0
+   "rect": [
+    44,
+    0,
+    60,
+    30
+   ]
+  }
+ ],
+ "entities": [
+  {
+   "type": "exit",
+   "cell": [
+    82,
+    2
+   ]
+  },
+  {
+   "type": "light_shaft",
+   "cell": [
+    82,
+    4
+   ]
+  },
+  {
+   "type": "light_shaft",
+   "cell": [
+    84,
+    6
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    75,
+    2
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    90,
+    2
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    68,
+    17
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    94,
+    17
+   ]
+  },
+  {
+   "type": "obelisk",
+   "cell": [
+    75,
+    4
+   ]
+  },
+  {
+   "type": "obelisk",
+   "cell": [
+    90,
+    4
+   ]
+  },
+  {
+   "type": "statue_priest",
+   "cell": [
+    74,
+    12
+   ]
+  },
+  {
+   "type": "statue_priest",
+   "cell": [
+    91,
+    12
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    73,
+    9
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    92,
+    9
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    95,
+    12
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    102,
+    12
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    70,
+    21
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    75,
+    21
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    90,
+    21
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    95,
+    21
+   ]
+  },
+  {
+   "type": "column_broken",
+   "cell": [
+    70,
+    25
+   ]
+  },
+  {
+   "type": "column_broken",
+   "cell": [
+    95,
+    25
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    75,
+    25
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    90,
+    25
+   ]
+  },
+  {
+   "type": "fallen_column",
+   "cell": [
+    66,
+    25
+   ]
+  },
+  {
+   "type": "rubble_heap",
+   "cell": [
+    97,
+    22
+   ]
+  },
+  {
+   "type": "rubble_heap",
+   "cell": [
+    62,
+    21
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    80,
+    27
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    86,
+    27
+   ]
+  },
+  {
+   "type": "altar",
+   "cell": [
+    98,
+    8
+   ]
+  },
+  {
+   "type": "candelabra",
+   "cell": [
+    96,
+    7
+   ]
+  },
+  {
+   "type": "candelabra",
+   "cell": [
+    101,
+    7
+   ]
+  },
+  {
+   "type": "skeleton",
+   "cell": [
+    79,
+    11
+   ]
+  },
+  {
+   "type": "skeleton",
+   "cell": [
+    86,
+    11
+   ]
+  },
+  {
+   "type": "slime_crimson",
+   "cell": [
+    71,
+    23
+   ]
+  },
+  {
+   "type": "slime_crimson",
+   "cell": [
+    93,
+    23
+   ]
+  },
+  {
+   "type": "slime",
+   "cell": [
+    82,
+    21
+   ]
+  },
+  {
+   "type": "chest_ornate",
+   "cell": [
+    21,
+    9
    ],
-   "signs": [],
-   "chests": [],
-   "size": [
+   "item": "key",
+   "key_id": "gold"
+  },
+  {
+   "type": "chest",
+   "cell": [
+    3,
+    12
+   ],
+   "item": "coins",
+   "coins": 15
+  },
+  {
+   "type": "chest",
+   "cell": [
     40,
+    12
+   ],
+   "item": "heart",
+   "coins": 8
+  },
+  {
+   "type": "candelabra",
+   "cell": [
+    17,
+    8
+   ]
+  },
+  {
+   "type": "candelabra",
+   "cell": [
+    25,
+    8
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    11,
+    8
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    32,
+    8
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    11,
+    18
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    32,
+    18
+   ]
+  },
+  {
+   "type": "statue_priest",
+   "cell": [
+    9,
+    12
+   ]
+  },
+  {
+   "type": "statue_priest",
+   "cell": [
+    34,
+    12
+   ]
+  },
+  {
+   "type": "statue",
+   "cell": [
+    18,
+    23
+   ]
+  },
+  {
+   "type": "statue",
+   "cell": [
+    25,
+    23
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    2,
+    10
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    6,
+    10
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    37,
+    10
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    41,
+    10
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    18,
+    27
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    25,
+    27
+   ]
+  },
+  {
+   "type": "candelabra",
+   "cell": [
+    19,
+    26
+   ]
+  },
+  {
+   "type": "candelabra",
+   "cell": [
+    24,
+    26
+   ]
+  },
+  {
+   "type": "banner",
+   "cell": [
+    21,
+    3
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    16,
+    3
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    27,
+    3
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    4,
+    9
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    39,
+    9
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    12,
+    17
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    31,
+    17
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    10,
+    13
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    33,
+    13
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    16,
+    20
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    27,
+    20
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    4,
+    11
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    39,
+    11
+   ]
+  },
+  {
+   "type": "heart",
+   "cell": [
+    6,
+    14
+   ]
+  },
+  {
+   "type": "heart",
+   "cell": [
+    37,
+    14
+   ]
+  },
+  {
+   "type": "skeleton",
+   "cell": [
+    21,
+    18
+   ]
+  },
+  {
+   "type": "door",
+   "cell": [
+    20,
+    31
+   ],
+   "door_type": "gate"
+  },
+  {
+   "type": "door",
+   "cell": [
+    82,
+    31
+   ],
+   "door_type": "gold"
+  },
+  {
+   "type": "column",
+   "cell": [
+    9,
+    45
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    9,
+    54
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    15,
+    45
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    15,
+    54
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    27,
+    45
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    27,
+    54
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    33,
+    45
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    33,
+    54
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    39,
+    45
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    39,
+    54
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    45,
+    45
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    45,
+    54
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    57,
+    45
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    57,
+    54
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    63,
+    45
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    63,
+    54
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    69,
+    45
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    69,
+    54
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    75,
+    45
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    75,
+    54
+   ]
+  },
+  {
+   "type": "column",
+   "cell": [
+    87,
+    45
+   ]
+  },
+  {
+   "type": "column_broken",
+   "cell": [
+    93,
+    45
+   ]
+  },
+  {
+   "type": "column_broken",
+   "cell": [
+    87,
+    54
+   ]
+  },
+  {
+   "type": "fallen_column",
+   "cell": [
+    90,
+    51
+   ]
+  },
+  {
+   "type": "rubble_heap",
+   "cell": [
+    93,
+    47
+   ]
+  },
+  {
+   "type": "rubble_heap",
+   "cell": [
+    96,
+    51
+   ]
+  },
+  {
+   "type": "statue",
+   "cell": [
+    16,
+    33
+   ]
+  },
+  {
+   "type": "statue",
+   "cell": [
+    25,
+    33
+   ]
+  },
+  {
+   "type": "statue",
+   "cell": [
+    78,
+    33
+   ]
+  },
+  {
+   "type": "statue",
+   "cell": [
+    87,
+    33
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    14,
+    36
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    27,
+    36
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    76,
+    36
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    89,
+    36
+   ]
+  },
+  {
+   "type": "altar",
+   "cell": [
+    51,
+    36
+   ]
+  },
+  {
+   "type": "candelabra",
+   "cell": [
+    48,
+    35
+   ]
+  },
+  {
+   "type": "candelabra",
+   "cell": [
+    55,
+    35
+   ]
+  },
+  {
+   "type": "candelabra",
+   "cell": [
+    47,
+    38
+   ]
+  },
+  {
+   "type": "candelabra",
+   "cell": [
+    56,
+    38
+   ]
+  },
+  {
+   "type": "sarcophagus",
+   "cell": [
+    11,
+    57
+   ]
+  },
+  {
+   "type": "sarcophagus",
+   "cell": [
+    29,
+    57
+   ]
+  },
+  {
+   "type": "sarcophagus",
+   "cell": [
+    53,
+    57
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    10,
+    58
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    14,
+    58
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    28,
+    58
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    32,
+    58
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    56,
+    58
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    2,
+    46
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    2,
+    53
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    71,
+    57
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    78,
+    57
+   ]
+  },
+  {
+   "type": "banner",
+   "cell": [
+    18,
+    31
+   ]
+  },
+  {
+   "type": "banner",
+   "cell": [
+    23,
+    31
+   ]
+  },
+  {
+   "type": "banner",
+   "cell": [
+    80,
+    31
+   ]
+  },
+  {
+   "type": "banner",
+   "cell": [
+    85,
+    31
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    15,
+    31
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    26,
+    31
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    77,
+    31
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    88,
+    31
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    7,
+    42
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    34,
+    42
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    40,
+    42
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    64,
+    42
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    70,
+    42
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    44,
+    50
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    12,
+    44
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    65,
+    55
+   ]
+  },
+  {
+   "type": "heart",
+   "cell": [
+    3,
+    49
+   ]
+  },
+  {
+   "type": "skeleton",
+   "cell": [
+    30,
+    48
+   ]
+  },
+  {
+   "type": "skeleton",
+   "cell": [
+    48,
+    52
+   ]
+  },
+  {
+   "type": "skeleton",
+   "cell": [
+    64,
+    47
+   ]
+  },
+  {
+   "type": "skeleton",
+   "cell": [
+    14,
+    50
+   ]
+  },
+  {
+   "type": "slime",
+   "cell": [
+    8,
+    47
+   ]
+  },
+  {
+   "type": "slime",
+   "cell": [
+    72,
+    52
+   ]
+  },
+  {
+   "type": "slime_crimson",
+   "cell": [
+    40,
+    46
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    4,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    5,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    8,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    10,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    11,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    12,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    13,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    14,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    16,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    17,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    18,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    19,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    20,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    22,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    23,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    24,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    25,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    26,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    28,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    29,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    30,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    31,
+    72
+   ]
+  },
+  {
+   "type": "bars",
+   "cell": [
+    32,
+    72
+   ]
+  },
+  {
+   "type": "bars_broken",
+   "cell": [
+    6,
+    72
+   ]
+  },
+  {
+   "type": "player_start",
+   "cell": [
+    5,
+    70
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    9,
+    72
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    21,
+    72
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    33,
+    72
+   ]
+  },
+  {
+   "type": "rubble_heap",
+   "cell": [
+    1,
+    72
+   ]
+  },
+  {
+   "type": "sign",
+   "cell": [
+    7,
+    74
+   ],
+   "text": "WASD or Arrow Keys to move."
+  },
+  {
+   "type": "weapon_rack",
+   "cell": [
+    9,
+    79
+   ]
+  },
+  {
+   "type": "weapon_rack",
+   "cell": [
+    24,
+    79
+   ]
+  },
+  {
+   "type": "armor_stand",
+   "cell": [
+    13,
+    79
+   ]
+  },
+  {
+   "type": "armor_stand",
+   "cell": [
+    28,
+    79
+   ]
+  },
+  {
+   "type": "table",
+   "cell": [
+    12,
+    84
+   ]
+  },
+  {
+   "type": "dummy",
+   "cell": [
+    24,
+    84
+   ]
+  },
+  {
+   "type": "sign",
+   "cell": [
+    21,
+    82
+   ],
+   "text": "Left Click, J or Space swings your sword. Practice on the dummy!"
+  },
+  {
+   "type": "barrel",
+   "cell": [
+    7,
+    87
+   ]
+  },
+  {
+   "type": "barrel",
+   "cell": [
+    8,
+    87
+   ]
+  },
+  {
+   "type": "barrel",
+   "cell": [
+    30,
+    88
+   ]
+  },
+  {
+   "type": "crate",
+   "cell": [
+    7,
+    86
+   ]
+  },
+  {
+   "type": "crate",
+   "cell": [
+    29,
+    88
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    18,
+    87
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    16,
+    78
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    21,
+    78
+   ]
+  },
+  {
+   "type": "banner",
+   "cell": [
+    11,
+    78
+   ]
+  },
+  {
+   "type": "banner",
+   "cell": [
+    26,
+    78
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    16,
+    81
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    20,
+    85
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    24,
+    87
+   ]
+  },
+  {
+   "type": "shelves",
+   "cell": [
+    2,
+    81
+   ]
+  },
+  {
+   "type": "crate",
+   "cell": [
+    1,
+    85
+   ]
+  },
+  {
+   "type": "crate",
+   "cell": [
+    1,
+    86
+   ]
+  },
+  {
+   "type": "crate",
+   "cell": [
+    5,
+    86
+   ]
+  },
+  {
+   "type": "barrel",
+   "cell": [
+    4,
+    86
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    5,
+    81
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    34,
+    81
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    41,
+    81
+   ]
+  },
+  {
+   "type": "armor_stand",
+   "cell": [
+    37,
+    79
+   ]
+  },
+  {
+   "type": "barrel",
+   "cell": [
+    39,
+    79
+   ]
+  },
+  {
+   "type": "sign",
+   "cell": [
+    43,
+    83
+   ],
+   "text": "Monsters lurk to the east. Press E to open chests, find keys for locked doors and ESCAPE!"
+  },
+  {
+   "type": "door",
+   "cell": [
+    74,
+    63
+   ],
+   "door_type": "iron"
+  },
+  {
+   "type": "key_spawn",
+   "cell": [
+    74,
+    72
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    71,
+    63
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    78,
+    63
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    54,
+    68
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    62,
+    68
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    86,
+    68
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    70,
+    65
+   ]
+  },
+  {
+   "type": "brazier",
+   "cell": [
+    79,
+    65
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    53,
+    70
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    96,
+    75
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    80,
+    70
+   ]
+  },
+  {
+   "type": "rubble_heap",
+   "cell": [
+    92,
+    70
+   ]
+  },
+  {
+   "type": "pier_broken",
+   "cell": [
+    95,
+    84
+   ]
+  },
+  {
+   "type": "shelves",
+   "cell": [
+    53,
+    89
+   ]
+  },
+  {
+   "type": "shelves",
+   "cell": [
+    57,
+    89
+   ]
+  },
+  {
+   "type": "crate",
+   "cell": [
+    52,
+    93
+   ]
+  },
+  {
+   "type": "crate",
+   "cell": [
+    52,
+    94
+   ]
+  },
+  {
+   "type": "crate",
+   "cell": [
+    53,
+    94
+   ]
+  },
+  {
+   "type": "crate",
+   "cell": [
+    61,
+    89
+   ]
+  },
+  {
+   "type": "crate",
+   "cell": [
+    62,
+    89
+   ]
+  },
+  {
+   "type": "crate",
+   "cell": [
+    62,
+    90
+   ]
+  },
+  {
+   "type": "barrel",
+   "cell": [
+    60,
+    94
+   ]
+  },
+  {
+   "type": "barrel",
+   "cell": [
+    61,
+    94
+   ]
+  },
+  {
+   "type": "barrel",
+   "cell": [
+    62,
+    94
+   ]
+  },
+  {
+   "type": "barrel",
+   "cell": [
+    62,
+    93
+   ]
+  },
+  {
+   "type": "sacks",
+   "cell": [
+    55,
+    94
+   ]
+  },
+  {
+   "type": "sacks",
+   "cell": [
+    56,
+    94
+   ]
+  },
+  {
+   "type": "sacks",
+   "cell": [
+    59,
+    89
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    52,
+    91
+   ]
+  },
+  {
+   "type": "urn",
+   "cell": [
+    58,
+    94
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    56,
+    88
+   ]
+  },
+  {
+   "type": "torch",
+   "cell": [
+    60,
+    88
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    54,
+    84
+   ]
+  },
+  {
+   "type": "coin",
+   "cell": [
+    56,
+    92
+   ]
+  },
+  {
+   "type": "slime",
+   "cell": [
+    57,
+    75
+   ]
+  },
+  {
+   "type": "slime",
+   "cell": [
+    78,
+    72
+   ]
+  },
+  {
+   "type": "slime",
+   "cell": [
+    60,
+    82
+   ]
+  },
+  {
+   "type": "slime",
+   "cell": [
+    74,
+    82
+   ]
+  },
+  {
+   "type": "slime",
+   "cell": [
+    86,
+    84
+   ]
+  },
+  {
+   "type": "slime_crimson",
+   "cell": [
+    94,
+    84
+   ]
+  }
+ ],
+ "decor": [
+  {
+   "name": "rubble",
+   "cell": [
+    68,
+    22
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    99,
+    25
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    64,
     24
-   ],
-   "rows": [
-    "########################################",
-    "###################..###################",
-    "####t######t###f###E.###f###t######t####",
-    "#.....................................w#",
-    "#.T.............B......B.............T.#",
-    "#......................................#",
-    "#.....##........................##.....#",
-    "#.....##........................##.....#",
-    "#.....##.................o......##.....#",
-    "#......................................#",
-    "#...........k..............k...........#",
-    "#......................................#",
-    "#..x................................x..#",
-    "#..................s...................#",
-    "#......................................#",
-    "#.....##........................##.....#",
-    "#.....##........................##.....#",
-    "#.....##........................##.....#",
-    "#........S....................S........#",
-    "#......................................#",
-    "#.............o........................#",
-    "#u....................................u#",
-    "#......................................#",
-    "###################..###################"
-   ],
-   "materials": [
-    "........................................",
-    "........................................",
-    "........................................",
-    "........................................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "..................rrrr..................",
-    "........................................"
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    93,
+    19
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    72,
+    26
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    98,
+    21
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    69,
+    19
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    77,
+    26
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    88,
+    19
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    94,
+    24
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    97,
+    12
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    79,
+    18
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    74,
+    14
+   ]
+  },
+  {
+   "name": "grass",
+   "cell": [
+    77,
+    4
+   ]
+  },
+  {
+   "name": "grass",
+   "cell": [
+    88,
+    5
+   ]
+  },
+  {
+   "name": "grass",
+   "cell": [
+    74,
+    3
+   ]
+  },
+  {
+   "name": "grass",
+   "cell": [
+    91,
+    3
+   ]
+  },
+  {
+   "name": "grass",
+   "cell": [
+    82,
+    8
+   ]
+  },
+  {
+   "name": "grass",
+   "cell": [
+    84,
+    7
+   ]
+  },
+  {
+   "name": "grass",
+   "cell": [
+    96,
+    11
+   ]
+  },
+  {
+   "name": "grass",
+   "cell": [
+    101,
+    8
+   ]
+  },
+  {
+   "name": "grass",
+   "cell": [
+    66,
+    26
+   ]
+  },
+  {
+   "name": "grass",
+   "cell": [
+    74,
+    13
+   ]
+  },
+  {
+   "name": "grass",
+   "cell": [
+    91,
+    14
+   ]
+  },
+  {
+   "name": "leaves",
+   "cell": [
+    80,
+    5
+   ]
+  },
+  {
+   "name": "leaves",
+   "cell": [
+    85,
+    4
+   ]
+  },
+  {
+   "name": "leaves",
+   "cell": [
+    83,
+    9
+   ]
+  },
+  {
+   "name": "leaves",
+   "cell": [
+    79,
+    13
+   ]
+  },
+  {
+   "name": "leaves",
+   "cell": [
+    86,
+    15
+   ]
+  },
+  {
+   "name": "leaves",
+   "cell": [
+    73,
+    6
+   ]
+  },
+  {
+   "name": "leaves",
+   "cell": [
+    92,
+    7
+   ]
+  },
+  {
+   "name": "skull",
+   "cell": [
+    73,
+    27
+   ]
+  },
+  {
+   "name": "skull",
+   "cell": [
+    92,
+    19
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    67,
+    27
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    98,
+    27
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    64,
+    22
+   ]
+  },
+  {
+   "name": "cobweb_l",
+   "cell": [
+    66,
+    18
+   ]
+  },
+  {
+   "name": "cobweb_l",
+   "cell": [
+    95,
+    6
+   ]
+  },
+  {
+   "name": "cobweb_r",
+   "cell": [
+    102,
+    6
+   ]
+  },
+  {
+   "name": "cobweb_r",
+   "cell": [
+    99,
+    19
+   ]
+  },
+  {
+   "name": "gold_scatter",
+   "cell": [
+    19,
+    9
+   ]
+  },
+  {
+   "name": "gold_scatter",
+   "cell": [
+    23,
+    10
+   ]
+  },
+  {
+   "name": "gold_scatter",
+   "cell": [
+    18,
+    11
+   ]
+  },
+  {
+   "name": "gold_scatter",
+   "cell": [
+    24,
+    11
+   ]
+  },
+  {
+   "name": "gold_scatter",
+   "cell": [
+    3,
+    13
+   ]
+  },
+  {
+   "name": "gold_scatter",
+   "cell": [
+    5,
+    13
+   ]
+  },
+  {
+   "name": "gold_scatter",
+   "cell": [
+    38,
+    13
+   ]
+  },
+  {
+   "name": "gold_scatter",
+   "cell": [
+    41,
+    14
+   ]
+  },
+  {
+   "name": "gold_scatter",
+   "cell": [
+    20,
+    7
+   ]
+  },
+  {
+   "name": "gold_scatter",
+   "cell": [
+    22,
+    8
+   ]
+  },
+  {
+   "name": "candles",
+   "cell": [
+    16,
+    7
+   ]
+  },
+  {
+   "name": "candles",
+   "cell": [
+    26,
+    7
+   ]
+  },
+  {
+   "name": "candles",
+   "cell": [
+    2,
+    14
+   ]
+  },
+  {
+   "name": "candles",
+   "cell": [
+    41,
+    14
+   ]
+  },
+  {
+   "name": "cobweb_l",
+   "cell": [
+    2,
+    10
+   ]
+  },
+  {
+   "name": "cobweb_l",
+   "cell": [
+    13,
+    4
+   ]
+  },
+  {
+   "name": "cobweb_r",
+   "cell": [
+    41,
+    10
+   ]
+  },
+  {
+   "name": "cobweb_r",
+   "cell": [
+    30,
+    4
+   ]
+  },
+  {
+   "name": "skull_pile",
+   "cell": [
+    3,
+    48
+   ]
+  },
+  {
+   "name": "skull_pile",
+   "cell": [
+    3,
+    51
+   ]
+  },
+  {
+   "name": "skull_pile",
+   "cell": [
+    4,
+    54
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    6,
+    45
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    12,
+    53
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    33,
+    55
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    44,
+    44
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    60,
+    52
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    68,
+    46
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    85,
+    44
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    94,
+    54
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    38,
+    56
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    17,
+    56
+   ]
+  },
+  {
+   "name": "skull",
+   "cell": [
+    26,
+    46
+   ]
+  },
+  {
+   "name": "skull",
+   "cell": [
+    58,
+    55
+   ]
+  },
+  {
+   "name": "skull",
+   "cell": [
+    73,
+    44
+   ]
+  },
+  {
+   "name": "skull",
+   "cell": [
+    90,
+    46
+   ]
+  },
+  {
+   "name": "skull",
+   "cell": [
+    8,
+    55
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    92,
+    49
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    95,
+    55
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    89,
+    45
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    97,
+    53
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    86,
+    52
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    91,
+    53
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    94,
+    48
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    88,
+    56
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    84,
+    47
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    99,
+    52
+   ]
+  },
+  {
+   "name": "cobweb_l",
+   "cell": [
+    4,
+    43
+   ]
+  },
+  {
+   "name": "cobweb_l",
+   "cell": [
+    13,
+    32
+   ]
+  },
+  {
+   "name": "cobweb_l",
+   "cell": [
+    75,
+    32
+   ]
+  },
+  {
+   "name": "cobweb_r",
+   "cell": [
+    28,
+    32
+   ]
+  },
+  {
+   "name": "cobweb_r",
+   "cell": [
+    90,
+    32
+   ]
+  },
+  {
+   "name": "candles",
+   "cell": [
+    44,
+    39
+   ]
+  },
+  {
+   "name": "candles",
+   "cell": [
+    59,
+    39
+   ]
+  },
+  {
+   "name": "candles",
+   "cell": [
+    12,
+    58
+   ]
+  },
+  {
+   "name": "candles",
+   "cell": [
+    30,
+    58
+   ]
+  },
+  {
+   "name": "candles",
+   "cell": [
+    54,
+    58
+   ]
+  },
+  {
+   "name": "straw",
+   "cell": [
+    4,
+    68
+   ]
+  },
+  {
+   "name": "straw",
+   "cell": [
+    5,
+    68
+   ]
+  },
+  {
+   "name": "straw",
+   "cell": [
+    10,
+    69
+   ]
+  },
+  {
+   "name": "straw",
+   "cell": [
+    11,
+    69
+   ]
+  },
+  {
+   "name": "straw",
+   "cell": [
+    17,
+    68
+   ]
+  },
+  {
+   "name": "straw",
+   "cell": [
+    28,
+    68
+   ]
+  },
+  {
+   "name": "straw",
+   "cell": [
+    29,
+    69
+   ]
+  },
+  {
+   "name": "chains",
+   "cell": [
+    8,
+    69
+   ]
+  },
+  {
+   "name": "chains",
+   "cell": [
+    14,
+    70
+   ]
+  },
+  {
+   "name": "chains",
+   "cell": [
+    26,
+    68
+   ]
+  },
+  {
+   "name": "bucket",
+   "cell": [
+    8,
+    71
+   ]
+  },
+  {
+   "name": "bucket",
+   "cell": [
+    20,
+    71
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    12,
+    71
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    23,
+    70
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    30,
+    71
+   ]
+  },
+  {
+   "name": "skull",
+   "cell": [
+    13,
+    68
+   ]
+  },
+  {
+   "name": "skull",
+   "cell": [
+    31,
+    70
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    4,
+    71
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    7,
+    70
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    2,
+    74
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    3,
+    75
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    2,
+    75
+   ]
+  },
+  {
+   "name": "stool",
+   "cell": [
+    11,
+    83
+   ]
+  },
+  {
+   "name": "stool",
+   "cell": [
+    14,
+    83
+   ]
+  },
+  {
+   "name": "stool",
+   "cell": [
+    11,
+    85
+   ]
+  },
+  {
+   "name": "stool",
+   "cell": [
+    14,
+    85
+   ]
+  },
+  {
+   "name": "pottery",
+   "cell": [
+    12,
+    84
+   ]
+  },
+  {
+   "name": "stain",
+   "cell": [
+    22,
+    86
+   ]
+  },
+  {
+   "name": "stool",
+   "cell": [
+    38,
+    80
+   ]
+  },
+  {
+   "name": "cobweb_l",
+   "cell": [
+    7,
+    79
+   ]
+  },
+  {
+   "name": "cobweb_l",
+   "cell": [
+    1,
+    81
+   ]
+  },
+  {
+   "name": "cobweb_r",
+   "cell": [
+    30,
+    79
+   ]
+  },
+  {
+   "name": "puddle",
+   "cell": [
+    56,
+    74
+   ]
+  },
+  {
+   "name": "puddle",
+   "cell": [
+    78,
+    75
+   ]
+  },
+  {
+   "name": "puddle",
+   "cell": [
+    62,
+    83
+   ]
+  },
+  {
+   "name": "puddle",
+   "cell": [
+    84,
+    84
+   ]
+  },
+  {
+   "name": "puddle",
+   "cell": [
+    94,
+    84
+   ]
+  },
+  {
+   "name": "puddle",
+   "cell": [
+    70,
+    82
+   ]
+  },
+  {
+   "name": "grate",
+   "cell": [
+    74,
+    85
+   ]
+  },
+  {
+   "name": "grate",
+   "cell": [
+    54,
+    81
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    92,
+    72
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    95,
+    74
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    90,
+    70
+   ]
+  },
+  {
+   "name": "rubble",
+   "cell": [
+    93,
+    76
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    89,
+    73
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    86,
+    71
+   ]
+  },
+  {
+   "name": "debris",
+   "cell": [
+    91,
+    75
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    83,
+    75
+   ]
+  },
+  {
+   "name": "bones",
+   "cell": [
+    62,
+    85
+   ]
+  },
+  {
+   "name": "skull",
+   "cell": [
+    52,
+    85
+   ]
+  },
+  {
+   "name": "cobweb_l",
+   "cell": [
+    52,
+    69
+   ]
+  },
+  {
+   "name": "cobweb_r",
+   "cell": [
+    62,
+    91
+   ]
+  }
+ ],
+ "details": [
+  {
+   "name": "relief_sun",
+   "cell": [
+    80,
+    2
+   ]
+  },
+  {
+   "name": "relief_sun",
+   "cell": [
+    85,
+    2
+   ]
+  },
+  {
+   "name": "roots",
+   "cell": [
+    73,
+    2
+   ]
+  },
+  {
+   "name": "roots",
+   "cell": [
+    92,
+    2
+   ]
+  },
+  {
+   "name": "roots",
+   "cell": [
+    78,
+    2
+   ]
+  },
+  {
+   "name": "roots",
+   "cell": [
+    87,
+    2
+   ]
+  },
+  {
+   "name": "crack_big",
+   "cell": [
+    71,
+    17
+   ]
+  },
+  {
+   "name": "crack_big",
+   "cell": [
+    91,
+    17
+   ]
+  },
+  {
+   "name": "roots",
+   "cell": [
+    66,
+    17
+   ]
+  },
+  {
+   "name": "roots",
+   "cell": [
+    96,
+    17
+   ]
+  },
+  {
+   "name": "pilaster",
+   "cell": [
+    76,
+    17
+   ]
+  },
+  {
+   "name": "pilaster",
+   "cell": [
+    89,
+    17
+   ]
+  },
+  {
+   "name": "roots",
+   "cell": [
+    95,
+    5
+   ]
+  },
+  {
+   "name": "roots",
+   "cell": [
+    102,
+    5
+   ]
+  },
+  {
+   "name": "relief_sun",
+   "cell": [
+    97,
+    5
+   ]
+  },
+  {
+   "name": "relief_sun",
+   "cell": [
+    100,
+    5
+   ]
+  },
+  {
+   "name": "relief_sun",
+   "cell": [
+    19,
+    3
+   ]
+  },
+  {
+   "name": "relief_sun",
+   "cell": [
+    23,
+    3
+   ]
+  },
+  {
+   "name": "pilaster",
+   "cell": [
+    14,
+    3
+   ]
+  },
+  {
+   "name": "pilaster",
+   "cell": [
+    29,
+    3
+   ]
+  },
+  {
+   "name": "niche_urn",
+   "cell": [
+    3,
+    9
+   ]
+  },
+  {
+   "name": "niche_urn",
+   "cell": [
+    5,
+    9
+   ]
+  },
+  {
+   "name": "niche_urn",
+   "cell": [
+    38,
+    9
+   ]
+  },
+  {
+   "name": "niche_urn",
+   "cell": [
+    40,
+    9
+   ]
+  },
+  {
+   "name": "niche_candle",
+   "cell": [
+    8,
+    8
+   ]
+  },
+  {
+   "name": "niche_candle",
+   "cell": [
+    35,
+    8
+   ]
+  },
+  {
+   "name": "relief_sun",
+   "cell": [
+    11,
+    5
+   ]
+  },
+  {
+   "name": "relief_sun",
+   "cell": [
+    32,
+    5
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    5,
+    42
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    8,
+    42
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    11,
+    42
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    32,
+    42
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    35,
+    42
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    38,
+    42
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    41,
+    42
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    62,
+    42
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    65,
+    42
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    68,
+    42
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    71,
+    42
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    14,
+    31
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    17,
+    31
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    24,
+    31
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    27,
+    31
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    76,
+    31
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    79,
+    31
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    86,
+    31
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    89,
+    31
+   ]
+  },
+  {
+   "name": "relief_sun",
+   "cell": [
+    51,
+    31
+   ]
+  },
+  {
+   "name": "relief_sun",
+   "cell": [
+    52,
+    31
+   ]
+  },
+  {
+   "name": "pilaster",
+   "cell": [
+    47,
+    31
+   ]
+  },
+  {
+   "name": "pilaster",
+   "cell": [
+    56,
+    31
+   ]
+  },
+  {
+   "name": "niche_candle",
+   "cell": [
+    49,
+    31
+   ]
+  },
+  {
+   "name": "niche_candle",
+   "cell": [
+    54,
+    31
+   ]
+  },
+  {
+   "name": "jamb_l",
+   "cell": [
+    19,
+    31
+   ]
+  },
+  {
+   "name": "jamb_l",
+   "cell": [
+    81,
+    31
+   ]
+  },
+  {
+   "name": "jamb_r",
+   "cell": [
+    22,
+    31
+   ]
+  },
+  {
+   "name": "jamb_r",
+   "cell": [
+    84,
+    31
+   ]
+  },
+  {
+   "name": "crack_big",
+   "cell": [
+    92,
+    42
+   ]
+  },
+  {
+   "name": "crack_big",
+   "cell": [
+    97,
+    47
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    2,
+    45
+   ]
+  },
+  {
+   "name": "niche_skulls",
+   "cell": [
+    3,
+    45
+   ]
+  },
+  {
+   "name": "window_bars",
+   "cell": [
+    6,
+    67
+   ]
+  },
+  {
+   "name": "window_bars",
+   "cell": [
+    18,
+    67
+   ]
+  },
+  {
+   "name": "window_bars",
+   "cell": [
+    30,
+    67
+   ]
+  },
+  {
+   "name": "chains_wall",
+   "cell": [
+    4,
+    67
+   ]
+  },
+  {
+   "name": "chains_wall",
+   "cell": [
+    12,
+    67
+   ]
+  },
+  {
+   "name": "chains_wall",
+   "cell": [
+    22,
+    67
+   ]
+  },
+  {
+   "name": "chains_wall",
+   "cell": [
+    26,
+    67
+   ]
+  },
+  {
+   "name": "chains_wall",
+   "cell": [
+    32,
+    67
+   ]
+  },
+  {
+   "name": "chains_wall",
+   "cell": [
+    3,
+    72
+   ]
+  },
+  {
+   "name": "crack_big",
+   "cell": [
+    1,
+    70
+   ]
+  },
+  {
+   "name": "slit",
+   "cell": [
+    32,
+    81
+   ]
+  },
+  {
+   "name": "slit",
+   "cell": [
+    42,
+    81
+   ]
+  },
+  {
+   "name": "slit",
+   "cell": [
+    45,
+    81
+   ]
+  },
+  {
+   "name": "relief_sun",
+   "cell": [
+    72,
+    63
+   ]
+  },
+  {
+   "name": "relief_sun",
+   "cell": [
+    77,
+    63
+   ]
+  },
+  {
+   "name": "spout",
+   "cell": [
+    59,
+    68
+   ]
+  },
+  {
+   "name": "spout",
+   "cell": [
+    68,
+    68
+   ]
+  },
+  {
+   "name": "spout",
+   "cell": [
+    88,
+    68
+   ]
+  },
+  {
+   "name": "crack_big",
+   "cell": [
+    92,
+    68
+   ]
+  }
+ ],
+ "overhead": [
+  {
+   "name": "arch",
+   "cell": [
+    98,
+    16
+   ]
+  },
+  {
+   "name": "arch",
+   "cell": [
+    18,
+    77
    ]
   }
  ]

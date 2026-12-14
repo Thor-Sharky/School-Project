@@ -1,5 +1,6 @@
 extends RefCounted
-## Screenshot setup: teleport the knight into a room (ROOM env var) at tile (TX, TY).
+## Screenshot setup: teleport the knight into a room (ROOM env var) at tile (TX, TY);
+## ACTIVE=1 wakes the room's enemies.
 func run(tree: SceneTree, scene: Node) -> void:
 	await tree.process_frame
 	var id := OS.get_environment("ROOM")
@@ -13,5 +14,6 @@ func run(tree: SceneTree, scene: Node) -> void:
 			scene.camera.bounds = r.get_world_rect()
 			scene.camera.snap_to_target()
 			r.set_active(OS.get_environment("ACTIVE") == "1")
+			scene.room_entered.emit(r)          # room-name banner
 	for i in 20:
 		await tree.physics_frame

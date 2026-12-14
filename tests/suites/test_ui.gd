@@ -193,7 +193,7 @@ func _test_hud() -> void:
 			cavern = r
 	main.room_entered.emit(cavern)
 	await wait_frames(1)
-	check_eq(hud.banner_label.text, "Slime Cavern", "banner shows the new room's name")
+	check_eq(hud.banner_label.text, "Flooded Cistern", "banner shows the new room's name")
 	await unload_scene(main)
 
 
@@ -202,7 +202,7 @@ func _test_sign_dialog() -> void:
 	main.auto_advance = false
 	var hud: HUD = main.hud
 	var player: Player = main.player
-	var sign: Node = main.dungeon.find_child("Sign_15_6", true, false)
+	var sign: Node = main.dungeon.find_child("Sign_7_12", true, false)
 	check(sign != null, "start room has a tutorial sign")
 	if sign == null:
 		await unload_scene(main)
