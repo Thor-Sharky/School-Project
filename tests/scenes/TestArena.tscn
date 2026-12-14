@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Player/Player.tscn" id="1"]
+[ext_resource type="Script" path="res://Scripts/Systems/game_camera.gd" id="2"]
+
+[sub_resource type="RectangleShape2D" id="wall_h"]
+size = Vector2(800, 16)
+
+[sub_resource type="RectangleShape2D" id="wall_v"]
+size = Vector2(16, 480)
+
+[sub_resource type="RectangleShape2D" id="pillar"]
+size = Vector2(32, 32)
+
+[node name="TestArena" type="Node2D"]
+
+[node name="Floor" type="ColorRect" parent="."]
+offset_right = 800.0
+offset_bottom = 480.0
+color = Color(0.207843, 0.180392, 0.25098, 1)
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Top" type="CollisionShape2D" parent="Walls"]
+position = Vector2(400, 8)
+shape = SubResource("wall_h")
+
+[node name="Bottom" type="CollisionShape2D" parent="Walls"]
+position = Vector2(400, 472)
+shape = SubResource("wall_h")
+
+[node name="Left" type="CollisionShape2D" parent="Walls"]
+position = Vector2(8, 240)
+shape = SubResource("wall_v")
+
+[node name="Right" type="CollisionShape2D" parent="Walls"]
+position = Vector2(792, 240)
+shape = SubResource("wall_v")
+
+[node name="Pillar" type="CollisionShape2D" parent="Walls"]
+position = Vector2(400, 240)
+shape = SubResource("pillar")
+
+[node name="WallVisuals" type="Node2D" parent="."]
+
+[node name="Top" type="ColorRect" parent="WallVisuals"]
+offset_right = 800.0
+offset_bottom = 16.0
+color = Color(0.0862745, 0.0705882, 0.121569, 1)
+
+[node name="Bottom" type="ColorRect" parent="WallVisuals"]
+offset_top = 464.0
+offset_right = 800.0
+offset_bottom = 480.0
+color = Color(0.0862745, 0.0705882, 0.121569, 1)
+
+[node name="Left" type="ColorRect" parent="WallVisuals"]
+offset_right = 16.0
+offset_bottom = 480.0
+color = Color(0.0862745, 0.0705882, 0.121569, 1)
+
+[node name="Right" type="ColorRect" parent="WallVisuals"]
+offset_left = 784.0
+offset_right = 800.0
+offset_bottom = 480.0
+color = Color(0.0862745, 0.0705882, 0.121569, 1)
+
+[node name="Pillar" type="ColorRect" parent="WallVisuals"]
+offset_left = 384.0
+offset_top = 224.0
+offset_right = 416.0
+offset_bottom = 256.0
+color = Color(0.0862745, 0.0705882, 0.121569, 1)
+
+[node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Player" parent="Entities" instance=ExtResource("1")]
+position = Vector2(200, 200)
+
+[node name="Camera" type="Camera2D" parent="."]
+script = ExtResource("2")
+target_path = NodePath("../Entities/Player")
+bounds = Rect2(0, 0, 800, 480)

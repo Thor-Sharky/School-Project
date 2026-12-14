@@ -82,7 +82,15 @@ def build_player():
     big.save(os.path.join(reg.PROJECT, "icon.png"))
 
 
-STAGES = [build_palette, build_player]
+def build_effects():
+    import effects
+    reg.save_image("res://Assets/Sprites/Effects/shadow.png", effects.shadow(),
+                   "Soft drop shadow drawn under characters (node modulate alpha ~0.45).")
+    reg.save_image("res://Assets/Sprites/Effects/shadow_small.png", effects.shadow(9, 4),
+                   "Small drop shadow for items and slimes.")
+
+
+STAGES = [build_palette, build_player, build_effects]
 
 
 def main():

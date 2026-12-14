@@ -13,9 +13,10 @@ Legend: [x] done and verified by a test or screenshot · [ ] not done
 - [x] Headless test runner (`tests/test_runner.gd`) — asset suite passes
 
 ## Stage 2 — Player movement & animations
-- [ ] Player scene (CharacterBody2D), 8-way normalised movement, collisions
-- [ ] 4-direction animations driven by movement
-- [ ] Camera follows player
+- [x] Player scene (CharacterBody2D, floating motion), 8-way normalised movement, wall collisions (`test_player_movement`)
+- [x] 4-direction idle/walk animations driven by movement, no diagonal flicker
+- [x] Pixel-perfect camera follow with bounds clamping + shake (`GameCamera`)
+- [x] Screenshot tool (`tools/screenshot.sh`) — player verified rendering in-engine
 
 ## Stage 3 — Sword combat
 - [ ] Directional attack, cooldown, temporary hitbox

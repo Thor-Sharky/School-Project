@@ -40,3 +40,13 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 - Rows: row 0: death (6 frames)
 - Animation `death`: 6 frames @ 7 fps, play once — flash, buckle, kneel, fall, fade x2 (hold last frame)
 - Notes: Anchor (16, 28).
+
+### `res://Assets/Sprites/Effects/shadow.png`
+
+- Frame size: **16x8 px**, grid 1 cols x 1 rows (sheet 16x8 px)
+- Notes: Soft drop shadow drawn under characters (node modulate alpha ~0.45).
+
+### `res://Assets/Sprites/Effects/shadow_small.png`
+
+- Frame size: **16x8 px**, grid 1 cols x 1 rows (sheet 16x8 px)
+- Notes: Small drop shadow for items and slimes.
