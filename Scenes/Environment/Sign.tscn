@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Environment/sign_post.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Environment/sign.png" id="2"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(12, 6)
+
+[sub_resource type="CircleShape2D" id="detect"]
+radius = 28.0
+
+[node name="Sign" type="StaticBody2D" groups=["solid"]]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+offset = Vector2(0, -6)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("body")
+
+[node name="Detect" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Detect"]
+position = Vector2(0, -4)
+shape = SubResource("detect")
+
+[node name="Bubble" type="Control" parent="."]
+z_index = 20
+layout_mode = 3
+anchors_preset = 0
+offset_left = -80.0
+offset_top = -52.0
+offset_right = 80.0
+offset_bottom = -18.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Bubble"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -34.0
+offset_right = 80.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Bubble/Panel"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "..."
+horizontal_alignment = 1
+autowrap_mode = 2

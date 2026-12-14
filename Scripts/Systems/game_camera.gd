@@ -53,13 +53,15 @@ func clamp_to_bounds(point: Vector2, rect: Rect2) -> Vector2:
 
 
 ## Smoothly pans into a new room. Awaitable: `await camera.pan_to_bounds(rect)`.
+## The destination follows the target while panning, so nothing snaps at the end.
 func pan_to_bounds(new_bounds: Rect2, duration: float = 0.45) -> void:
 	_transitioning = true
 	var from := global_position
-	var to := clamp_to_bounds(target.global_position if is_instance_valid(target) else from, new_bounds)
 	var tween := create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tween.tween_method(func(p: Vector2) -> void: global_position = p.round(), from, to, duration)
+	tween.tween_method(func(t: float) -> void:
+		var goal := clamp_to_bounds(target.global_position if is_instance_valid(target) else from, new_bounds)
+		global_position = from.lerp(goal, t).round(), 0.0, 1.0, duration)
 	await tween.finished
 	bounds = new_bounds
 	_transitioning = false

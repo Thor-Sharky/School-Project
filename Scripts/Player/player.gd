@@ -51,6 +51,8 @@ var _attack_timer: float = 0.0
 var _cooldown_timer: float = 0.0
 var _hurt_timer: float = 0.0
 var _invuln_tween: Tween
+var _auto_walk_dir: Vector2 = Vector2.ZERO
+var _auto_walk_time: float = 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var slash: AnimatedSprite2D = $Slash
@@ -80,6 +82,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	_cooldown_timer = maxf(0.0, _cooldown_timer - delta)
+	_auto_walk_time = maxf(0.0, _auto_walk_time - delta)
 	match state:
 		State.MOVE:
 			_state_move(delta)
@@ -94,6 +97,8 @@ func _physics_process(delta: float) -> void:
 
 # --------------------------------------------------------------------- movement
 func get_input_vector() -> Vector2:
+	if _auto_walk_time > 0.0:
+		return _auto_walk_dir
 	if not controls_enabled:
 		return Vector2.ZERO
 	# get_vector() clamps the length to 1, so diagonals are already normalised.
@@ -179,6 +184,15 @@ func _end_attack() -> void:
 	_cooldown_timer = attack_cooldown
 	state = State.MOVE
 	_update_move_animation()
+
+
+## Walks the knight in `dir` without player input (used by room transitions).
+func auto_walk(dir: Vector2, duration: float, speed_factor: float = 0.6) -> void:
+	if state == State.ATTACK:
+		_end_attack()
+	_attack_requested = false
+	_auto_walk_dir = dir.normalized() * speed_factor
+	_auto_walk_time = duration
 
 
 func is_attacking() -> bool:

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://Resources/SpriteFrames/environment_frames.tres" id="1"]
+[ext_resource type="Script" path="res://Scripts/Environment/random_start_frame.gd" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Effects/light_large.png" id="3"]
+[ext_resource type="Script" path="res://Scripts/Environment/flicker_light.gd" id="4"]
+
+[node name="Torch" type="Node2D"]
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("1")
+animation = &"torch"
+script = ExtResource("2")
+
+[node name="Light" type="PointLight2D" parent="."]
+position = Vector2(0, -2)
+color = Color(1, 0.72, 0.42, 1)
+energy = 1.05
+texture = ExtResource("3")
+script = ExtResource("4")
+base_energy = 1.05

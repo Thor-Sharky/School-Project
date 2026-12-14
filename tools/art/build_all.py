@@ -171,7 +171,51 @@ def build_enemies():
     reg.add_anim(tres, "death", path, cell, [(i, 0) for i in range(6)], 9, False)
 
 
-STAGES = [build_palette, build_player, build_effects, build_combat_fx, build_enemies]
+def build_environment():
+    import json
+    import environment as env
+    atlas, tmap = env.build_tileset()
+    reg.save_image("res://Assets/Sprites/Environment/dungeon_tiles.png", atlas,
+                   "16x16 tileset atlas (16 cols x 9 rows). Row 0 floors, row 1 shadowed "
+                   "floors, rows 2-3 wall faces (col = variant*4 + edge), rows 4-6 the 47 "
+                   "blob-autotile wall tops, row 7 decor, row 8 rug 9-slice. Exact cell "
+                   "lookup in Resources/Tilesets/tile_map.json.")
+    with open(os.path.join(reg.PROJECT, "Resources", "Tilesets", "tile_map.json"), "w") as f:
+        json.dump(tmap, f, indent=1)
+
+    tres = "res://Resources/SpriteFrames/environment_frames.tres"
+    path = "res://Assets/Sprites/Environment/torch.png"
+    reg.save_sheet(path, [env.torch_frames()], (16, 16), ["torch"],
+                   "Wall torch; hangs on a wall-face tile, origin = tile centre.", anims=[
+                       {"name": "torch", "desc": "6 frames @ 10 fps, loop — flame flicker"}])
+    reg.add_anim(tres, "torch", path, (16, 16), [(i, 0) for i in range(6)], 10, True)
+    path = "res://Assets/Sprites/Environment/brazier.png"
+    reg.save_sheet(path, [env.brazier_frames()], (16, 32), ["brazier"],
+                   "Standing brazier, anchor (8, 29).", anims=[
+                       {"name": "brazier", "desc": "4 frames @ 8 fps, loop — fire"}])
+    reg.add_anim(tres, "brazier", path, (16, 32), [(i, 0) for i in range(4)], 8, True)
+    for name, canvas, note in (
+            ("barrel", env.barrel(), "16x16 prop, anchor (8, 14)."),
+            ("crate", env.crate(), "16x16 prop, anchor (8, 14)."),
+            ("statue", env.statue(), "16x32 knight statue, anchor (8, 30)."),
+            ("banner", env.banner(), "16x32 wall banner covering both face rows."),
+            ("sign", env.sign(), "16x16 tutorial signpost, anchor (8, 14).")):
+        reg.save_image(f"res://Assets/Sprites/Environment/{name}.png", canvas, note)
+    path = "res://Assets/Sprites/Environment/urn.png"
+    reg.save_sheet(path, [[env.urn(False), env.urn(True)]], (16, 16), ["urn"],
+                   "Breakable urn: frame 0 intact, frame 1 broken. Anchor (8, 14).")
+    for name, size in (("light_large", 192), ("light_medium", 128), ("light_small", 72)):
+        p = reg.res_to_abs(f"res://Assets/Sprites/Effects/{name}.png")
+        env.light_texture(size).save(p)
+        reg.MANIFEST.append({"path": f"res://Assets/Sprites/Effects/{name}.png",
+                             "cell": (size, size), "cols": 1, "rows": 1, "row_labels": [],
+                             "row_counts": [1], "anims": [],
+                             "notes": "PointLight2D texture: white, banded + dithered "
+                                      "alpha falloff. Use texture_scale 1 for crisp bands."})
+
+
+STAGES = [build_palette, build_player, build_effects, build_combat_fx, build_enemies,
+          build_environment]
 
 
 def main():

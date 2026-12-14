@@ -1,0 +1,24 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Rooms/Room01_Start.tscn" id="1_w0ei2"]
+[ext_resource type="PackedScene" path="res://Scenes/Rooms/Room02_SlimeCavern.tscn" id="2_cjbem"]
+[ext_resource type="PackedScene" path="res://Scenes/Rooms/Room03_BoneHall.tscn" id="3_qtlv3"]
+[ext_resource type="PackedScene" path="res://Scenes/Rooms/Room04_Vault.tscn" id="4_c2blw"]
+[ext_resource type="PackedScene" path="res://Scenes/Rooms/Room05_Exit.tscn" id="5_q1f3b"]
+
+[node name="Dungeon" type="Node2D"]
+y_sort_enabled = true
+
+[node name="Room01_Start" parent="." instance=ExtResource("1_w0ei2")]
+position = Vector2(0, 800)
+
+[node name="Room02_SlimeCavern" parent="." instance=ExtResource("2_cjbem")]
+position = Vector2(640, 800)
+
+[node name="Room03_BoneHall" parent="." instance=ExtResource("3_qtlv3")]
+position = Vector2(0, 384)
+
+[node name="Room04_Vault" parent="." instance=ExtResource("4_c2blw")]
+
+[node name="Room05_Exit" parent="." instance=ExtResource("5_q1f3b")]
+position = Vector2(640, 0)

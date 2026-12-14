@@ -180,3 +180,68 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 - Rows: row 0: death (6 frames)
 - Animation `death`: 6 frames @ 9 fps, play once — flash, collapse x3, bone pile fading
 - Notes: Anchor (16, 28).
+
+### `res://Assets/Sprites/Environment/dungeon_tiles.png`
+
+- Frame size: **256x144 px**, grid 1 cols x 1 rows (sheet 256x144 px)
+- Notes: 16x16 tileset atlas (16 cols x 9 rows). Row 0 floors, row 1 shadowed floors, rows 2-3 wall faces (col = variant*4 + edge), rows 4-6 the 47 blob-autotile wall tops, row 7 decor, row 8 rug 9-slice. Exact cell lookup in Resources/Tilesets/tile_map.json.
+
+### `res://Assets/Sprites/Environment/torch.png`
+
+- Frame size: **16x16 px**, grid 6 cols x 1 rows (sheet 96x16 px)
+- Rows: row 0: torch (6 frames)
+- Animation `torch`: 6 frames @ 10 fps, loop — flame flicker
+- Notes: Wall torch; hangs on a wall-face tile, origin = tile centre.
+
+### `res://Assets/Sprites/Environment/brazier.png`
+
+- Frame size: **16x32 px**, grid 4 cols x 1 rows (sheet 64x32 px)
+- Rows: row 0: brazier (4 frames)
+- Animation `brazier`: 4 frames @ 8 fps, loop — fire
+- Notes: Standing brazier, anchor (8, 29).
+
+### `res://Assets/Sprites/Environment/barrel.png`
+
+- Frame size: **16x16 px**, grid 1 cols x 1 rows (sheet 16x16 px)
+- Notes: 16x16 prop, anchor (8, 14).
+
+### `res://Assets/Sprites/Environment/crate.png`
+
+- Frame size: **16x16 px**, grid 1 cols x 1 rows (sheet 16x16 px)
+- Notes: 16x16 prop, anchor (8, 14).
+
+### `res://Assets/Sprites/Environment/statue.png`
+
+- Frame size: **16x32 px**, grid 1 cols x 1 rows (sheet 16x32 px)
+- Notes: 16x32 knight statue, anchor (8, 30).
+
+### `res://Assets/Sprites/Environment/banner.png`
+
+- Frame size: **16x32 px**, grid 1 cols x 1 rows (sheet 16x32 px)
+- Notes: 16x32 wall banner covering both face rows.
+
+### `res://Assets/Sprites/Environment/sign.png`
+
+- Frame size: **16x16 px**, grid 1 cols x 1 rows (sheet 16x16 px)
+- Notes: 16x16 tutorial signpost, anchor (8, 14).
+
+### `res://Assets/Sprites/Environment/urn.png`
+
+- Frame size: **16x16 px**, grid 2 cols x 1 rows (sheet 32x16 px)
+- Rows: row 0: urn (2 frames)
+- Notes: Breakable urn: frame 0 intact, frame 1 broken. Anchor (8, 14).
+
+### `res://Assets/Sprites/Effects/light_large.png`
+
+- Frame size: **192x192 px**, grid 1 cols x 1 rows (sheet 192x192 px)
+- Notes: PointLight2D texture: white, banded + dithered alpha falloff. Use texture_scale 1 for crisp bands.
+
+### `res://Assets/Sprites/Effects/light_medium.png`
+
+- Frame size: **128x128 px**, grid 1 cols x 1 rows (sheet 128x128 px)
+- Notes: PointLight2D texture: white, banded + dithered alpha falloff. Use texture_scale 1 for crisp bands.
+
+### `res://Assets/Sprites/Effects/light_small.png`
+
+- Frame size: **72x72 px**, grid 1 cols x 1 rows (sheet 72x72 px)
+- Notes: PointLight2D texture: white, banded + dithered alpha falloff. Use texture_scale 1 for crisp bands.
