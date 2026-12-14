@@ -262,8 +262,50 @@ def build_items():
                    "Interact prompt shown above chests.")
 
 
+def build_ui():
+    import font
+    import ui
+    fdir = os.path.join(reg.PROJECT, "Assets", "Fonts")
+    os.makedirs(fdir, exist_ok=True)
+    font.build(os.path.join(fdir, "dungeonbound_font.png"), os.path.join(fdir, "dungeonbound_font.fnt"),
+               "dungeonbound_font.png")
+    reg.MANIFEST.append({"path": "res://Assets/Fonts/dungeonbound_font.fnt", "cell": (font.CELL_W, font.CELL_H),
+                         "cols": font.COLS, "rows": 6, "row_labels": [], "row_counts": [],
+                         "notes": f"Original 5x7 proportional bitmap font (BMFont). Use font size {font.SIZE} "
+                                  f"for 1:1 pixels, {font.SIZE * 2} for 2x. Line height {font.LINE_HEIGHT}.",
+                         "anims": []})
+    d = "res://Assets/Sprites/UI/"
+    reg.save_image(d + "panel.png", ui.panel(), "9-slice panel, texture margins 7.")
+    for st in ("normal", "hover", "pressed", "disabled"):
+        reg.save_image(d + f"button_{st}.png", ui.button(st), "9-slice button, margins 5 (x) / 4 (y).")
+    reg.save_image(d + "heart_full.png", ui.heart_icon(True), "HUD heart (filled).")
+    reg.save_image(d + "heart_empty.png", ui.heart_icon(False), "HUD heart (empty).")
+    reg.save_image(d + "coin_icon.png", ui.coin_icon(), "HUD coin counter icon.")
+    reg.save_image(d + "key_iron_icon.png", ui.key_icon("iron"), "HUD iron key icon.")
+    reg.save_image(d + "key_gold_icon.png", ui.key_icon("gold"), "HUD gold key icon.")
+    reg.save_image(d + "slider_track.png", ui.slider_track(), "9-slice slider track, margins 3.")
+    reg.save_image(d + "slider_fill.png", ui.slider_fill(), "9-slice slider fill, margins 3.")
+    reg.save_image(d + "grabber.png", ui.slider_grabber(False), "Slider grabber.")
+    reg.save_image(d + "grabber_highlight.png", ui.slider_grabber(True), "Slider grabber (hover/focus).")
+    reg.save_image(d + "checkbox_off.png", ui.checkbox(False), "Check box (off).")
+    reg.save_image(d + "checkbox_on.png", ui.checkbox(True), "Check box (on).")
+    reg.save_image(d + "cursor.png", ui.cursor(), "Mouse cursor, hotspot (0, 0).")
+    ui.cursor().save(reg.res_to_abs(d + "cursor_2x.png"), scale=2)   # OS cursor at the 2x window scale
+    reg.save_image(d + "logo.png", ui.logo(), "Title logo.")
+    path = reg.res_to_abs(d + "vignette.png")
+    ui.vignette().save(path)
+    reg.MANIFEST.append({"path": d + "vignette.png", "cell": (160, 90), "cols": 1, "rows": 1,
+                         "row_labels": [], "row_counts": [1], "anims": [],
+                         "notes": "Dithered screen-edge darkening; stretch over the viewport (nearest)."})
+    path = reg.res_to_abs(d + "vignette_mask.png")
+    ui.vignette(rgb=(255, 255, 255), inner=0.5, strength=1.0).save(path)
+    reg.MANIFEST.append({"path": d + "vignette_mask.png", "cell": (160, 90), "cols": 1, "rows": 1,
+                         "row_labels": [], "row_counts": [1], "anims": [],
+                         "notes": "White vignette mask; tint with modulate (low-health pulse)."})
+
+
 STAGES = [build_palette, build_player, build_effects, build_combat_fx, build_enemies,
-          build_environment, build_items]
+          build_environment, build_items, build_ui]
 
 
 def main():

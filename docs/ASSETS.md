@@ -303,3 +303,108 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 
 - Frame size: **16x16 px**, grid 1 cols x 1 rows (sheet 16x16 px)
 - Notes: Interact prompt shown above chests.
+
+### `res://Assets/Fonts/dungeonbound_font.fnt`
+
+- Frame size: **8x10 px**, grid 16 cols x 6 rows (sheet 128x60 px)
+- Notes: Original 5x7 proportional bitmap font (BMFont). Use font size 11 for 1:1 pixels, 22 for 2x. Line height 11.
+
+### `res://Assets/Sprites/UI/panel.png`
+
+- Frame size: **24x24 px**, grid 1 cols x 1 rows (sheet 24x24 px)
+- Notes: 9-slice panel, texture margins 7.
+
+### `res://Assets/Sprites/UI/button_normal.png`
+
+- Frame size: **32x14 px**, grid 1 cols x 1 rows (sheet 32x14 px)
+- Notes: 9-slice button, margins 5 (x) / 4 (y).
+
+### `res://Assets/Sprites/UI/button_hover.png`
+
+- Frame size: **32x14 px**, grid 1 cols x 1 rows (sheet 32x14 px)
+- Notes: 9-slice button, margins 5 (x) / 4 (y).
+
+### `res://Assets/Sprites/UI/button_pressed.png`
+
+- Frame size: **32x14 px**, grid 1 cols x 1 rows (sheet 32x14 px)
+- Notes: 9-slice button, margins 5 (x) / 4 (y).
+
+### `res://Assets/Sprites/UI/button_disabled.png`
+
+- Frame size: **32x14 px**, grid 1 cols x 1 rows (sheet 32x14 px)
+- Notes: 9-slice button, margins 5 (x) / 4 (y).
+
+### `res://Assets/Sprites/UI/heart_full.png`
+
+- Frame size: **9x8 px**, grid 1 cols x 1 rows (sheet 9x8 px)
+- Notes: HUD heart (filled).
+
+### `res://Assets/Sprites/UI/heart_empty.png`
+
+- Frame size: **9x8 px**, grid 1 cols x 1 rows (sheet 9x8 px)
+- Notes: HUD heart (empty).
+
+### `res://Assets/Sprites/UI/coin_icon.png`
+
+- Frame size: **8x8 px**, grid 1 cols x 1 rows (sheet 8x8 px)
+- Notes: HUD coin counter icon.
+
+### `res://Assets/Sprites/UI/key_iron_icon.png`
+
+- Frame size: **11x7 px**, grid 1 cols x 1 rows (sheet 11x7 px)
+- Notes: HUD iron key icon.
+
+### `res://Assets/Sprites/UI/key_gold_icon.png`
+
+- Frame size: **11x7 px**, grid 1 cols x 1 rows (sheet 11x7 px)
+- Notes: HUD gold key icon.
+
+### `res://Assets/Sprites/UI/slider_track.png`
+
+- Frame size: **8x6 px**, grid 1 cols x 1 rows (sheet 8x6 px)
+- Notes: 9-slice slider track, margins 3.
+
+### `res://Assets/Sprites/UI/slider_fill.png`
+
+- Frame size: **8x6 px**, grid 1 cols x 1 rows (sheet 8x6 px)
+- Notes: 9-slice slider fill, margins 3.
+
+### `res://Assets/Sprites/UI/grabber.png`
+
+- Frame size: **7x10 px**, grid 1 cols x 1 rows (sheet 7x10 px)
+- Notes: Slider grabber.
+
+### `res://Assets/Sprites/UI/grabber_highlight.png`
+
+- Frame size: **7x10 px**, grid 1 cols x 1 rows (sheet 7x10 px)
+- Notes: Slider grabber (hover/focus).
+
+### `res://Assets/Sprites/UI/checkbox_off.png`
+
+- Frame size: **9x9 px**, grid 1 cols x 1 rows (sheet 9x9 px)
+- Notes: Check box (off).
+
+### `res://Assets/Sprites/UI/checkbox_on.png`
+
+- Frame size: **9x9 px**, grid 1 cols x 1 rows (sheet 9x9 px)
+- Notes: Check box (on).
+
+### `res://Assets/Sprites/UI/cursor.png`
+
+- Frame size: **10x12 px**, grid 1 cols x 1 rows (sheet 10x12 px)
+- Notes: Mouse cursor, hotspot (0, 0).
+
+### `res://Assets/Sprites/UI/logo.png`
+
+- Frame size: **298x46 px**, grid 1 cols x 1 rows (sheet 298x46 px)
+- Notes: Title logo.
+
+### `res://Assets/Sprites/UI/vignette.png`
+
+- Frame size: **160x90 px**, grid 1 cols x 1 rows (sheet 160x90 px)
+- Notes: Dithered screen-edge darkening; stretch over the viewport (nearest).
+
+### `res://Assets/Sprites/UI/vignette_mask.png`
+
+- Frame size: **160x90 px**, grid 1 cols x 1 rows (sheet 160x90 px)
+- Notes: White vignette mask; tint with modulate (low-health pulse).

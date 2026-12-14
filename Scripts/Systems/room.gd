@@ -69,6 +69,8 @@ func _on_enemy_defeated(_enemy: Enemy) -> void:
 	if not is_cleared and get_alive_enemy_count() == 0:
 		is_cleared = true
 		cleared.emit(self)
+		# A short beat after the last death sound, a chime marks the room clear.
+		get_tree().create_timer(0.35, false).timeout.connect(AudioManager.play_sfx.bind("room_clear"))
 		if key_spawn_id != "":
 			_spawn_reward_key()
 

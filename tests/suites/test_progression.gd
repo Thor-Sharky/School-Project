@@ -228,7 +228,9 @@ func _test_iron_door_and_reward_key() -> void:
 	await _hold(&"move_up", 0.8)
 	check(not door.is_open, "iron door stays shut without a key")
 	check(player.global_position.y >= door.global_position.y + 5.0, "closed door blocks the player")
-	check(door.message.visible and door.message.text.contains("Iron Key"), "door explains which key it needs")
+	check(door.last_message.contains("Iron Key"), "door explains which key it needs")
+	check(main.hud.toast.visible and main.hud.toast_label.text == door.last_message,
+			"the door's notice is shown by the HUD (screen space, not tinted by the dungeon light)")
 	# clear the cavern -> the iron key drops at the K marker
 	_kill_all(cavern)
 	await wait_physics(2)
@@ -267,7 +269,8 @@ func _test_gate() -> void:
 	player.global_position.x = gate.global_position.x
 	await _hold(&"move_up", 0.8)
 	check(not gate.is_open, "gate cannot be opened by bumping")
-	check(gate.message.visible and gate.message.text.contains("Defeat"), "gate tells the player to defeat the monsters")
+	check(gate.last_message.contains("Defeat") and Events.last_message == gate.last_message,
+			"gate tells the player to defeat the monsters")
 	_kill_all(hall)
 	await wait_seconds(0.3)
 	check(not gate.is_open, "gate waits a moment after the last enemy falls")

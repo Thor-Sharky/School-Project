@@ -35,4 +35,10 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://").path_join(out.get_base_dir()))
 	img.save_png(ProjectSettings.globalize_path("res://").path_join(out))
 	print("saved ", out, " ", img.get_size())
+	var audio := root.get_node_or_null("AudioManager")
+	if audio:
+		audio.release_all()
+	for i in 3:
+		OS.delay_msec(30)
+		await process_frame
 	quit()

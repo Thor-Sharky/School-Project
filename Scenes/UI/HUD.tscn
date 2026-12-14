@@ -1,0 +1,146 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/hud.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/vignette.png" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/vignette_mask.png" id="3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/coin_icon.png" id="4"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/key_iron_icon.png" id="5"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/key_gold_icon.png" id="6"]
+
+[node name="HUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1")
+
+[node name="Vignette" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+
+[node name="Danger" type="TextureRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+
+[node name="Stats" type="PanelContainer" parent="."]
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 16.0
+offset_bottom = 16.0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="Row" type="HBoxContainer" parent="Stats"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Hearts" type="HBoxContainer" parent="Stats/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Coins" type="HBoxContainer" parent="Stats/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Icon" type="TextureRect" parent="Stats/Row/Coins"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4")
+stretch_mode = 3
+
+[node name="Count" type="Label" parent="Stats/Row/Coins"]
+layout_mode = 2
+text = "0"
+
+[node name="IronKey" type="HBoxContainer" parent="Stats/Row"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Icon" type="TextureRect" parent="Stats/Row/IronKey"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5")
+stretch_mode = 3
+
+[node name="Count" type="Label" parent="Stats/Row/IronKey"]
+layout_mode = 2
+text = "x1"
+
+[node name="GoldKey" type="HBoxContainer" parent="Stats/Row"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Icon" type="TextureRect" parent="Stats/Row/GoldKey"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6")
+stretch_mode = 3
+
+[node name="Count" type="Label" parent="Stats/Row/GoldKey"]
+layout_mode = 2
+text = "x1"
+
+[node name="Banner" type="PanelContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 26.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="Label" type="Label" parent="Banner"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+text = "Room"
+horizontal_alignment = 1
+
+[node name="Toast" type="PanelContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 300.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="Label" type="Label" parent="Toast"]
+layout_mode = 2
+text = "Message"
+horizontal_alignment = 1
+
+[node name="Dialog" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(320, 0)
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -160.0
+offset_top = 290.0
+offset_right = 160.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Dialog"]
+layout_mode = 2
+text = "Sign text"
+horizontal_alignment = 1
+autowrap_mode = 2

@@ -30,34 +30,3 @@ monitorable = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Detect"]
 position = Vector2(0, -4)
 shape = SubResource("detect")
-
-[node name="Bubble" type="Control" parent="."]
-z_index = 20
-layout_mode = 3
-anchors_preset = 0
-offset_left = -80.0
-offset_top = -52.0
-offset_right = 80.0
-offset_bottom = -18.0
-mouse_filter = 2
-
-[node name="Panel" type="PanelContainer" parent="Bubble"]
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -80.0
-offset_top = -34.0
-offset_right = 80.0
-grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-
-[node name="Label" type="Label" parent="Bubble/Panel"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "..."
-horizontal_alignment = 1
-autowrap_mode = 2

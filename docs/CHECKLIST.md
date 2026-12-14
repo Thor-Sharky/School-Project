@@ -54,6 +54,24 @@ Legend: [x] done and verified by a test or screenshot · [ ] not done
 - [x] Regression tests for the auto-generated-node-name crash (see KNOWN_BUGS #1)
 
 ## Stage 7 — UI, menus, audio, polish
-- [ ] HUD, main menu, pause, game over, victory
-- [ ] SFX + music
-- [ ] Pixel font + UI theme; restyle door messages / sign bubbles (currently default font, tinted by CanvasModulate)
+- [x] Original 5x7 pixel font (BMFont, integer scaling) + project-wide UI theme: stone buttons with gold focus rim, 9-slice panels, sliders, check box, HUD/title/gold/dim label variations (`tools/build_theme.gd`)
+- [x] UI art: panel, buttons (4 states), HUD hearts/coin/key icons, slider parts, check box, cursor, title logo, vignettes
+- [x] 24 synthesized sound effects + 4 looping music tracks (title, dungeon, ending, game over) — `tools/audio/make_audio.py`, `docs/AUDIO.md`
+- [x] `AudioManager`: pooled SFX on the SFX bus (anti-stacking), music cross-fades on the Music bus, low-pass muffle while paused (`test_ui`)
+- [x] `Settings`: music / sound volume + fullscreen (F11), saved to `user://settings.cfg`
+- [x] `Events` signal bus; door notices and sign text now shown by the HUD in screen space (fixes KNOWN_BUGS #3)
+- [x] HUD: hearts (pop on change, red pulse + beating heart at 1 HP, damage flash), coin counter, key icons with counts, room-name banner, notices, sign dialogue box that moves to the top when the player is low on screen
+- [x] Main menu: Hall of Bones backdrop with drifting camera and embers, logo, Start / Options / Controls / Quit, keyboard + mouse navigation, title music
+- [x] Options and Controls panels (shared by main menu and pause menu)
+- [x] Pause menu (Esc / P / Start): pauses the tree, Resume / Options / Controls / Restart / Main Menu / Quit
+- [x] Game Over and Victory screens: hero, run stats (coins, monsters slain, time), Try Again / Play Again / Main Menu, own music
+- [x] Full scene flow verified: menu → game → death → Game Over → retry; exit → Victory → menu (`test_ui`, 105 checks)
+- [x] Mouse cursor hidden during play (sword is aimed with the keyboard), shown in menus
+- [x] Screenshots of every screen reviewed (`tools/screenshot.sh` + `tests/shots/ui.gd`)
+- [x] README with run instructions, controls, structure, pipelines and tests
+
+## Not done / possible extensions
+- Not listened to on real speakers in this environment (no audio device in the container): sounds were checked numerically (levels, DC offset, clicks, loop seams) and through the engine's playback state.
+- Fullscreen toggle and a physical gamepad were not tested (headless / virtual display only); keyboard navigation of every menu is tested.
+- No save game between runs (each run is short); no difficulty settings or key rebinding.
+- No web/desktop export presets are committed (export is done from the Godot editor).

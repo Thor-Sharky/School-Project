@@ -26,6 +26,8 @@ buses/default_bus_layout="res://Resources/default_bus_layout.tres"
 [autoload]
 
 GameState="*res://Scripts/Systems/game_state.gd"
+Events="*res://Scripts/Systems/events.gd"
+Settings="*res://Scripts/Systems/settings.gd"
 AudioManager="*res://Scripts/Systems/audio_manager.gd"
 SceneFader="*res://Scenes/UI/SceneFader.tscn"
 
@@ -42,6 +44,11 @@ window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
+mouse_cursor/custom_image="res://Assets/Sprites/UI/cursor_2x.png"
+
+[gui]
+
+theme/custom="res://Resources/Themes/dungeonbound_theme.tres"
 
 [input]
 
@@ -72,6 +79,10 @@ interact={
 pause={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":4194305), Object(InputEventKey,"physical_keycode":80), Object(InputEventJoypadButton,"button_index":6)]
+}
+toggle_fullscreen={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194342)]
 }
 
 [layer_names]

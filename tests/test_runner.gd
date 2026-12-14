@@ -24,7 +24,8 @@ func _run_all() -> void:
 	var total_fail := 0
 	for f in files:
 		var script: GDScript = load(SUITE_DIR.path_join(f))
-		if script == null:
+		if script == null or not script.can_instantiate():
+			# A parse error must fail the run, not hang it.
 			print("[ERROR] could not load suite ", f)
 			total_fail += 1
 			continue
@@ -43,4 +44,11 @@ func _run_all() -> void:
 		paused = false
 		Engine.time_scale = 1.0
 	print("TOTAL: %d checks, %d failures" % [total_checks, total_fail])
+	# Let the audio server free sounds that are still playing before exiting.
+	var audio := root.get_node_or_null("AudioManager")
+	if audio:
+		audio.release_all()
+	for i in 3:
+		OS.delay_msec(30)
+		await process_frame
 	quit(0 if total_fail == 0 else 1)

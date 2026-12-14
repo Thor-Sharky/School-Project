@@ -31,11 +31,3 @@ monitorable = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Bump"]
 position = Vector2(0, 4)
 shape = SubResource("bump")
-
-[node name="Message" type="Label" parent="."]
-z_index = 20
-offset_left = -90.0
-offset_top = 10.0
-offset_right = 90.0
-offset_bottom = 50.0
-horizontal_alignment = 1

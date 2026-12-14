@@ -1,0 +1,158 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://Scripts/UI/end_screen.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://Resources/SpriteFrames/knight_frames.tres" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Effects/light_large.png" id="3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/vignette.png" id="4"]
+
+[sub_resource type="Gradient" id="spark_ramp"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 0.94902, 0.701961, 0, 0.960784, 0.768627, 0.317647, 1, 0.870588, 0.545098, 0.164706, 0)
+
+[node name="Victory" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+victory = true
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0901961, 0.0705882, 0.121569, 1)
+
+[node name="Glow" type="TextureRect" parent="."]
+modulate = Color(0.960784, 0.768627, 0.317647, 0.55)
+layout_mode = 0
+offset_left = 256.0
+offset_top = 26.0
+offset_right = 384.0
+offset_bottom = 154.0
+pivot_offset = Vector2(64, 64)
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+position = Vector2(320, 100)
+emitting = true
+amount = 24
+lifetime = 3.0
+preprocess = 3.0
+emission_shape = 1
+emission_sphere_radius = 34.0
+direction = Vector2(0, -1)
+spread = 30.0
+gravity = Vector2(0, -6)
+initial_velocity_min = 4.0
+initial_velocity_max = 12.0
+color_ramp = SubResource("spark_ramp")
+
+[node name="Hero" type="AnimatedSprite2D" parent="."]
+position = Vector2(320, 98)
+scale = Vector2(2, 2)
+sprite_frames = ExtResource("2")
+animation = &"idle_down"
+
+[node name="Content" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -170.0
+offset_top = 150.0
+offset_right = 170.0
+offset_bottom = 340.0
+grow_horizontal = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Content"]
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "VICTORY"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Content"]
+layout_mode = 2
+theme_type_variation = &"DimLabel"
+text = "You climb out of the dungeon into the light of dawn."
+horizontal_alignment = 1
+
+[node name="Stats" type="PanelContainer" parent="Content"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"HudPanel"
+
+[node name="Grid" type="GridContainer" parent="Content/Stats"]
+layout_mode = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 2
+columns = 2
+
+[node name="CoinsLabel" type="Label" parent="Content/Stats/Grid"]
+layout_mode = 2
+text = "Coins collected"
+
+[node name="CoinsValue" type="Label" parent="Content/Stats/Grid"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+text = "0"
+horizontal_alignment = 2
+
+[node name="KillsLabel" type="Label" parent="Content/Stats/Grid"]
+layout_mode = 2
+text = "Monsters slain"
+
+[node name="KillsValue" type="Label" parent="Content/Stats/Grid"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+text = "0"
+horizontal_alignment = 2
+
+[node name="TimeLabel" type="Label" parent="Content/Stats/Grid"]
+layout_mode = 2
+text = "Time"
+
+[node name="TimeValue" type="Label" parent="Content/Stats/Grid"]
+layout_mode = 2
+theme_type_variation = &"GoldLabel"
+text = "0:00"
+horizontal_alignment = 2
+
+[node name="Gap" type="Control" parent="Content"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Content"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="Retry" type="Button" parent="Content/Buttons"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Play Again"
+
+[node name="MainMenu" type="Button" parent="Content/Buttons"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Main Menu"
+
+[node name="Vignette" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4")
+expand_mode = 1
