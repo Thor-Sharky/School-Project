@@ -1,278 +1,673 @@
 #!/usr/bin/env python3
-"""Generates tools/rooms/layouts.json: the five handcrafted Dungeonbound rooms.
+"""Generates tools/rooms/layouts.json: the Dungeonbound fortress as ONE map.
 
-Rooms are authored with small helper calls (walls, pillars, entities) and
-written out as plain ASCII maps, which `tools/build_rooms.gd` turns into
-Godot scenes with TileMapLayers. You can also edit layouts.json by hand: `rows` holds walls + entities and
-`materials` holds the floor finish under them (. r ~ %).
+The dungeon is authored as a single interconnected map (104 x 96 tiles), carved
+out of solid rock with small helpers (chambers, octagons, corridors, bands of
+wall, piers...). Five rectangles split it into the gameplay rooms (camera
+bounds, enemy activation, "room cleared"); their borders sit inside doorways
+and corridors, so walls run on continuously from one room into the next.
+`tools/build_dungeon.gd` turns the JSON into the TileSet, room scenes and
+Dungeon.tscn. Run this, then the builder:
 
-Legend
-  #  wall               .  floor              ~  mossy floor     %  cracked floor
-  t  wall + torch       f  wall + banner      r  rug             P  player start
-  s  slime              S  crimson slime      k  skeleton        D  training dummy
-  n  sign               b  barrel             c  crate           u  breakable urn
-  B  brazier            T  statue             o  bones           x  skull
-  q  puddle             g  grate              z  rubble          w  cobweb
-  y  gold scatter       $  coin               h  heart           C  chest
-  G  ornate chest       K  key spawn (appears when the room is cleared)
-  1  iron door          2  gold door          3  gate (opens when room cleared)
-  E  exit stairway (victory)
-Doors/exit mark the left cell of a 2-wide opening on the lower wall-face row.
+    python3 tools/rooms/make_layouts.py
+    godot --headless --path . -s res://tools/build_dungeon.gd
+
+The story of the place (see docs/WORLD.md):
+  * Gate of Dawn (top right): the oldest part, the original entrance of a
+    sun temple. Weathered ashlar, roots and daylight; a grand staircase.
+  * Treasure Vault (top left): the temple's reliquary, an octagon around a
+    raised dais. Marble floor, sun inlays, the most careful work.
+  * Hall of Bones (middle): the temple's processional nave, later turned into
+    an ossuary. Colonnades, skull niches, a high altar, a collapsed east end.
+  * Flooded Cistern (bottom right): the waterworks under the temple. Brick
+    piers, a channel with bridges, a storeroom off a service corridor.
+  * Forgotten Cells (bottom left): the newest level, a prison the later
+    occupiers dug out of the rock. Rough masonry, cells, a guard room.
+
+Grids (one character per cell)
+  rows       #  rock / wall      .  floor        =  water (solid)
+             !  dais riser (solid, the front edge of a raised platform)
+             |  stone balustrade (solid)
+  materials  floor finish of open cells:
+             .  flagstones    c  cobbles       t  temple slabs   v  marble
+             w  worn stone    g  earth & grass ~  moss           %  cracked
+             ^  stairs        -  bridge deck   _  dais top
+             r  crimson rug   i  stone inlay (mosaic border, 9-slice)
+  styles     wall masonry: b brick  r rough-hewn  a ashlar  o ancient ashlar
+Everything else is listed by cell: entities (scenes), decor (floor tiles),
+details (wall-face carvings, 2 tiles tall, given by their lower cell) and
+overhead (arches drawn above the player).
 """
 import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ERRORS = []
+W, H = 104, 96
+
+ROOM_RECTS = {
+    "Room04_Vault":       (0, 0, 44, 30),
+    "Room05_Exit":        (44, 0, 60, 30),
+    "Room03_BoneHall":    (0, 30, 104, 32),
+    "Room01_Start":       (0, 62, 48, 34),
+    "Room02_SlimeCavern": (48, 62, 56, 34),
+}
+
+# entity type -> number of cells it covers horizontally (2-wide props are
+# anchored on the line between their two cells)
+WIDE = {"rubble_heap", "fallen_column", "weapon_rack", "table", "shelves",
+        "altar", "sarcophagus", "bench"}
 
 
-MATERIALS = "r~%"
-
-
-class Room:
-    """Two grids: `g` holds walls/entities, `m` holds the floor material
-    ('.', 'r' rug, '~' moss, '%' cracked) so entities can stand on rugs."""
-
+class Map:
     def __init__(self, w, h):
         self.w, self.h = w, h
         self.g = [["#"] * w for _ in range(h)]
         self.m = [["."] * w for _ in range(h)]
-        for y in range(3, h - 1):          # top wall = 3 rows, others = 1
-            for x in range(1, w - 1):
-                self.g[y][x] = "."
+        self.style = [["b"] * w for _ in range(h)]
+        self.base = [["."] * w for _ in range(h)]   # default floor per zone
+        self.entities, self.decor, self.details, self.overhead = [], [], [], []
+        self.ox = self.oy = 0
 
-    def put(self, x, y, ch):
-        assert 0 <= x < self.w and 0 <= y < self.h, (x, y)
-        if ch in MATERIALS:
-            self.m[y][x] = ch
-        else:
-            self.g[y][x] = ch
+    # -- coordinates are local to the current origin (set with at())
+    def at(self, ox, oy):
+        self.ox, self.oy = ox, oy
+        return self
 
-    def rect(self, x, y, w, h, ch):
+    def _ok(self, x, y):
+        return 0 <= x < self.w and 0 <= y < self.h
+
+    def zone(self, x, y, w, h, style, floor):
         for yy in range(y, y + h):
             for xx in range(x, x + w):
-                self.put(xx, yy, ch)
+                gx, gy = xx + self.ox, yy + self.oy
+                if self._ok(gx, gy):
+                    self.style[gy][gx] = style
+                    self.base[gy][gx] = floor
 
-    def many(self, ch, points):
+    def cell(self, x, y, ch=".", mat=None):
+        gx, gy = x + self.ox, y + self.oy
+        assert self._ok(gx, gy), (x, y, self.ox, self.oy)
+        self.g[gy][gx] = ch
+        if ch == ".":
+            self.m[gy][gx] = mat or self.base[gy][gx]
+
+    def carve(self, x, y, w, h, mat=None):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                self.cell(xx, yy, ".", mat)
+
+    def fill(self, x, y, w, h, ch="#"):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                self.cell(xx, yy, ch)
+
+    def paint(self, x, y, w, h, mat, only_floor=True):
+        """Change the floor finish (keeps walls/water untouched)."""
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                gx, gy = xx + self.ox, yy + self.oy
+                if not only_floor or self.g[gy][gx] == ".":
+                    self.m[gy][gx] = mat
+
+    def octagon(self, x, y, w, h, cut, mat=None):
+        for yy in range(h):
+            for xx in range(w):
+                dx = min(xx, w - 1 - xx)
+                dy = min(yy, h - 1 - yy)
+                if dx + dy >= cut:
+                    self.cell(x + xx, y + yy, ".", mat)
+
+    def pier(self, x, y, w=2, h=3):
+        self.fill(x, y, w, h, "#")
+
+    def is_floor(self, x, y):
+        gx, gy = x + self.ox, y + self.oy
+        return self._ok(gx, gy) and self.g[gy][gx] != "#"
+
+    # -- things placed by cell
+    def ent(self, kind, x, y, **kw):
+        e = {"type": kind, "cell": [x + self.ox, y + self.oy]}
+        e.update(kw)
+        self.entities.append(e)
+        return e
+
+    def ents(self, kind, points, **kw):
         for x, y in points:
-            self.put(x, y, ch)
+            self.ent(kind, x, y, **kw)
 
-    def gap_top(self, x, marker=None, rows=(0, 1, 2)):
-        for r in rows:
-            self.put(x, r, ".")
-            self.put(x + 1, r, ".")
-        if marker:
-            self.put(x, 2, marker)
+    def dec(self, name, points):
+        for x, y in points:
+            self.decor.append({"name": name, "cell": [x + self.ox, y + self.oy]})
 
-    def gap_bottom(self, x):
-        self.put(x, self.h - 1, ".")
-        self.put(x + 1, self.h - 1, ".")
-
-    def gap_left(self, y):
-        self.put(0, y, ".")
-        self.put(0, y + 1, ".")
-
-    def gap_right(self, y):
-        self.put(self.w - 1, y, ".")
-        self.put(self.w - 1, y + 1, ".")
-
-    def pillar(self, x, y, w=2, h=3):
-        self.rect(x, y, w, h, "#")
-
-    def wall_row(self, ch, xs):
+    def face(self, kind, name, xs, y):
+        """Wall-mounted things on the lower face row `y` (the wall cell right
+        above the floor): torches/banners (entities) or carved details."""
         for x in xs:
-            assert self.g[2][x] == "#", f"{ch} must sit on a wall face (x={x})"
-            self.put(x, 2, ch)
+            gx, gy = x + self.ox, y + self.oy
+            if not (self.g[gy][gx] == "#" and self.g[gy + 1][gx] != "#"):
+                ERRORS.append(f"{name} at local {(x, y)} / global {(gx, gy)} is not on a lower wall face")
+            if kind == "ent":
+                self.entities.append({"type": name, "cell": [gx, gy]})
+            else:
+                self.details.append({"name": name, "cell": [gx, gy]})
 
-    def rows(self):
-        return ["".join(r) for r in self.g]
+    def arch(self, x, y):
+        """An arch over a 2-wide passage through a north wall. (x, y) is the
+        left cell of the passage on the wall's upper face row."""
+        self.overhead.append({"name": "arch", "cell": [x + self.ox, y + self.oy]})
 
-    def material_rows(self):
-        return ["".join(r) for r in self.m]
-
-    def preview_rows(self):
-        return ["".join(self.m[y][x] if self.g[y][x] == "." else self.g[y][x]
-                        for x in range(self.w)) for y in range(self.h)]
-
-
-def start_room():
-    r = Room(40, 24)
-    r.gap_right(11)
-    for p in ((7, 5), (30, 5), (7, 15), (30, 15)):
-        r.pillar(*p)
-    r.rect(12, 8, 8, 6, "r")
-    r.wall_row("t", (3, 20, 36))
-    r.wall_row("f", (11, 28))
-    r.many("w", ((1, 3), (38, 3)))
-    r.many("u", ((1, 21), (38, 21), (2, 21)))
-    r.put(5, 10, "P")
-    r.many("n", ((15, 6), (24, 8), (35, 9)))
-    r.put(27, 11, "D")
-    r.many("b", ((3, 13), (3, 14)))
-    r.many("c", ((4, 14), (37, 21)))
-    r.many("$", ((16, 16), (20, 16), (24, 16)))
-    r.many("%", ((12, 18), (13, 18), (13, 19)))
-    r.put(2, 19, "o")
-    r.put(4, 22, "x")
-    r.put(20, 20, "B")
-    r.many("T", ((2, 7), (37, 7)))
-    return r
+    def door(self, kind, x, y):
+        """Door in a 2-wide gap of a north wall; (x, y) = left cell, lower face row."""
+        self.ent("door", x, y, door_type=kind)
 
 
-def slime_room():
-    r = Room(40, 30)
-    r.gap_top(19, "1")
-    r.gap_left(11)
-    r.rect(1, 3, 3, 2, "~")
-    r.rect(36, 3, 3, 3, "~")
-    r.rect(3, 18, 6, 4, "~")
-    r.rect(28, 22, 8, 4, "~")
-    r.rect(14, 10, 5, 3, "~")
-    for p in ((7, 6), (31, 6), (7, 20), (31, 20)):
-        r.pillar(*p)
-    r.many("T", ((17, 3), (22, 3)))
-    r.wall_row("t", (4, 14, 25, 35))
-    r.many("s", ((9, 5), (30, 10), (12, 15), (26, 16), (20, 24)))
-    r.put(33, 25, "S")
-    r.put(19, 15, "K")
-    r.many("B", ((3, 15), (36, 15)))
-    r.many("q", ((24, 8), (10, 25), (5, 13)))
-    r.many("o", ((35, 13), (14, 26)))
-    r.put(4, 26, "x")
-    r.many("z", ((16, 27), (37, 18)))
-    r.many("b", ((37, 27), (38, 27)))
-    r.many("c", ((1, 27), (1, 28)))
-    r.put(19, 20, "g")
-    r.many("u", ((2, 8), (37, 8)))
-    r.many("$", ((6, 22), (33, 12)))
-    return r
+# ============================================================ Gate of Dawn
+def gate_of_dawn(M):
+    """Oldest part: the temple's original entrance. Gold door (from the Hall
+    of Bones) in the south, a ruined antechamber, then a grand staircase up
+    to the daylight exit in the north."""
+    M.at(44, 0)
+    M.zone(0, 0, 60, 30, "o", "w")
+    # ruined antechamber, entered from the gold door at (38, 28..29)
+    M.carve(21, 18, 36, 10)
+    M.carve(17, 21, 4, 6)                # west recess, half buried
+    M.carve(38, 28, 2, 2)                # passage down to the gold door
+    M.fill(53, 18, 3, 2)                 # fallen masonry bites into the ceiling line
+    M.fill(55, 18, 2, 4)
+    M.cell(52, 27, "#"); M.cell(56, 26, "#"); M.cell(56, 27, "#")
+    # grand stair hall, north of the antechamber
+    M.carve(29, 3, 20, 15)
+    M.carve(38, 1, 2, 2)                 # exit gap in the north wall
+    for y in (6, 12):                    # buttresses along both walls
+        M.pier(29, y, 2, 3)
+        M.pier(47, y, 2, 3)
+    M.paint(33, 9, 12, 7, "^")           # monumental staircase
+    M.paint(33, 3, 12, 6, "t")           # upper landing: temple slabs
+    M.paint(37, 3, 4, 6, "i")            # inlaid path to the light
+    M.paint(34, 3, 1, 3, "g"); M.paint(43, 3, 1, 3, "g")
+    M.paint(30, 3, 2, 3, "g"); M.paint(46, 3, 2, 3, "g")
+    M.paint(31, 15, 2, 3, "~"); M.paint(45, 15, 2, 3, "~")
+    # east shrine: an older side chapel, reached through an arch
+    M.carve(49, 8, 7, 7)
+    M.carve(51, 15, 3, 3)               # short passage into the antechamber
+    M.cell(51, 15, "#")
+    M.carve(52, 15, 2, 3)
+    M.paint(49, 8, 7, 7, "~")
+    M.paint(50, 9, 5, 4, "w")
+    # west terrace, a raised gallery overlooking the stairs
+    M.carve(19, 6, 10, 8)
+    M.fill(19, 6, 2, 2)
+    M.paint(21, 7, 8, 6, "t")
+    M.fill(22, 13, 6, 1, "|")            # balustrade along the terrace edge
+    M.paint(21, 13, 1, 1, "^")           # steps down at the corners
+    M.paint(28, 13, 1, 1, "^")
+    M.carve(21, 14, 8, 4)
+    M.paint(21, 14, 8, 4, "w")
+
+    M.ent("exit", 38, 2)
+    M.ent("light_shaft", 38, 4); M.ent("light_shaft", 40, 5)
+    M.face("ent", "torch", (32, 45), 2)
+    M.face("ent", "torch", (24, 37, 50), 17)
+    M.face("detail", "relief_sun", (36, 41), 2)
+    M.face("detail", "roots", (31, 47, 35, 42), 2)
+    M.face("detail", "pilaster", (33, 44), 2)
+    M.face("detail", "crack_big", (27, 46), 17)
+    M.face("detail", "roots", (22, 42), 17)
+    M.face("detail", "roots", (51, 53), 7)
+    M.face("detail", "relief_sun", (52,), 7)
+    M.face("detail", "niche_candle", (24, 27), 5)
+    M.face("detail", "pilaster", (33,), 17)
+    M.face("detail", "pilaster", (44,), 17)
+    M.ents("obelisk", ((32, 4), (46, 4)))
+    M.ents("statue_priest", ((22, 8), (27, 8)))
+    M.ents("column", ((26, 21), (31, 21), (46, 21), (51, 21)))
+    M.ents("column_broken", ((26, 25), (51, 25)))
+    M.ent("column", 31, 25); M.ent("column", 46, 25)
+    M.ent("fallen_column", 22, 25)
+    M.ent("rubble_heap", 53, 22)
+    M.ent("rubble_heap", 18, 21)
+    M.ents("brazier", ((36, 27), (42, 27)))
+    M.ent("altar", 52, 9)
+    M.ents("candelabra", ((50, 9), (55, 9)))
+    M.ents("urn", ((49, 13), (55, 13), (19, 10), (19, 12)))
+    M.dec("rubble", ((24, 22), (55, 25), (20, 24), (49, 18), (28, 26), (54, 20)))
+    M.dec("debris", ((25, 19), (33, 26), (44, 19), (50, 24), (23, 15), (53, 12), (35, 17)))
+    M.dec("grass", ((34, 4), (43, 5), (31, 3), (46, 3), (38, 8), (40, 7), (30, 16), (47, 16),
+                    (50, 14), (54, 8), (21, 12)))
+    M.dec("leaves", ((36, 5), (41, 4), (39, 9), (44, 11), (35, 13), (32, 8)))
+    M.dec("skull", ((29, 27), (48, 19)))
+    M.dec("bones", ((23, 27), (54, 27), (24, 16)))
+    M.dec("cobweb_l", ((21, 18), (49, 8)))
+    M.dec("cobweb_r", ((55, 8),))
+    # the last guard
+    M.ents("skeleton", ((34, 11), (43, 11)))
+    M.ents("slime_crimson", ((27, 23), (49, 23)))
+    M.ent("slime", 38, 21)
 
 
-def skeleton_hall():
-    r = Room(80, 26)
-    r.gap_top(19, "3")
-    r.gap_top(59, "2")
-    r.gap_bottom(59)
-    for x in (10, 24, 36, 44, 54, 68):
-        r.pillar(x, 6)
-        r.pillar(x, 17)
-    r.rect(4, 12, 72, 3, "r")
-    r.many("B", ((4, 5), (75, 5), (4, 23), (75, 23), (40, 5), (40, 22)))
-    r.many("T", ((17, 3), (22, 3), (57, 3), (62, 3)))
-    r.wall_row("t", (5, 13, 27, 35, 45, 53, 67, 75))
-    r.wall_row("f", (31, 40, 49))
-    r.many("k", ((30, 11), (48, 15), (64, 10), (14, 20)))
-    r.many("s", ((8, 10), (70, 19)))
-    r.put(40, 16, "S")
-    r.many("o", ((12, 4), (33, 21), (60, 22), (72, 4)))
-    r.many("x", ((28, 4), (50, 23)))
-    r.many("z", ((2, 16), (77, 9)))
-    r.many("b", ((1, 3), (2, 3)))
-    r.many("c", ((77, 23), (78, 23), (78, 22)))
-    r.many("u", ((38, 3), (42, 3), (1, 10), (78, 15)))
-    r.many("$", ((44, 20), (12, 4), (65, 23)))
-    r.put(2, 23, "h")
-    r.many("w", ((1, 4), (78, 4)))
-    return r
+# ============================================================ Treasure Vault
+def vault(M):
+    """The reliquary: a long vestibule from the gate, an octagon with a raised
+    dais for the ornate chest and two side alcoves for the lesser chests."""
+    M.at(0, 0)
+    M.zone(0, 0, 44, 30, "a", "v")
+    M.zone(17, 22, 10, 8, "a", "t")
+    M.octagon(7, 4, 30, 19, 6)
+    M.carve(18, 22, 8, 6)                # vestibule
+    M.carve(20, 28, 2, 2)                # passage to the gate below
+    M.carve(2, 10, 5, 5)                 # west alcove
+    M.carve(37, 10, 5, 5)                # east alcove
+    M.paint(2, 10, 5, 5, "t"); M.paint(37, 10, 5, 5, "t")
+    # raised dais with a riser, balustrades and a flight of steps
+    M.paint(16, 7, 11, 6, "_")
+    M.fill(15, 8, 1, 5, "|")
+    M.fill(27, 8, 1, 5, "|")
+    M.fill(15, 13, 5, 1, "!")
+    M.fill(23, 13, 5, 1, "!")
+    M.paint(20, 13, 3, 1, "^")
+    M.paint(13, 15, 17, 1, "i")          # inlay ring round the dais
+    M.paint(13, 5, 1, 11, "i"); M.paint(29, 5, 1, 11, "i")
+    M.paint(14, 5, 15, 1, "i")
+    M.paint(20, 16, 3, 6, "r")           # carpet from the vestibule to the steps
+    M.paint(20, 22, 3, 6, "r")
+
+    M.ent("chest_ornate", 21, 9, item="key", key_id="gold")
+    M.ent("chest", 3, 12, item="coins", coins=15)
+    M.ent("chest", 40, 12, item="heart", coins=8)
+    M.ents("candelabra", ((17, 8), (25, 8)))
+    M.ents("brazier", ((11, 8), (32, 8), (11, 18), (32, 18)))
+    M.ents("statue_priest", ((9, 12), (34, 12)))
+    M.ents("statue", ((18, 23), (25, 23)))
+    M.ents("urn", ((2, 10), (6, 10), (37, 10), (41, 10), (18, 27), (25, 27)))
+    M.face("ent", "torch", (19, 24), 21)
+    M.face("ent", "banner", (21,), 3)
+    M.face("ent", "torch", (16, 27), 3)
+    M.face("detail", "relief_sun", (19, 23), 3)
+    M.face("detail", "pilaster", (14, 29), 3)
+    M.face("detail", "niche_urn", (3, 5, 38, 40), 9)
+    M.face("ent", "torch", (4, 39), 9)
+    M.face("detail", "niche_candle", (8, 35), 7)
+    M.face("detail", "relief_sun", (11, 32), 5)
+    M.dec("gold_scatter", ((19, 9), (23, 10), (18, 11), (24, 11), (3, 13), (5, 13),
+                           (38, 13), (41, 14), (20, 7), (22, 8)))
+    M.dec("candles", ((16, 7), (26, 7), (2, 14), (41, 14)))
+    M.ents("coin", ((12, 17), (31, 17), (10, 13), (33, 13), (16, 20), (27, 20), (4, 11), (39, 11)))
+    M.ents("heart", ((6, 14), (37, 14)))
+    M.ent("skeleton", 21, 18)
+    M.dec("cobweb_l", ((2, 10), (13, 4)))
+    M.dec("cobweb_r", ((41, 10), (30, 4)))
 
 
-def treasure_room():
-    r = Room(40, 24)
-    r.gap_bottom(19)
-    r.rect(13, 8, 14, 8, "r")
-    r.put(19, 6, "G")
-    r.many("C", ((7, 9), (32, 9)))
-    r.wall_row("t", (5, 14, 25, 34))
-    r.wall_row("f", (10, 19, 29))
-    r.many("B", ((12, 5), (27, 5)))
-    r.many("T", ((3, 5), (36, 5)))
-    r.put(19, 13, "k")
-    r.many("y", ((6, 10), (8, 11), (31, 10), (33, 11), (17, 7), (22, 7), (18, 8), (21, 8)))
-    r.many("$", ((10, 18), (13, 19), (16, 18), (23, 18), (26, 19), (29, 18), (6, 15), (33, 15)))
-    r.many("h", ((4, 19), (35, 19)))
-    r.many("u", ((1, 3), (38, 3), (1, 21), (38, 21)))
-    r.many("w", ((2, 3), (37, 3)))
-    r.many("o", ((9, 21), (30, 21)))
-    return r
+# ============================================================ Hall of Bones
+def bone_hall(M):
+    """The temple nave turned ossuary: colonnades, skull niches, a high altar
+    on a raised apse, a transept to each of the two upper doors, a stair
+    landing down to the cistern and a collapsed east end."""
+    M.at(0, 30)
+    M.zone(0, 0, 104, 32, "a", "t")
+    # nave with aisles
+    M.carve(4, 13, 96, 14)
+    M.carve(2, 16, 2, 8)                 # west apse: the ossuary wall
+    # transepts and passages to the gate (vault) and the gold door (exit)
+    M.carve(13, 2, 16, 11)
+    M.carve(20, 0, 2, 2)
+    M.carve(75, 2, 16, 11)
+    M.carve(82, 0, 2, 2)
+    # high altar in a raised apse (octagonal back)
+    M.octagon(43, 2, 18, 13, 4)
+    M.paint(46, 4, 12, 6, "_")
+    M.fill(45, 5, 1, 5, "|"); M.fill(58, 5, 1, 5, "|")
+    M.fill(45, 10, 5, 1, "!"); M.fill(54, 10, 5, 1, "!")
+    M.paint(50, 10, 4, 1, "^")
+    M.paint(48, 11, 8, 2, "i")
+    # stair landing down to the cistern's iron door (the passage at 74..75)
+    M.carve(70, 27, 10, 4)
+    M.carve(74, 31, 2, 1)
+    M.paint(72, 28, 6, 2, "^")
+    # side chapels along the south aisle
+    for x in (10, 28, 52):
+        M.carve(x, 27, 5, 2)
+    # collapsed east end: the vault came down here
+    M.fill(96, 13, 4, 5)
+    M.fill(98, 18, 2, 3)
+    M.fill(93, 13, 3, 2)
+    M.cell(99, 21, "#")
+    M.carve(91, 2, 1, 1)                # (keeps the transept wall straight)
+    M.cell(91, 2, "#")
+    M.paint(88, 18, 8, 8, "%")
+    M.paint(4, 14, 3, 12, "%")
+    # the carpet of the procession
+    M.paint(8, 19, 84, 2, "r")
+    M.paint(50, 13, 4, 6, "r")
+    M.paint(20, 9, 2, 10, "r")
+    M.paint(82, 9, 2, 10, "r")
+    # transept stairs: the doors sit a few steps higher than the nave
+    M.paint(14, 9, 6, 2, "^"); M.paint(22, 9, 6, 2, "^")
+    M.paint(76, 9, 6, 2, "^"); M.paint(84, 9, 6, 2, "^")
+
+    M.door("gate", 20, 1)
+    M.door("gold", 82, 1)
+    # colonnades
+    for x in range(9, 92, 6):
+        if x in (21, 51, 81):
+            continue
+        M.ent("column", x, 15)
+        M.ent("column", x, 24)
+    M.ents("column_broken", ((93, 15), (87, 24)))
+    M.ents("fallen_column", ((90, 21),))
+    M.ents("rubble_heap", ((93, 17), (96, 21)))
+    # transept furnishings
+    M.ents("statue", ((16, 3), (25, 3), (78, 3), (87, 3)))
+    M.ents("brazier", ((14, 6), (27, 6), (76, 6), (89, 6)))
+    M.ent("altar", 51, 6)
+    M.ents("candelabra", ((48, 5), (55, 5), (47, 8), (56, 8)))
+    M.ents("sarcophagus", ((11, 27), (29, 27), (53, 27)))
+    M.ents("urn", ((10, 28), (14, 28), (28, 28), (32, 28), (56, 28), (2, 16), (2, 23)))
+    M.ents("brazier", ((71, 27), (78, 27)))
+    # walls: skull niches all along the north aisle, sun reliefs in the apse
+    niche_xs = [x for x in range(5, 100, 3)
+                if not (12 <= x <= 29 or 42 <= x <= 61 or 74 <= x <= 91) and x < 92]
+    M.face("detail", "niche_skulls", niche_xs, 12)
+    M.face("detail", "niche_skulls", (14, 17, 24, 27, 76, 79, 86, 89), 1)
+    M.face("detail", "relief_sun", (51,), 3)
+    M.face("detail", "pilaster", (47, 56), 3)
+    M.face("detail", "niche_candle", (49, 54), 3)
+    M.face("detail", "jamb_l", (19, 81), 1)
+    M.face("detail", "jamb_r", (22, 84), 1)
+    M.face("ent", "banner", (18, 23, 80, 85), 1)
+    M.face("ent", "torch", (15, 26, 77, 88), 1)
+    M.face("ent", "torch", (7, 34, 40, 64, 70, 94), 12)
+    M.face("detail", "crack_big", (98,), 12)
+    M.face("detail", "crack_big", (95,), 17)
+    M.face("detail", "niche_skulls", (2, 3), 15)
+    # bones everywhere
+    M.dec("skull_pile", ((3, 18), (3, 21), (4, 24)))
+    M.dec("bones", ((6, 15), (12, 23), (33, 25), (44, 14), (60, 22), (68, 16), (85, 14), (94, 24),
+                    (38, 26), (17, 26)))
+    M.dec("skull", ((26, 16), (58, 25), (73, 14), (90, 16), (8, 25)))
+    M.dec("rubble", ((92, 19), (95, 25), (89, 15), (97, 23), (86, 22)))
+    M.dec("debris", ((91, 23), (94, 18), (88, 26), (84, 17), (99, 22)))
+    M.dec("cobweb_l", ((4, 13), (13, 2), (75, 2)))
+    M.dec("cobweb_r", ((28, 2), (90, 2)))
+    M.dec("candles", ((44, 9), (59, 9), (12, 28), (30, 28), (54, 28)))
+    M.ents("coin", ((44, 20), (12, 14), (65, 25)))
+    M.ent("heart", 3, 19)
+    # the hall's dead
+    M.ents("skeleton", ((30, 18), (48, 22), (64, 17), (14, 20)))
+    M.ents("slime", ((8, 17), (72, 22)))
+    M.ent("slime_crimson", 40, 16)
 
 
-def exit_room():
-    r = Room(40, 24)
-    r.gap_bottom(19)
-    r.gap_top(19, "E", rows=(1, 2))
-    r.rect(18, 4, 4, 19, "r")
-    r.many("B", ((16, 4), (23, 4)))
-    r.wall_row("t", (4, 11, 28, 35))
-    r.wall_row("f", (15, 24))
-    for p in ((6, 6), (32, 6), (6, 15), (32, 15)):
-        r.pillar(*p)
-    r.many("k", ((12, 10), (27, 10)))
-    r.many("S", ((9, 18), (30, 18)))
-    r.put(19, 13, "s")
-    r.many("T", ((2, 4), (37, 4)))
-    r.many("x", ((3, 12), (36, 12)))
-    r.many("o", ((14, 20), (25, 8)))
-    r.many("u", ((1, 21), (38, 21)))
-    r.put(38, 3, "w")
-    return r
+# ============================================================ Forgotten Cells
+def prison(M):
+    """The newest level: a cell block dug out of the rock, a guard room with
+    its racks and training dummy, and a defended corridor east to the cistern.
+    The old stair up (west end) has caved in."""
+    M.at(0, 62)
+    M.zone(0, 0, 48, 34, "r", "c")
+    # cell block: five cells off a corridor
+    M.carve(2, 11, 35, 3)
+    for k in range(5):
+        M.carve(4 + 6 * k, 6, 5, 5)
+    M.paint(3, 11, 33, 3, "c")
+    # collapsed old stair at the west end
+    M.carve(1, 9, 2, 2)
+    M.paint(1, 9, 2, 2, "^")
+    # guard room south of the corridor, reached through an arch
+    M.carve(7, 17, 24, 10)
+    M.paint(7, 17, 24, 10, ".")
+    M.carve(18, 14, 2, 3)
+    M.paint(18, 14, 2, 3, ".")
+    # armoury closet off the guard room
+    M.carve(1, 19, 5, 6)
+    M.carve(6, 21, 1, 2)
+    M.paint(1, 19, 6, 6, ".")
+    # defended corridor east, with a guard post, to the cistern
+    M.carve(31, 20, 17, 3)
+    M.carve(36, 17, 4, 3)               # guard post alcove (north side)
+    M.paint(31, 20, 17, 3, "c")
+
+    # bars in front of every cell; the player's own cell is broken open
+    for k in range(5):
+        x0 = 4 + 6 * k
+        for x in range(x0, x0 + 5):
+            if k == 0 and x in (6, 7):
+                continue
+            M.ent("bars", x, 10)
+    M.ent("bars_broken", 6, 10)
+    M.ent("player_start", 5, 8)
+    M.dec("straw", ((4, 6), (5, 6), (10, 7), (11, 7), (17, 6), (28, 6), (29, 7)))
+    M.dec("chains", ((8, 7), (14, 8), (26, 6)))
+    M.dec("bucket", ((8, 9), (20, 9)))
+    M.dec("bones", ((12, 9), (23, 8), (30, 9)))
+    M.dec("skull", ((13, 6), (31, 8)))
+    M.dec("debris", ((4, 9), (7, 8)))
+    M.face("detail", "window_bars", (6, 18, 30), 5)
+    M.face("detail", "chains_wall", (4, 12, 22, 26, 32), 5)
+    M.face("ent", "torch", (9, 21, 33), 10)
+    M.face("detail", "chains_wall", (3,), 10)
+    M.ent("rubble_heap", 1, 10)
+    M.dec("rubble", ((2, 12), (3, 13), (1, 11)))
+    M.face("detail", "crack_big", (1,), 8)
+    M.ent("sign", 7, 12, text="WASD or Arrow Keys to move.")
+    # guard room: racks on the walls, a table, the dummy for practice
+    M.ents("weapon_rack", ((9, 17), (24, 17)))
+    M.ents("armor_stand", ((13, 17), (28, 17)))
+    M.ent("table", 12, 22)
+    M.dec("stool", ((11, 21), (14, 21), (11, 23), (14, 23)))
+    M.dec("pottery", ((12, 22),))
+    M.ent("dummy", 24, 22)
+    M.ent("sign", 21, 20, text="Left Click, J or Space swings your sword. Practice on the dummy!")
+    M.ents("barrel", ((7, 25), (8, 25), (30, 26)))
+    M.ents("crate", ((7, 24), (29, 26)))
+    M.ent("brazier", 18, 25)
+    M.face("ent", "torch", (16, 21), 16)
+    M.face("ent", "banner", (11, 26), 16)
+    M.arch(18, 15)
+    M.ents("coin", ((16, 19), (20, 23), (24, 25)))
+    M.dec("stain", ((22, 24),))
+    # armoury closet
+    M.ent("shelves", 2, 19)
+    M.ents("crate", ((1, 23), (1, 24), (5, 24)))
+    M.ent("barrel", 4, 24)
+    M.ent("urn", 5, 19)
+    # defended corridor and guard post
+    M.face("detail", "slit", (32, 42, 45), 19)
+    M.face("ent", "torch", (34, 41), 19)
+    M.ent("armor_stand", 37, 17)
+    M.dec("stool", ((38, 18),))
+    M.ent("barrel", 39, 17)
+    M.ent("sign", 43, 21, text="Monsters lurk to the east. Press E to open chests, find keys for locked doors and ESCAPE!")
+    M.dec("cobweb_l", ((7, 17), (1, 19)))
+    M.dec("cobweb_r", ((30, 17),))
 
 
-ROOMS = [
-    {
-        "id": "Room01_Start", "title": "Forgotten Cell", "offset": [0, 50],
-        "build": start_room,
-        "signs": [
-            "WASD or Arrow Keys to move.",
-            "Left Click, J or Space swings your sword. Practice on the dummy!",
-            "Monsters lurk to the east. Press E to open chests, find keys for locked doors and ESCAPE!",
-        ],
-        "chests": [],
-    },
-    {
-        "id": "Room02_SlimeCavern", "title": "Slime Cavern", "offset": [40, 50],
-        "build": slime_room, "signs": [], "chests": [],
-        "key_spawn": "iron",
-    },
-    {
-        "id": "Room03_BoneHall", "title": "Hall of Bones", "offset": [0, 24],
-        "build": skeleton_hall, "signs": [], "chests": [],
-    },
-    {
-        "id": "Room04_Vault", "title": "Treasure Vault", "offset": [0, 0],
-        "build": treasure_room, "signs": [],
-        # contents in reading order (row by row, left to right) for C/G markers
-        "chests": [
-            {"item": "key", "key_id": "gold", "coins": 0},
-            {"item": "coins", "coins": 15},
-            {"item": "heart", "coins": 8},
-        ],
-    },
-    {
-        "id": "Room05_Exit", "title": "Gate of Dawn", "offset": [40, 0],
-        "build": exit_room, "signs": [], "chests": [],
-    },
+# ============================================================ Flooded Cistern
+def cistern(M):
+    """Waterworks under the temple: piers holding up the vault, a channel
+    with bridges, a collapsed corner, and a storeroom along a service
+    corridor. The iron door at the top of the stairs leads up to the hall."""
+    M.at(48, 62)
+    M.zone(0, 0, 56, 34, "b", ".")
+    # landing in front of the iron door, raised above the cistern floor
+    M.carve(26, 0, 2, 2)
+    M.carve(21, 2, 12, 4)
+    M.fill(21, 6, 3, 1, "!"); M.fill(30, 6, 3, 1, "!")
+    M.carve(24, 6, 6, 1)
+    M.paint(24, 6, 6, 1, "^")
+    M.paint(22, 2, 10, 4, "t")
+    # main cistern hall
+    M.carve(4, 7, 46, 18)
+    M.carve(0, 20, 4, 3)                 # corridor in from the cells
+    # piers carrying the vault
+    for x in (9, 17, 34, 42):
+        M.pier(x, 9)
+        M.pier(x, 20)
+    # the channel and its bridges
+    M.fill(4, 15, 46, 3, "=")
+    for x0, w in ((12, 3), (25, 4), (39, 3)):
+        for xx in range(x0, x0 + w):
+            for yy in range(15, 18):
+                M.cell(xx, yy, ".", "-")
+    # collapsed corner (north-east): the vault came down, water pooled
+    M.fill(46, 7, 4, 3)
+    M.fill(48, 10, 2, 2)
+    M.cell(45, 7, "#")
+    M.fill(44, 18, 6, 2, "=")
+    M.fill(46, 20, 4, 1, "=")
+    M.paint(36, 7, 10, 8, "~")
+    M.paint(40, 18, 10, 6, "~")
+    M.paint(4, 7, 4, 3, "~")
+    # service corridor down to the storeroom
+    M.carve(20, 25, 2, 5)
+    M.carve(4, 28, 18, 2)
+    M.carve(4, 26, 11, 7)
+    M.paint(4, 26, 11, 7, "c")
+
+    M.door("iron", 26, 1)
+    M.ent("key_spawn", 26, 10)
+    M.face("ent", "torch", (23, 30), 1)
+    M.face("detail", "relief_sun", (24, 29), 1)
+    M.face("ent", "torch", (6, 14, 38), 6)
+    M.face("detail", "spout", (11, 20, 31), 6)
+    M.face("detail", "crack_big", (44,), 6)
+    M.face("detail", "spout", (6,), 25)
+    M.ents("brazier", ((22, 3), (31, 3)))
+    M.ents("urn", ((5, 8), (48, 13), (32, 8)))
+    M.dec("puddle", ((8, 12), (30, 13), (14, 21), (36, 22), (46, 22), (22, 20)))
+    M.dec("grate", ((26, 23), (6, 19)))
+    M.dec("rubble", ((44, 10), (47, 12), (42, 8), (45, 14)))
+    M.dec("debris", ((41, 11), (38, 9), (43, 13)))
+    M.ents("rubble_heap", ((44, 8),))
+    M.ent("pier_broken", 47, 22)
+    M.dec("bones", ((35, 13), (14, 24)))
+    M.dec("skull", ((4, 23),))
+    M.dec("cobweb_l", ((4, 7),))
+    # storeroom
+    M.ents("shelves", ((5, 26), (9, 26)))
+    M.ents("crate", ((4, 31), (4, 32), (5, 32), (13, 26), (14, 26), (14, 27)))
+    M.ents("barrel", ((12, 32), (13, 32), (14, 32), (14, 31)))
+    M.ents("sacks", ((7, 32), (8, 32), (11, 26)))
+    M.ents("urn", ((4, 28), (10, 32)))
+    M.face("ent", "torch", (12,), 25)
+    M.dec("cobweb_r", ((14, 26),))
+    M.ents("coin", ((6, 22), (8, 30)))
+    # slimes thrive in the damp
+    M.ents("slime", ((9, 13), (30, 10), (12, 20), (26, 20), (38, 22)))
+    M.ent("slime_crimson", 45, 24)
+
+
+def build():
+    M = Map(W, H)
+    for fn in (gate_of_dawn, vault, bone_hall, prison, cistern):
+        fn(M)
+    M.at(0, 0)
+    return M
+
+
+ROOM_INFO = [
+    ("Room01_Start", "The Forgotten Cells"),
+    ("Room02_SlimeCavern", "Flooded Cistern"),
+    ("Room03_BoneHall", "Hall of Bones"),
+    ("Room04_Vault", "Treasure Vault"),
+    ("Room05_Exit", "Gate of Dawn"),
 ]
 
 
-def main():
+def room_of(cell):
+    x, y = cell
+    for rid, (rx, ry, rw, rh) in ROOM_RECTS.items():
+        if rx <= x < rx + rw and ry <= y < ry + rh:
+            return rid
+    raise AssertionError(f"cell {cell} is outside every room")
+
+
+def validate(M):
+    err = ERRORS.append
+    taken = {}
+    for e in M.entities:
+        x, y = e["cell"]
+        if e["type"] in ("torch", "banner", "door", "exit", "key_spawn", "light_shaft"):
+            continue
+        cells = [(x, y), (x + 1, y)] if e["type"] in WIDE else [(x, y)]
+        for c in cells:
+            if M.g[c[1]][c[0]] != ".":
+                err(f"{e['type']} at {(x, y)} is not on floor ({M.g[c[1]][c[0]]})")
+            if c in taken:
+                err(f"{e['type']} at {(x, y)} overlaps {taken[c]}")
+            taken[c] = e["type"]
+    for d in M.decor:
+        x, y = d["cell"]
+        if M.g[y][x] != ".":
+            err(f"decor {d['name']} at {(x, y)} not on floor")
+    ids = [room_of(e["cell"]) for e in M.entities if e["type"] == "player_start"]
+    if ids != ["Room01_Start"]:
+        err(f"player start: {ids}")
+    for rid, (rx, ry, rw, rh) in ROOM_RECTS.items():
+        if rw < 40 or rh < 23:
+            err(f"{rid} smaller than the screen")
+
+
+def preview(M):
+    marks = {"slime": "s", "slime_crimson": "S", "skeleton": "k", "chest": "C",
+             "chest_ornate": "G", "door": "D", "exit": "E", "player_start": "P",
+             "key_spawn": "K", "coin": "$", "heart": "h", "column": "O",
+             "column_broken": "o", "bars": "|", "bars_broken": "/", "sign": "?"}
     out = []
-    for spec in ROOMS:
-        room = spec["build"]()
-        rows = room.rows()
-        assert all(len(row) == room.w for row in rows)
-        n_chests = sum(row.count("C") + row.count("G") for row in rows)
-        assert n_chests == len(spec["chests"]), (spec["id"], n_chests)
-        n_signs = sum(row.count("n") for row in rows)
-        assert n_signs == len(spec["signs"]), (spec["id"], n_signs)
-        entry = {k: v for k, v in spec.items() if k != "build"}
-        entry["size"] = [room.w, room.h]
-        entry["rows"] = rows
-        entry["materials"] = room.material_rows()
-        out.append(entry)
-        print(f"== {spec['id']} ({room.w}x{room.h}) offset {spec['offset']}")
-        for row in room.preview_rows():
-            print("  " + row)
+    for y in range(M.h):
+        row = []
+        for x in range(M.w):
+            ch = M.g[y][x]
+            row.append(ch if ch != "." else M.m[y][x])
+        out.append(row)
+    for e in M.entities:
+        x, y = e["cell"]
+        if e["type"] in marks:
+            out[y][x] = marks[e["type"]]
+        elif e["type"] not in ("torch", "banner"):
+            out[y][x] = "*"
+    return ["".join(r) for r in out]
+
+
+def main():
+    M = build()
+    validate(M)
+    with open(os.path.join(HERE, "preview.txt"), "w") as f:
+        f.write("\n".join(preview(M)) + "\n")
+    if ERRORS:
+        print("\n".join(ERRORS))
+        raise SystemExit(1)
+    rooms = []
+    for rid, title in ROOM_INFO:
+        entry = {"id": rid, "title": title, "rect": list(ROOM_RECTS[rid])}
+        ks = [e for e in M.entities if e["type"] == "key_spawn" and room_of(e["cell"]) == rid]
+        if ks:
+            entry["key_spawn"] = "iron"
+        rooms.append(entry)
+    data = {
+        "tile_size": 16,
+        "map": {
+            "size": [M.w, M.h],
+            "rows": ["".join(r) for r in M.g],
+            "materials": ["".join(r) for r in M.m],
+            "styles": ["".join(r) for r in M.style],
+        },
+        "rooms": rooms,
+        "entities": M.entities,
+        "decor": M.decor,
+        "details": M.details,
+        "overhead": M.overhead,
+    }
     with open(os.path.join(HERE, "layouts.json"), "w") as f:
-        json.dump({"tile_size": 16, "rooms": out}, f, indent=1)
+        json.dump(data, f, indent=1)
+    with open(os.path.join(HERE, "preview.txt"), "w") as f:
+        f.write("\n".join(preview(M)) + "\n")
+    counts = {}
+    for e in M.entities:
+        counts[e["type"]] = counts.get(e["type"], 0) + 1
+    print("entities:", counts)
+    print(f"decor {len(M.decor)}, details {len(M.details)}, overhead {len(M.overhead)}")
 
 
 if __name__ == "__main__":
