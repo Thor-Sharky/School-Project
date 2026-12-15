@@ -60,8 +60,28 @@ def build_player():
 
     sheet("idle", RIG.idle_frames, 4, 4, True, "breathing bob")
     sheet("walk", RIG.walk_frames, 4, 8, True, "contact, step, contact, step")
-    sheet("attack", lambda d: RIG.attack_frames(d, knight_sword), 4, 16, False,
-          "wind-up, swing, strike (hitbox live), recover")
+    import knight
+
+    def timed_sheet(name, frames_fn, ms, desc):
+        """Frames with per-frame durations: animation speed 100 fps, so a
+        frame's relative duration = its milliseconds / 10."""
+        rows = [frames_fn(d) for d in DIRS]
+        path = f"res://Assets/Sprites/Player/knight_{name}.png"
+        reg.save_sheet(path, rows, cell, DIRS, dir_note, anims=[
+            {"name": f"{name}_<dir>", "desc": f"{len(ms)} frames, per-frame ms {ms}, "
+             f"play once — {desc}"}])
+        for r, d in enumerate(DIRS):
+            reg.add_anim(tres, f"{name}_{d}", path, cell,
+                         [(c, r, m / 10.0) for c, m in enumerate(ms)], 100, False)
+
+    timed_sheet("attack1", lambda d: RIG.swing_frames(d, knight_sword, knight.SLASH_KEYS),
+                knight.SLASH_MS, "slash: anticipation, smear (hitbox live), contact "
+                "(hitbox live), follow-through, recover")
+    timed_sheet("attack2", lambda d: RIG.swing_frames(d, knight_sword, knight.BACKSLASH_KEYS),
+                knight.BACKSLASH_MS, "back-slash: chamber, smear (live), contact (live), "
+                "follow-through, recover")
+    timed_sheet("roll", lambda d: RIG.roll_frames(d, knight.roll_ball), knight.ROLL_MS,
+                "dodge roll: crouch, tumble x3 (invulnerable), rise")
     sheet("hurt", RIG.hurt_frames, 2, 10, False, "white flash, red recoil")
     path = "res://Assets/Sprites/Player/knight_death.png"
     reg.save_sheet(path, [RIG.death_frames()], cell, ["death"], "Anchor (16, 28).", anims=[
@@ -95,12 +115,19 @@ def build_combat_fx():
     import props
     tres = "res://Resources/SpriteFrames/effects_frames.tres"
     path = "res://Assets/Sprites/Effects/slash.png"
-    rows = [[effects.slash_frame(d, i) for i in range(4)] for d in DIRS]
-    reg.save_sheet(path, rows, (32, 32), DIRS,
-                   "Centre the sprite on the knight's sword pivot (feet - 10px). No outline.",
-                   anims=[{"name": "slash_<dir>", "desc": "4 frames @ 16 fps, play once — "
-                           "matches knight_attack frame-for-frame"}])
-    reg.add_strip_anims(tres, path, (32, 32), DIRS, 4, 16, False, "slash")
+    import knight
+    for idx, specs, ms, reverse in ((1, effects.SLASH1_FRAMES, knight.SLASH_MS, False),
+                                    (2, effects.SLASH2_FRAMES, knight.BACKSLASH_MS, True)):
+        path = f"res://Assets/Sprites/Effects/slash{idx}.png"
+        rows = [[effects.combo_slash_frame(d, sp, reverse) for sp in specs] for d in DIRS]
+        reg.save_sheet(path, rows, (32, 32), DIRS,
+                       "Centre the sprite on the knight's sword pivot (feet - 10px). No outline.",
+                       anims=[{"name": f"slash{idx}_<dir>", "desc": f"{len(ms)} frames, per-"
+                               f"frame ms {ms}, play once — matches knight_attack{idx} "
+                               "frame-for-frame"}])
+        for r, d in enumerate(DIRS):
+            reg.add_anim(tres, f"slash{idx}_{d}", path, (32, 32),
+                         [(c, r, m / 10.0) for c, m in enumerate(ms)], 100, False)
     simple = [
         ("hit_spark", effects.hit_spark, 4, (16, 16), 20, "impact star on a successful hit"),
         ("poof", effects.poof, 6, (24, 24), 14, "enemy death smoke"),

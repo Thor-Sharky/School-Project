@@ -7,6 +7,9 @@ All audio is original and synthesized by `tools/audio/make_audio.py` (numpy osci
 | Name | Length (s) |
 |---|---|
 | `sword_swing` | 0.16 |
+| `sword_swing2` | 0.20 |
+| `roll` | 0.30 |
+| `footstep` | 0.06 |
 | `enemy_hit` | 0.12 |
 | `hit_dummy` | 0.14 |
 | `player_hurt` | 0.28 |

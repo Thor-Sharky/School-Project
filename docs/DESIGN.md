@@ -45,7 +45,7 @@ the combat contract (45.1), the enemy sheet (61.3) and the room sheet (61.2).
 | Combo | Slash → back-slash. Pressing attack during the first swing's combo window chains the second swing |
 | Phases | Slash: startup 0.07 s, active 0.07–0.15 s, recovery to 0.30 s. Back-slash: startup 0.09 s, active 0.09–0.18 s, recovery to 0.40 s |
 | Commitment | No movement during a swing (a small lunge is built in). A dodge cancels the recovery of either swing, but not its startup |
-| Dodge | Roll 0.32 s at 190 px/s. Invulnerable 0.04–0.24 s. Rolls through enemies but not through walls, water or props. 0.35 s cooldown. Attack and dodge input is buffered for 0.15 s |
+| Dodge | Roll 0.32 s at 190 px/s. Invulnerable 0.04–0.25 s (tumble frames 1–3). Rolls through enemies but not through walls, water or props. 0.35 s cooldown. Attack and dodge input is buffered for 0.15 s |
 | Invulnerability | 1.0 s of blinking after taking a hit; dodge i-frames as above |
 | Hit response | The knight is knocked back away from the source and stunned for 0.22 s. Enemies flinch unless they are armoured mid-attack (Bone Warden) |
 | Resources | None besides hearts; the dodge has a cooldown instead of stamina |

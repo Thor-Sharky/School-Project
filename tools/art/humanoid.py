@@ -128,6 +128,55 @@ class Rig:
             frames.append(cell.outlined())
         return frames
 
+    def swing_frames(self, d, weapon, keys):
+        """Combo swing frames (v2). `keys` = list of (angle_offset, lunge, smear_from)
+        per frame: lunge -1 leans back (anticipation), +1 steps in (contact);
+        smear_from draws ghost blades from that angle to this one (smear frame)."""
+        frames = []
+        base_angle = DIR_ANGLE[d]
+        sgn = -1 if d in ("left", "up") else 1
+        vx, vy = DIR_VEC[d]
+        for off, lunge, smear_from in keys:
+            ang = math.radians(base_angle + sgn * off)
+            body = self.compose(d, dx=vx * lunge, head_dy=vy * lunge, torso_dy=vy * lunge)
+            cell = Canvas(CELL, CELL)
+            cx, cy = 16 + vx * lunge, 18 + vy * lunge
+            hx = cx + round(math.cos(ang) * 6)
+            hy = cy + round(math.sin(ang) * 4)
+            sword = weapon(hx, hy, ang)
+            ghosts = Canvas(CELL, CELL)
+            if smear_from is not None:
+                # a solid wedge swept by the blade's outer half (reads as speed)
+                steps = 14
+                for k in range(steps):
+                    f = 0.15 + 0.8 * k / (steps - 1)
+                    g_off = smear_from + (off - smear_from) * f
+                    g_ang = math.radians(base_angle + sgn * g_off)
+                    gx = cx + math.cos(g_ang) * 6
+                    gy = cy + math.sin(g_ang) * 4
+                    for t in range(5, 11):
+                        ghosts.set(round(gx + math.cos(g_ang) * t),
+                                   round(gy + math.sin(g_ang) * t),
+                                   "E" if (t >= 8 and f > 0.5) else ("D" if f > 0.4 else "C"))
+            behind = math.sin(ang) < -0.35 or (d == "up" and math.sin(ang) < 0.2)
+            if behind:
+                cell.blit(ghosts, 0, 0)
+                cell.blit(sword, 0, 0)
+                cell.blit(body, 0, 0)
+            else:
+                cell.blit(body, 0, 0)
+                cell.blit(ghosts, 0, 0)
+                cell.blit(sword, 0, 0)
+            frames.append(cell.outlined())
+        return frames
+
+    def roll_frames(self, d, ball_fn):
+        """Dodge roll (v2): crouch, three tucked tumble frames, rise."""
+        vx, vy = DIR_VEC[d]
+        crouch = self.compose(d, head_dy=2, torso_dy=1, dx=vx).outlined()
+        rise = self.compose(d, head_dy=1, torso_dy=0, dx=-vx if vx else 0).outlined()
+        return [crouch] + [ball_fn(d, i).outlined() for i in range(3)] + [rise]
+
     def hurt_frames(self, d):
         vx, vy = DIR_VEC[d]
         flash = self.compose(d).silhouette("9").outlined()

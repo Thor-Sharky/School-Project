@@ -66,12 +66,12 @@ text = "E / (Y)  -  open chests"
 [node name="Action3" type="Label" parent="VBox/Grid"]
 layout_mode = 2
 theme_type_variation = &"DimLabel"
-text = "Doors"
+text = "Dodge"
 horizontal_alignment = 2
 
 [node name="Keys3" type="Label" parent="VBox/Grid"]
 layout_mode = 2
-text = "Walk into them with a key"
+text = "Shift / K / Right mouse / (B)"
 
 [node name="Action4" type="Label" parent="VBox/Grid"]
 layout_mode = 2

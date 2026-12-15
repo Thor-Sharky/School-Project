@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 ## Stage 1: every generated asset loads and SpriteFrames match the manifest.
 
 const KNIGHT_ANIMS := {
-	"idle": 4, "walk": 4, "attack": 4, "hurt": 2,
+	"idle": 4, "walk": 4, "attack1": 5, "attack2": 5, "roll": 5, "hurt": 2,
 }
 
 
@@ -19,7 +19,8 @@ func run() -> void:
 				var tex: Texture2D = frames.get_frame_texture(n, 0)
 				check(tex != null and tex.get_size() == Vector2(32, 32), "32x32 frame in " + n)
 	check(frames.has_animation("death") and frames.get_frame_count("death") == 6, "knight death 6 frames")
-	check(not frames.get_animation_loop("attack_down"), "attack does not loop")
+	check(not frames.get_animation_loop("attack1_down"), "attack does not loop")
+	check(not frames.get_animation_loop("roll_down"), "roll does not loop")
 	check(frames.get_animation_loop("walk_down"), "walk loops")
 	_check_frames("items_frames", {"coin": [6, 16, true], "heart": [4, 16, true],
 			"key_iron": [4, 16, true], "key_gold": [4, 16, true]})

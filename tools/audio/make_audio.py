@@ -26,6 +26,32 @@ def sfx_sword_swing():
     return sig + 0.15 * square(sweep(900, 300, d), d, 0.3) * exp_decay(int(d * RATE), 0.03)
 
 
+def sfx_sword_swing2():
+    """Back-slash: heavier, lower whoosh than the opening slash."""
+    d = 0.2
+    n = noise(d, 31)
+    sig = lowpass(highpass(n, 600), sweep(3400, 900, d, 0.8)) * env(n, 0.02, 0.0, 1.0, 0.13)
+    return sig + 0.2 * square(sweep(520, 170, d), d, 0.3) * exp_decay(int(d * RATE), 0.04)
+
+
+def sfx_roll():
+    """Dodge roll: a cloth/armour tumble whoosh with a soft clank on landing."""
+    d = 0.3
+    n = noise(d, 32)
+    whoosh = lowpass(highpass(n, 300), sweep(1400, 500, d)) * env(n, 0.03, 0.0, 1.0, 0.18)
+    clank = highpass(noise(0.05, 33), 2500) * exp_decay(int(0.05 * RATE), 0.01)
+    ring = sine(1900, 0.08) * exp_decay(int(0.08 * RATE), 0.02) * 0.25
+    return mix(whoosh * 0.8, (clank * 0.45, 0.22), (ring, 0.22))
+
+
+def sfx_footstep():
+    """A short, dull boot tap on stone (played quietly, pitch varied)."""
+    d = 0.06
+    tap = lowpass(noise(d, 34), 900) * exp_decay(int(d * RATE), 0.012)
+    thud = sine(sweep(140, 70, d), d) * exp_decay(int(d * RATE), 0.015)
+    return mix(tap, thud * 0.6)
+
+
 def sfx_enemy_hit():
     d = 0.12
     body = square(sweep(260, 90, d, 0.6), d, 0.5) * exp_decay(int(d * RATE), 0.035)
@@ -192,6 +218,9 @@ def sfx_game_over():
 SFX = {
     # name: (generator, peak) — peak sets the relative loudness
     "sword_swing": (sfx_sword_swing, 0.55),
+    "sword_swing2": (sfx_sword_swing2, 0.55),
+    "roll": (sfx_roll, 0.45),
+    "footstep": (sfx_footstep, 0.3),
     "enemy_hit": (sfx_enemy_hit, 0.7),
     "hit_dummy": (sfx_hit_dummy, 0.6),
     "player_hurt": (sfx_player_hurt, 0.75),

@@ -22,12 +22,31 @@ SLASH_FRAMES = [
 ]
 
 
+# v2 combo trails, one spec per knight frame (None = no trail on that frame).
+# Forehand slash: rel angles follow the knight's SLASH_KEYS sweep.
+SLASH1_FRAMES = [None, (-115, -35, 8, 14, 0.0), (-85, 25, 7, 15, 0.0),
+                 (-25, 70, 9, 15, 0.35), (30, 75, 11, 14, 0.7)]
+# Back-slash: the same crescent cut the other way round (mirrored sign).
+SLASH2_FRAMES = [None, (-80, -20, 8, 14, 0.0), (-60, 45, 7, 15, 0.0),
+                 (-5, 100, 9, 15, 0.35), (50, 105, 11, 14, 0.7)]
+
+
+def combo_slash_frame(d, spec, reverse=False):
+    if spec is None:
+        return Canvas(32, 32)
+    return _crescent(d, spec, -DIR_SIGN[d] if reverse else DIR_SIGN[d])
+
+
 def slash_frame(d, i):
     """Crescent sword trail. No outline: it reads as light."""
-    a0, a1, r_in, r_out, dis = SLASH_FRAMES[i]
+    return _crescent(d, SLASH_FRAMES[i], DIR_SIGN[d])
+
+
+def _crescent(d, spec, sgn):
+    a0, a1, r_in, r_out, dis = spec
     c = Canvas(32, 32)
     cx, cy = 16.0, 16.0
-    base, sgn = DIR_ANGLE[d], DIR_SIGN[d]
+    base = DIR_ANGLE[d]
     for y in range(32):
         for x in range(32):
             dx, dy = x + 0.5 - cx, y + 0.5 - cy

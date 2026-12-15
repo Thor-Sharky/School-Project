@@ -20,11 +20,25 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 - Animation `walk_<dir>`: 4 frames @ 8 fps, loop — contact, step, contact, step
 - Notes: rows: down, up, left, right. Anchor (feet) at pixel (16, 28) of each frame.
 
-### `res://Assets/Sprites/Player/knight_attack.png`
+### `res://Assets/Sprites/Player/knight_attack1.png`
 
-- Frame size: **32x32 px**, grid 4 cols x 4 rows (sheet 128x128 px)
-- Rows: row 0: down (4 frames), row 1: up (4 frames), row 2: left (4 frames), row 3: right (4 frames)
-- Animation `attack_<dir>`: 4 frames @ 16 fps, play once — wind-up, swing, strike (hitbox live), recover
+- Frame size: **32x32 px**, grid 5 cols x 4 rows (sheet 160x128 px)
+- Rows: row 0: down (5 frames), row 1: up (5 frames), row 2: left (5 frames), row 3: right (5 frames)
+- Animation `attack1_<dir>`: 5 frames, per-frame ms [70, 40, 40, 70, 80], play once — slash: anticipation, smear (hitbox live), contact (hitbox live), follow-through, recover
+- Notes: rows: down, up, left, right. Anchor (feet) at pixel (16, 28) of each frame.
+
+### `res://Assets/Sprites/Player/knight_attack2.png`
+
+- Frame size: **32x32 px**, grid 5 cols x 4 rows (sheet 160x128 px)
+- Rows: row 0: down (5 frames), row 1: up (5 frames), row 2: left (5 frames), row 3: right (5 frames)
+- Animation `attack2_<dir>`: 5 frames, per-frame ms [90, 40, 50, 100, 120], play once — back-slash: chamber, smear (live), contact (live), follow-through, recover
+- Notes: rows: down, up, left, right. Anchor (feet) at pixel (16, 28) of each frame.
+
+### `res://Assets/Sprites/Player/knight_roll.png`
+
+- Frame size: **32x32 px**, grid 5 cols x 4 rows (sheet 160x128 px)
+- Rows: row 0: down (5 frames), row 1: up (5 frames), row 2: left (5 frames), row 3: right (5 frames)
+- Animation `roll_<dir>`: 5 frames, per-frame ms [40, 70, 70, 70, 70], play once — dodge roll: crouch, tumble x3 (invulnerable), rise
 - Notes: rows: down, up, left, right. Anchor (feet) at pixel (16, 28) of each frame.
 
 ### `res://Assets/Sprites/Player/knight_hurt.png`
@@ -51,11 +65,18 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 - Frame size: **16x8 px**, grid 1 cols x 1 rows (sheet 16x8 px)
 - Notes: Small drop shadow for items and slimes.
 
-### `res://Assets/Sprites/Effects/slash.png`
+### `res://Assets/Sprites/Effects/slash1.png`
 
-- Frame size: **32x32 px**, grid 4 cols x 4 rows (sheet 128x128 px)
-- Rows: row 0: down (4 frames), row 1: up (4 frames), row 2: left (4 frames), row 3: right (4 frames)
-- Animation `slash_<dir>`: 4 frames @ 16 fps, play once — matches knight_attack frame-for-frame
+- Frame size: **32x32 px**, grid 5 cols x 4 rows (sheet 160x128 px)
+- Rows: row 0: down (5 frames), row 1: up (5 frames), row 2: left (5 frames), row 3: right (5 frames)
+- Animation `slash1_<dir>`: 5 frames, per-frame ms [70, 40, 40, 70, 80], play once — matches knight_attack1 frame-for-frame
+- Notes: Centre the sprite on the knight's sword pivot (feet - 10px). No outline.
+
+### `res://Assets/Sprites/Effects/slash2.png`
+
+- Frame size: **32x32 px**, grid 5 cols x 4 rows (sheet 160x128 px)
+- Rows: row 0: down (5 frames), row 1: up (5 frames), row 2: left (5 frames), row 3: right (5 frames)
+- Animation `slash2_<dir>`: 5 frames, per-frame ms [90, 40, 50, 100, 120], play once — matches knight_attack2 frame-for-frame
 - Notes: Centre the sprite on the knight's sword pivot (feet - 10px). No outline.
 
 ### `res://Assets/Sprites/Effects/hit_spark.png`

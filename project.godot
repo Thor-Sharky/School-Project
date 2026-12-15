@@ -72,6 +72,10 @@ attack={
 "deadzone": 0.5,
 "events": [Object(InputEventMouseButton,"button_index":1), Object(InputEventKey,"physical_keycode":74), Object(InputEventKey,"physical_keycode":32), Object(InputEventJoypadButton,"button_index":2)]
 }
+dodge={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":4194325), Object(InputEventKey,"physical_keycode":75), Object(InputEventMouseButton,"button_index":2), Object(InputEventJoypadButton,"button_index":1)]
+}
 interact={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":69), Object(InputEventJoypadButton,"button_index":3)]

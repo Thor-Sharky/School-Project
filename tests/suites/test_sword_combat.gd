@@ -1,5 +1,6 @@
 extends "res://tests/test_case.gd"
-## Stage 3: directional sword attacks, hitbox timing, cooldown, player damage.
+## Sword combat (v2): two-hit combo, frame-data timing, buffered inputs,
+## dodge cancels, hitbox windows, player damage and death.
 
 var arena: Node
 var player: Player
@@ -16,8 +17,11 @@ func run() -> void:
 	check_eq(player.health.current, 5, "player starts with 5 health")
 
 	await _test_single_hit()
+	_test_frame_data()
 	await _test_wrong_direction()
-	await _test_cooldown_and_buffer()
+	await _test_combo()
+	await _test_dodge_cancel()
+	await _test_input_buffer()
 	await _test_all_directions()
 	await _test_player_damage()
 	await _test_player_death()
@@ -36,16 +40,48 @@ func _test_single_hit() -> void:
 	await tap(&"attack")
 	await wait_physics(1)
 	check_eq(player.state, Player.State.ATTACK, "attack state entered")
-	check_eq(player.sprite.animation, &"attack_right", "attack_right animation")
-	check(player.slash.visible and player.slash.animation == &"slash_right", "slash effect plays to the right")
+	check_eq(player.current_move, "attack1", "first press starts the opening slash")
+	check_eq(player.sprite.animation, &"attack1_right", "attack1_right animation")
+	check(player.slash.visible and player.slash.animation == &"slash1_right",
+			"slash trail plays to the right")
+	check(not player.sword_hitbox.active, "hitbox not live during the anticipation frame")
+	check_eq(player.sprite.frame, 0, "anticipation pose shows first")
 	await wait_physics(6)
-	check_eq(dummy.hits - before, 1, "dummy hit during the strike window")
+	check_eq(dummy.hits - before, 1, "dummy hit during the contact frames")
 	check(get_effects_count() > 0, "hit spark effect spawned")
 	await wait_physics(14)
 	check_eq(dummy.hits - before, 1, "exactly one hit per swing")
-	check(not player.sword_hitbox.active, "hitbox inactive after the strike window")
+	check(not player.sword_hitbox.active, "hitbox inactive during recovery")
 	await wait_physics(10)
 	check_eq(player.state, Player.State.MOVE, "returns to MOVE after the swing")
+
+
+## The animation is the timing source: the code's windows come from the
+## SpriteFrames per-frame durations (docs/DESIGN.md "Combat contract").
+func _test_frame_data() -> void:
+	var expect := {
+		"attack1": [0.07, 0.15, 0.30], "attack2": [0.09, 0.18, 0.40], "roll": [0.04, 0.25, 0.32],
+	}
+	for move: String in expect:
+		var e: Array = expect[move]
+		var active_end: int = (Player.MOVES[move]["active"] as Array).max() + 1
+		check(is_equal_approx(snappedf(player.frame_start(move, 1), 0.001), e[0]),
+				"%s startup ends at %.2f s" % [move, e[0]])
+		check(is_equal_approx(snappedf(player.frame_start(move, active_end), 0.001), e[1]),
+				"%s active window ends at %.2f s" % [move, e[1]])
+		check(is_equal_approx(snappedf(player.move_length(move), 0.001), e[2]),
+				"%s lasts %.2f s" % [move, e[2]])
+	var kf: SpriteFrames = player.sprite.sprite_frames
+	var ef: SpriteFrames = player.slash.sprite_frames
+	for i in [1, 2]:
+		for dir in ["down", "up", "left", "right"]:
+			var ka := "attack%d_%s" % [i, dir]
+			var sa := "slash%d_%s" % [i, dir]
+			var same := kf.get_frame_count(ka) == ef.get_frame_count(sa) \
+					and kf.get_animation_speed(ka) == ef.get_animation_speed(sa)
+			for f in kf.get_frame_count(ka):
+				same = same and kf.get_frame_duration(ka, f) == ef.get_frame_duration(sa, f)
+			check(same, "%s trail matches %s frame-for-frame" % [sa, ka])
 
 
 func _test_wrong_direction() -> void:
@@ -57,26 +93,84 @@ func _test_wrong_direction() -> void:
 	check_eq(dummy.hits, before, "attacking away from the dummy does not hit it")
 
 
-func _test_cooldown_and_buffer() -> void:
+func _test_combo() -> void:
 	player.global_position = dummy.global_position + Vector2(-18, 0)
 	await _face(Vector2.RIGHT)
 	await wait_physics(15)
 	var before: int = dummy.hits
 	await tap(&"attack")
-	await wait_physics(4)
-	await tap(&"attack")          # pressed mid-swing -> buffered
-	await wait_physics(60)
-	check_eq(dummy.hits - before, 2, "buffered second swing lands after the cooldown")
-	# Mashing: 10 presses in 10 frames must not produce 10 swings.
-	before = dummy.hits
+	await wait_physics(3)
+	await tap(&"attack")          # pressed mid-swing -> buffered into the combo
+	var saw_second := false
+	for i in 40:
+		await wait_physics(1)
+		if player.current_move == "attack2":
+			saw_second = true
+			break
+	check(saw_second, "a second press during the slash chains into the back-slash")
+	check_eq(player.sprite.animation, &"attack2_right", "back-slash animation plays")
+	check(player.slash.animation == &"slash2_right", "back-slash trail plays")
+	await wait_physics(40)
+	check_eq(dummy.hits - before, 2, "both combo hits land on the dummy")
+	check_eq(player.state, Player.State.MOVE, "combo ends after the back-slash")
+	# A combo has two hits: mashing never produces a third swing in a row.
 	var swings := [0]
 	var counter := func(_d: Vector2) -> void: swings[0] += 1
 	player.attacked.connect(counter)
-	for i in 10:
+	for i in 12:
 		await tap(&"attack")
-	await wait_physics(60)
+	await wait_physics(40)
 	player.attacked.disconnect(counter)
-	check(swings[0] <= 3, "cooldown limits swings when mashing (%d swings)" % swings[0])
+	check(swings[0] <= 3, "mashing is limited by the combo and its recovery (%d swings)" % swings[0])
+
+
+func _test_dodge_cancel() -> void:
+	player.global_position = dummy.global_position + Vector2(-18, 0)
+	await _face(Vector2.RIGHT)
+	await wait_physics(30)
+	var before: int = dummy.hits
+	await tap(&"attack")
+	await wait_physics(3)
+	await tap(&"dodge")           # during the active frames: cannot cancel, so it waits
+	check_eq(player.state, Player.State.ATTACK, "dodge cannot cancel startup / active frames")
+	var dodged_at := -1
+	for i in 30:
+		await wait_physics(1)
+		if player.state == Player.State.DODGE:
+			dodged_at = i
+			break
+	check(dodged_at >= 0, "a buffered dodge cancels the slash's recovery")
+	check_eq(dummy.hits - before, 1, "the slash still landed before the cancel")
+	await wait_physics(40)
+	check_eq(player.state, Player.State.MOVE, "back to MOVE after the roll")
+
+
+func _test_input_buffer() -> void:
+	player.global_position = dummy.global_position + Vector2(-60, 40)
+	await wait_physics(30)
+	# A press made just before a roll ends is kept and fires straight after it.
+	await tap(&"dodge")
+	await wait_physics(12)        # ~0.23 s into the 0.32 s roll
+	await tap(&"attack")
+	var attacked_after := false
+	for i in 15:
+		await wait_physics(1)
+		if player.state == Player.State.ATTACK:
+			attacked_after = true
+			break
+	check(attacked_after, "attack pressed late in the roll is buffered and fires")
+	await wait_physics(40)
+	# A press made too early (beyond the 0.15 s buffer) is dropped.
+	await tap(&"dodge")
+	await wait_physics(1)
+	await tap(&"attack")          # ~0.05 s into the roll: expires before it ends
+	var fired := false
+	for i in 25:
+		await wait_physics(1)
+		if player.state == Player.State.ATTACK:
+			fired = true
+	check(not fired, "an attack pressed early in the roll expires (no surprise swing)")
+	await wait_physics(30)
 
 
 func _test_all_directions() -> void:

@@ -1,5 +1,6 @@
 extends "res://tests/test_case.gd"
-## Stage 2: movement, normalised diagonals, collisions, animations, camera.
+## Movement, normalised diagonals, collisions, animations, footsteps,
+## dodge roll (v2: i-frames, cooldown, walls) and camera.
 
 var arena: Node
 var player: Player
@@ -19,6 +20,9 @@ func run() -> void:
 	await _test_cardinal()
 	await _test_diagonal()
 	await _test_collision()
+	await _test_footsteps()
+	await _test_dodge()
+	await _test_dodge_walls()
 	await _test_camera()
 	await unload_scene(arena)
 
@@ -80,6 +84,93 @@ func _test_collision() -> void:
 	release_all()
 	check(player.global_position.y >= 261.9 and player.global_position.y < 264.0,
 		"stopped under pillar (y=%.2f)" % player.global_position.y)
+
+
+func _test_footsteps() -> void:
+	player.global_position = Vector2(200, 330)
+	await wait_physics(2)
+	var steps := [0]
+	var counter := func() -> void: steps[0] += 1
+	player.footstep.connect(counter)
+	press("move_right")
+	await wait_physics(60)
+	release_all()
+	player.footstep.disconnect(counter)
+	check(steps[0] >= 3 and steps[0] <= 6,
+			"footstep on each walk contact frame (%d in 1 s at 8 fps)" % steps[0])
+	await wait_physics(10)
+
+
+func _make_hazard(at: Vector2) -> Hitbox:
+	var hb := Hitbox.new()
+	hb.collision_layer = 64
+	hb.collision_mask = 32
+	hb.hit_once_per_activation = false
+	var cs := CollisionShape2D.new()
+	var rs := RectangleShape2D.new()
+	rs.size = Vector2(16, 16)
+	cs.shape = rs
+	hb.add_child(cs)
+	arena.add_child(hb)
+	hb.global_position = at
+	return hb
+
+
+func _test_dodge() -> void:
+	player.global_position = Vector2(150, 330)
+	player.facing = Vector2.RIGHT
+	await wait_physics(30)
+	var hp: int = player.health.current
+	var hazard := _make_hazard(Vector2(175, 320))
+	var rolls := [0]
+	player.dodged.connect(func(_d: Vector2) -> void: rolls[0] += 1)
+	var start_x := player.global_position.x
+	await tap(&"dodge")
+	check_eq(player.state, Player.State.DODGE, "dodge starts a roll")
+	check(String(player.sprite.animation) == "roll_right", "roll_right animation")
+	await wait_physics(4)
+	check(player.hurtbox.invulnerable, "invulnerable during the tumble frames")
+	await wait_physics(20)
+	check_eq(player.state, Player.State.MOVE, "roll ends after ~0.32 s")
+	check_eq(player.health.current, hp, "rolled through a hazard without damage (i-frames)")
+	check(not player.hurtbox.invulnerable, "i-frames end with the roll")
+	var dist := player.global_position.x - start_x
+	check(dist > 45.0 and dist < 75.0, "roll covers a fixed distance (%.1f px)" % dist)
+	hazard.queue_free()
+	# Cooldown: an immediate second press is ignored...
+	await tap(&"dodge")
+	await wait_physics(2)
+	check_eq(player.state, Player.State.MOVE, "dodge has a cooldown")
+	await wait_seconds(0.4)
+	await tap(&"dodge")
+	check_eq(player.state, Player.State.DODGE, "dodge available again after the cooldown")
+	await wait_physics(30)
+	check_eq(rolls[0], 2, "dodged signal once per roll")
+	# Rolls follow the held direction, diagonals included.
+	player.global_position = Vector2(200, 300)
+	await wait_seconds(0.4)
+	var p0 := player.global_position
+	press("move_down")
+	press("move_left")
+	await wait_physics(1)
+	await tap(&"dodge")
+	await wait_physics(22)
+	release_all()
+	var moved := player.global_position - p0
+	check(moved.x < -20.0 and moved.y > 20.0, "diagonal roll goes down-left (%s)" % moved)
+	await wait_physics(20)
+
+
+func _test_dodge_walls() -> void:
+	# Rolling into the left wall stops at the wall, exactly like walking.
+	player.global_position = Vector2(40, 330)
+	player.facing = Vector2.LEFT
+	await wait_seconds(0.4)
+	await tap(&"dodge")
+	await wait_physics(25)
+	check(player.global_position.x >= 20.9, "roll does not pass through walls (x=%.1f)"
+			% player.global_position.x)
+	await wait_physics(10)
 
 
 func _test_camera() -> void:

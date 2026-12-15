@@ -38,7 +38,7 @@ offset = Vector2(0, -12)
 visible = false
 z_index = 1
 sprite_frames = ExtResource("4")
-animation = &"slash_down"
+animation = &"slash1_down"
 position = Vector2(0, -10)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
