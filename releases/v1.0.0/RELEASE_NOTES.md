@@ -1,6 +1,6 @@
 # Dungeonbound 1.0.0
 
-Source commit: `07a0812e9cf966e838b6fcf98224513b66c77af2` (git tag `v1.0.0`)
+Source commit: `07a0812e9cf966e838b6fcf98224513b66c77af2`
 
 The original Dungeonbound: a complete top-down dark-fantasy dungeon crawler made with Godot 4.5.1 (GDScript, no plugins). All art, music and sound are generated from source by the scripts in `tools/`.
 
