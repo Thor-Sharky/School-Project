@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Dungeonbound"
 config/description="A small top-down dark fantasy dungeon crawler."
-config/version="1.0"
+config/version="2.0.0"
 run/main_scene="res://Scenes/MainMenu/MainMenu.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")
 boot_splash/bg_color=Color(0.0431373, 0.0352941, 0.0627451, 1)

@@ -82,6 +82,51 @@ Legend: [x] done and verified by a test or screenshot · [ ] not done
 - [x] Gameplay kept: same rooms, keys, doors, enemy counts per room, transitions, tutorial signs. Full route verified (`test_progression`, 83 checks). All 698 checks pass
 - [x] In-game screenshots of every area and the main menu reviewed; README screenshots and `docs/screenshots/map.png` regenerated
 
+## Version 2.0.0 — handbook rework (plan and progress)
+Design contract: `docs/DESIGN.md`. Handbook chapters in brackets.
+
+**V2-0 Release management**
+- [x] v1.0.0 frozen: source archive + notes in `releases/v1.0.0/`, local git tag `v1.0.0`, `CHANGELOG.md`
+- [x] Design brief, pillars, combat contract, enemy roster and room roles written down (`docs/DESIGN.md`) [37, 42, 44, 45, 61]
+
+**V2-1 Player** [9-11, 22, 28-29, 39, 45, 51]
+- [ ] 2-hit combo (slash, back-slash) with anticipation, contact, follow-through and recovery poses and explicit frame durations
+- [ ] Hitbox driven by the contact frames; trail follows the weapon arc
+- [ ] Dodge roll with i-frames, cooldown, passes through enemies; dodge cancels recovery; input buffer
+- [ ] Footstep events on contact frames (dust + material sound); landing dust after a roll
+- [ ] Contact shadow for every actor
+- [ ] Tests for phases, buffer, cancel windows, i-frames
+
+**V2-2 Enemies** [43-45, 60]
+- [ ] Enemy state machine with readable states (debug-visible), wake-up grace, separation steering
+- [ ] Slime (chaser) squash tell; crimson slime (controller) acid puddles
+- [ ] Skeleton (bruiser) glint tell and punish window
+- [ ] Skeleton archer (zoner): aim line, arrows blocked by walls/columns, backs away
+- [ ] Bat (flanker): hover-screech tell, swoop, flies over water
+- [ ] Bone Warden boss (elite): sweep, slam shockwave, summons, arena lock, boss bar
+- [ ] Art, sounds and tests for each
+
+**V2-3 World and progression** [42, 46-48, 54]
+- [ ] Shrines: heal, save, checkpoint; respawn at the last shrine
+- [ ] Versioned, atomic save file with stable IDs; Continue in the main menu; corrupt-save handling
+- [ ] Lever shortcut hall -> cells; brazier puzzle -> heart container; breakable secret wall; lore tablets
+- [ ] Encounters reordered: teach -> test -> combine -> remix; vault is a safe reward room
+- [ ] Boss arena with arena gate and sealed exit
+
+**V2-4 Readability, UI, comfort, audio** [25, 40, 49-50, 53, 57]
+- [ ] Map screen with explored rooms, symbols and player marker; objective text
+- [ ] Interaction prompts with verbs and failure reasons
+- [ ] HUD: damage direction, boss bar, save confirmation
+- [ ] Occlusion: overhead lintels and tall props fade when an actor is behind them
+- [ ] Debug overlay (F3): collision, hit/hurtboxes, enemy states and paths, ground anchors
+- [ ] Options: key remapping, screen shake, flashing effects
+- [ ] New sounds (dodge, footsteps per material, telegraphs, arrows, bat, boss, shrine, lever, puzzle) and ambience
+
+**V2-5 Verification and release** [23, 25, 33, 35, 58]
+- [ ] Grayscale / value audit of in-game screenshots
+- [ ] Style guide rewritten to the handbook's template; quality rubric with evidence
+- [ ] README, CHANGELOG, KNOWN_BUGS updated; screenshots; `releases/v2.0.0/`
+
 ## Not done / possible extensions
 - Not listened to on real speakers in this environment (no audio device in the container): sounds were checked numerically (levels, DC offset, clicks, loop seams) and through the engine's playback state.
 - Fullscreen toggle and a physical gamepad were not tested (headless / virtual display only); keyboard navigation of every menu is tested.

@@ -16,6 +16,7 @@ const DRIFT_SPEED := 9.0          # px per second
 @onready var quit_button: Button = $UI/Menu/Quit
 @onready var options: OptionsMenu = $UI/OptionsMenu
 @onready var controls: ControlsPanel = $UI/ControlsPanel
+@onready var version_label: Label = $UI/Version
 
 var _drift_dir: float = 1.0
 var _starting: bool = false
@@ -23,6 +24,7 @@ var _starting: bool = false
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	version_label.text = "v" + str(ProjectSettings.get_setting("application/config/version", ""))
 	get_tree().paused = false
 	GameState.run_active = false
 	quit_button.visible = not OS.has_feature("web")
