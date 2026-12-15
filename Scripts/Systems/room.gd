@@ -152,6 +152,23 @@ func solid_cells_of(node: Node2D) -> Array[Vector2i]:
 	return out
 
 
+## The footstep sound for the floor at `world_pos`: a rug or bridge on top
+## wins over the floor under it.
+func footstep_sound(world_pos: Vector2) -> String:
+	var cell := world_to_cell(world_pos)
+	for layer_name in ["Rugs", "Floor"]:
+		var layer := get_node_or_null(layer_name) as TileMapLayer
+		if layer == null:
+			continue
+		var data := layer.get_cell_tile_data(cell)
+		if data == null:
+			continue
+		var step := str(data.get_custom_data("step"))
+		if step != "":
+			return "footstep_" + step
+	return "footstep"
+
+
 func world_to_cell(world_pos: Vector2) -> Vector2i:
 	var local := world_pos - global_position
 	return Vector2i(floori(local.x / TILE), floori(local.y / TILE))
@@ -189,6 +206,20 @@ func get_next_point(from: Vector2, to: Vector2) -> Vector2:
 	if path.size() >= 2:
 		return global_position + _astar.get_point_position(path[1])
 	return to
+
+
+## The whole route an enemy would take from `from` to `to` (debug overlay).
+func debug_path(from: Vector2, to: Vector2) -> PackedVector2Array:
+	if _has_clear_line(from, to):
+		return PackedVector2Array([from, to])
+	var a := world_to_cell(from)
+	var b := world_to_cell(to)
+	if is_cell_solid(a) or is_cell_solid(b):
+		return PackedVector2Array([from, to])
+	var out := PackedVector2Array([from])
+	for p in _astar.get_point_path(a, b):
+		out.append(global_position + p)
+	return out
 
 
 func _has_clear_line(from: Vector2, to: Vector2) -> bool:

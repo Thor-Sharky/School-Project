@@ -1,3 +1,4 @@
+class_name Chest
 extends StaticBody2D
 ## Treasure chest. Interact ("Open") next to it to open; it pops out its
 ## contents (coins, a heart or a key) as pickups. Remembered in the save: an

@@ -745,3 +745,40 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 
 - Frame size: **160x90 px**, grid 1 cols x 1 rows (sheet 160x90 px)
 - Notes: White vignette mask; tint with modulate (low-health pulse).
+
+### `res://Assets/Sprites/UI/keycap.png`
+
+- Frame size: **16x16 px**, grid 1 cols x 1 rows (sheet 16x16 px)
+- Notes: Blank key cap for rebound prompts; 9-slice margins 5 / 4 / 5 / 5.
+
+### `res://Assets/Sprites/UI/boss_bar_under.png`
+
+- Frame size: **12x10 px**, grid 1 cols x 1 rows (sheet 12x10 px)
+- Notes: Boss bar trough, 9-slice margins 3.
+
+### `res://Assets/Sprites/UI/boss_bar_fill.png`
+
+- Frame size: **12x10 px**, grid 1 cols x 1 rows (sheet 12x10 px)
+- Notes: Boss bar fill, 9-slice margins 3.
+
+### `res://Assets/Sprites/UI/boss_bar_trail.png`
+
+- Frame size: **12x10 px**, grid 1 cols x 1 rows (sheet 12x10 px)
+- Notes: Boss bar damage trail, margins 3.
+
+### `res://Assets/Sprites/UI/damage_marker.png`
+
+- Frame size: **11x11 px**, grid 8 cols x 1 rows (sheet 88x11 px)
+- Rows: row 0: directions (8 frames)
+- Notes: Damage direction chevrons, 11x11: right, down-right, down, down-left, left, up-left, up, up-right (index = round(angle / 45 deg) mod 8).
+
+### `res://Assets/Sprites/UI/save_icon.png`
+
+- Frame size: **13x13 px**, grid 1 cols x 1 rows (sheet 13x13 px)
+- Notes: Save confirmation icon (shrine flame).
+
+### `res://Assets/Sprites/UI/map_icons.png`
+
+- Frame size: **11x11 px**, grid 12 cols x 1 rows (sheet 132x11 px)
+- Rows: row 0: icons (12 frames)
+- Notes: Map screen symbols, 11x11, columns: player, shrine, door_iron, door_gold, door_open, gate, chest, exit, boss, lever, key, secret.

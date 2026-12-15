@@ -1,3 +1,4 @@
+class_name ExitStairs
 extends Area2D
 ## The stairway out of the dungeon. Stepping onto it wins the game.
 ## v2: while `requires_flag` is missing (the Bone Warden still stands) an

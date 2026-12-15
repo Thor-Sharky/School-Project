@@ -10,6 +10,8 @@ All audio is original and synthesized by `tools/audio/make_audio.py` (numpy osci
 | `sword_swing2` | 0.20 |
 | `roll` | 0.30 |
 | `footstep` | 0.06 |
+| `footstep_soft` | 0.07 |
+| `footstep_earth` | 0.09 |
 | `enemy_notice` | 0.13 |
 | `slime_tell` | 0.30 |
 | `acid_hiss` | 0.45 |
@@ -61,3 +63,14 @@ All audio is original and synthesized by `tools/audio/make_audio.py` (numpy osci
 | `dungeon` | 41.7 | Gameplay — D minor, 92 BPM, 16 bars; arpeggios and drums join in bar 5, lead melody in bar 9 |
 | `ending` | 18.5 | Victory screen — D major, 104 BPM, 8 bars |
 | `gameover` | 16.0 | Game over screen — D minor, 60 BPM, 4 bars |
+| `boss` | 13.9 | Bone Warden fight — D minor with a flat second, 138 BPM, 8 bars, driving bass and four-on-the-floor drums |
+
+## Ambience (`Assets/Audio/Ambience`, seamless loops on the Sounds bus)
+
+| Loop | Length (s) | Notes |
+|---|---|---|
+| `cells` | 16.0 | Forgotten Cells — low draught, drips, a chain shifting |
+| `cistern` | 16.0 | Flooded Cistern — running water and many drips |
+| `hall` | 16.0 | Hall of Bones — hollow wind, distant creaks |
+| `vault` | 16.0 | Treasure Vault — a still hum and faint chimes |
+| `gate` | 16.0 | Gate of Dawn — gusts, rustling, birds beyond the gate |

@@ -1,3 +1,4 @@
+class_name Door
 extends StaticBody2D
 ## Door filling a 2-tile wall opening.
 ##  * iron / gold: locked; walking into it with a matching key spends the key and opens it.
@@ -25,6 +26,7 @@ var _message_cooldown: float = 0.0
 
 func _ready() -> void:
 	add_to_group("persistent")
+	add_to_group("doors")
 	memory_id = GameState.world_id(self)
 	sprite.play(StringName(_art() + "_closed"))
 	_room = _find_room()

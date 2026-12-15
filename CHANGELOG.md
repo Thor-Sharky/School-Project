@@ -21,6 +21,23 @@ Top-Down Game Design Handbook*. See `docs/DESIGN.md` for the design brief.
 - Boss arena: a ward seals the stair hall when the Bone Warden awakens; the exit stays sealed until it falls
 - Dais risers and balustrades are "low" obstacles: they stop walkers but not arrows, bats or sight lines
 
+### Readability, interface and comfort
+- Map screen (M / Tab): the rooms you have explored, drawn from their tiles, with symbols for doors, gates, shrines, chests, levers, keys, the exit and the boss, your position and the current objective. Undiscovered secrets stay off the map
+- Objectives worked out from the run (keys, doors, flags), announced on the HUD when they change
+- Boss health bar with a trail that shows each chunk of damage
+- A chevron beside the knight points to where each hit came from (8 directions)
+- "Game saved" confirmation after praying at a shrine
+- Columns, statues, racks and other tall props fade while an actor stands behind them; lintels and arches over doorways do the same
+- F3 debug view: solid cells, collision shapes, hitboxes and hurtboxes, ground anchors, enemy AI states and paths, FPS
+- Key remapping for keyboard and gamepad, with swaps instead of conflicts; saved with the settings
+- Options for screen shake (Full / Low / Off) and reduced flashing (no blinking or pulsing, softer hit flashes)
+- The interaction prompt shows the key actually bound to Interact
+
+### Audio
+- Room ambience loops: draughts and drips in the cells, running water in the cistern, hollow wind in the hall, a still hum in the vault, gusts and birds at the gate
+- Boss music for the Bone Warden's fight
+- Footsteps by floor: stone, muffled on carpets and bridges, gritty on earth
+
 ### Player
 - Two-hit sword combo with anticipation, active and recovery frames read from the sprite sheet
 - Dodge roll with invulnerability frames, input buffering and cancel windows

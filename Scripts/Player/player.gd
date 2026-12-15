@@ -269,11 +269,21 @@ func _update_move_animation() -> void:
 	sprite.speed_scale = clampf(velocity.length() / max_speed, 0.6, 1.0) if moving else 1.0
 
 
+## Footstep sound for the floor under the knight: stone, soft (rugs and
+## bridges) or earth (the weathered gate), from the tile's "step" data.
+func footstep_sound() -> String:
+	for node in get_tree().get_nodes_in_group("rooms"):
+		var room := node as Room
+		if room.contains_point(global_position):
+			return room.footstep_sound(global_position)
+	return "footstep"
+
+
 func _on_sprite_frame_changed() -> void:
 	if state == State.MOVE and String(sprite.animation).begins_with("walk_") \
 			and sprite.frame % 2 == 0:
 		footstep.emit()
-		AudioManager.play_sfx("footstep", 0.15, -6.0)
+		AudioManager.play_sfx(footstep_sound(), 0.15, -6.0)
 		if sprite.frame == 0:
 			var puff := FX.spawn(self, &"dust", global_position + Vector2(0, -1))
 			if puff:
@@ -498,10 +508,15 @@ func _start_invulnerability() -> void:
 	if _invuln_tween:
 		_invuln_tween.kill()
 	_invuln_tween = create_tween()
-	var blinks := int(invulnerability_time / 0.1)
-	for i in blinks:
-		_invuln_tween.tween_property(sprite, "modulate:a", 0.25 if i % 2 == 0 else 1.0, 0.0)
-		_invuln_tween.tween_interval(0.1)
+	if Settings.reduced_flashing:
+		# no blinking: the knight stays half see-through while invulnerable
+		_invuln_tween.tween_property(sprite, "modulate:a", 0.55, 0.0)
+		_invuln_tween.tween_interval(invulnerability_time)
+	else:
+		var blinks := int(invulnerability_time / 0.1)
+		for i in blinks:
+			_invuln_tween.tween_property(sprite, "modulate:a", 0.25 if i % 2 == 0 else 1.0, 0.0)
+			_invuln_tween.tween_interval(0.1)
 	_invuln_tween.tween_property(sprite, "modulate:a", 1.0, 0.0)
 	_invuln_tween.tween_callback(func() -> void:
 		_damage_invulnerable = false

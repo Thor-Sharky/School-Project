@@ -27,12 +27,19 @@ From a terminal: `godot --path .`
 
 | Action | Keyboard / mouse | Gamepad |
 |---|---|---|
-| Move (8 directions) | WASD or arrow keys | Left stick |
-| Sword attack | Left mouse button, Space or J | X / Square |
-| Interact (open chests) | E | Y / Triangle |
+| Move (8 directions) | WASD or arrow keys | Left stick or d-pad |
+| Sword attack (press twice for a combo) | J, Space or left mouse button | X / Square |
+| Dodge roll | Shift, K or right mouse button | B / Circle |
+| Interact (open, pull, pray, read, light) | E | Y / Triangle |
+| Map and objective | M or Tab | Back / Select |
 | Pause | Esc or P | Start |
 | Fullscreen | F11 | |
+| Debug view (collision, AI states, paths) | F3 | |
 | Menus | Arrow keys + Enter, or the mouse | D-pad + A |
+
+Every action except Esc, F3 and F11 can be rebound in **Controls** (keyboard
+and gamepad). **Options** also has screen shake (Full / Low / Off) and
+reduced flashing.
 
 The sword swings in the direction you are facing (or moving). You have five
 hearts and a short moment of invulnerability after each hit. Walk into a

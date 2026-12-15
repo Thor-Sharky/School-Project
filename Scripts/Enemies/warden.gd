@@ -257,7 +257,7 @@ func _on_hurt(hitbox: Hitbox) -> void:
 		return
 	if _flash_tween:
 		_flash_tween.kill()
-	sprite.modulate = Color(2.2, 2.2, 2.2)
+	sprite.modulate = Color.WHITE.lerp(Color(2.2, 2.2, 2.2), Settings.flash_strength())
 	_flash_tween = create_tween()
 	_flash_tween.tween_property(sprite, "modulate", Color.WHITE, 0.12)
 

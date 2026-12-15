@@ -1,3 +1,4 @@
+class_name Lever
 extends StaticBody2D
 ## Floor lever. Pull (Interact) to set a world flag; doors of type "lever"
 ## listening to that flag open (the shortcut from the Hall of Bones down to

@@ -52,6 +52,23 @@ def sfx_footstep():
     return mix(tap, thud * 0.6)
 
 
+def sfx_footstep_soft():
+    """Muffled step on a rug or carpet."""
+    d = 0.07
+    tap = lowpass(noise(d, 35), 420) * exp_decay(int(d * RATE), 0.018)
+    thud = sine(sweep(110, 60, d), d) * exp_decay(int(d * RATE), 0.02)
+    return mix(tap * 0.7, thud * 0.5)
+
+
+def sfx_footstep_earth():
+    """Gritty step on earth and loose stones (the weathered gate)."""
+    d = 0.09
+    grit = highpass(noise(d, 36), 1800) * exp_decay(int(d * RATE), 0.02)
+    crunch = lowpass(noise(d, 37), 1400) * exp_decay(int(d * RATE), 0.03)
+    thud = sine(sweep(120, 60, d), d) * exp_decay(int(d * RATE), 0.015)
+    return mix(grit * 0.5, crunch * 0.6, thud * 0.5)
+
+
 def sfx_enemy_hit():
     d = 0.12
     body = square(sweep(260, 90, d, 0.6), d, 0.5) * exp_decay(int(d * RATE), 0.035)
@@ -363,6 +380,8 @@ SFX = {
     "sword_swing2": (sfx_sword_swing2, 0.55),
     "roll": (sfx_roll, 0.45),
     "footstep": (sfx_footstep, 0.3),
+    "footstep_soft": (sfx_footstep_soft, 0.25),
+    "footstep_earth": (sfx_footstep_earth, 0.3),
     "enemy_notice": (sfx_enemy_notice, 0.35),
     "slime_tell": (sfx_slime_tell, 0.35),
     "acid_hiss": (sfx_acid_hiss, 0.4),
@@ -550,13 +569,174 @@ def music_gameover():
                         wet=0.4, delay_beats=1.0, feedback=0.4)
 
 
+def music_boss():
+    # D minor with a flat second (Eb), 138 BPM, 8 bars: driving bass, four on
+    # the floor, a dark pad and a short, falling lead (the Bone Warden).
+    prog = [(50, MINOR), (51, MAJOR), (50, MINOR), (48, MAJOR),
+            (46, MAJOR), (45, MAJOR), (50, MINOR), (45, MAJOR)]
+    bass, pad, kick, snare, hat, lead, bell = [], [], [], [], [], [], []
+    for b, (root, q) in enumerate(prog):
+        t0 = b * 4
+        for i in range(8):
+            iv = 12 if i in (3, 7) else 0
+            bass.append((t0 + i * 0.5, root - 12 + iv, 0.42, 0.95 if i % 2 == 0 else 0.7))
+        for iv in q:
+            pad.append((t0, root + iv, 4.0, 0.45))
+        kick += [(t0 + i, 0, 0.35, 1.0 if i == 0 else 0.85) for i in range(4)]
+        snare += [(t0 + 1, 400 + b, 0.25, 0.5), (t0 + 3, 500 + b, 0.25, 0.55)]
+        hat += [(t0 + 0.5 + i, 600 + b * 4 + i, 0.08, 0.3) for i in range(4)]
+    melody = [(0, 74, 1.5), (1.5, 75, 0.5), (2, 74, 1), (3, 72, 1), (4, 75, 2), (6, 74, 1), (7, 70, 1),
+              (8, 74, 1.5), (9.5, 75, 0.5), (10, 77, 1), (11, 75, 1), (12, 72, 3), (15, 70, 1),
+              (16, 70, 1), (17, 72, 1), (18, 74, 2), (20, 69, 2), (22, 73, 2),
+              (24, 74, 1), (25, 77, 1), (26, 81, 1), (27, 79, 1), (28, 76, 2), (30, 73, 2)]
+    lead = [(st, m, length * 0.9, 0.85) for st, m, length in melody]
+    bell = [(0, 62, 3, 0.7), (16, 58, 3, 0.6)]
+    voices = [("bass", 0.6, bass), ("pad", 0.2, pad), ("kick", 0.6, kick), ("snare", 0.3, snare),
+              ("hat", 0.16, hat), ("lead", 0.28, lead), ("bell", 0.35, bell)]
+    return render_track(138, 8, voices, wet=0.18, delay_beats=0.75, feedback=0.25)
+
+
 MUSIC = {
     "title": (music_title, "Main menu — A minor, 70 BPM, 8 bars, slow pads, bell melody, wind"),
     "dungeon": (music_dungeon, "Gameplay — D minor, 92 BPM, 16 bars; arpeggios and drums join in bar 5, "
                                "lead melody in bar 9"),
     "ending": (music_ending, "Victory screen — D major, 104 BPM, 8 bars"),
     "gameover": (music_gameover, "Game over screen — D minor, 60 BPM, 4 bars"),
+    "boss": (music_boss, "Bone Warden fight — D minor with a flat second, 138 BPM, 8 bars, "
+                         "driving bass and four-on-the-floor drums"),
 }
+
+
+# ================================================================== AMBIENCE
+# Quiet, seamless room loops (played on the Sounds bus under the music).
+AMB_DIR = os.path.join(ROOT, "Assets", "Audio", "Ambience")
+AMB_LEN = 16.0
+
+
+def _circular(fn, sig):
+    """Applies a filter as if the loop repeated, so the seam is inaudible."""
+    n = len(sig)
+    return fn(np.concatenate([sig, sig]))[n:]
+
+
+def _lfo(n, cycles, depth, base=1.0, phase=0.0):
+    return base + depth * np.sin(2 * np.pi * cycles * np.arange(n) / n + phase)
+
+
+def _place(out, sound, t):
+    i = int(t * RATE) % len(out)
+    end = i + len(sound)
+    if end <= len(out):
+        out[i:end] += sound
+    else:
+        k = len(out) - i
+        out[i:] += sound[:k]
+        out[:len(sound) - k] += sound[k:]
+
+
+def _drip(pitch):
+    d = 0.14
+    return sine(sweep(pitch * 1.7, pitch, d, 0.3), d) * exp_decay(int(d * RATE), 0.022)
+
+
+def _hum(n, freqs):
+    t = np.arange(n) / RATE
+    return sum(a * np.sin(2 * np.pi * f * t) for f, a in freqs)
+
+
+def amb_cells():
+    n = int(AMB_LEN * RATE)
+    rng = np.random.default_rng(81)
+    wind = _circular(lambda x: lowpass(x, 260), noise(AMB_LEN, 82)[:n]) * _lfo(n, 2, 0.4) * 0.5
+    out = wind + _hum(n, [(55.0, 0.08), (82.5, 0.04)])
+    for t in rng.uniform(0, AMB_LEN, 6):
+        _place(out, _drip(rng.uniform(900, 1500)) * 0.35, t)
+    for t in (5.2, 12.7):     # a chain shifting somewhere
+        d = 0.35
+        clink = highpass(noise(d, int(t * 10)), 3000) * exp_decay(int(d * RATE), 0.05)
+        ring = sine(2300, d) * exp_decay(int(d * RATE), 0.08) * 0.3
+        _place(out, (clink + ring) * 0.12, t)
+    return echo(out, 0.21, 0.3, 0.25, loop=True)
+
+
+def amb_cistern():
+    n = int(AMB_LEN * RATE)
+    rng = np.random.default_rng(91)
+    water = _circular(lambda x: highpass(lowpass(x, 1300), 250), noise(AMB_LEN, 92)[:n])
+    water *= _lfo(n, 4, 0.25) * 0.45
+    out = water + _hum(n, [(49.0, 0.06)])
+    for t in rng.uniform(0, AMB_LEN, 14):
+        _place(out, _drip(rng.uniform(700, 1700)) * 0.4, t)
+    return echo(out, 0.28, 0.4, 0.3, loop=True)
+
+
+def amb_hall():
+    n = int(AMB_LEN * RATE)
+    wind = _circular(lambda x: lowpass(x, 220), noise(AMB_LEN, 101)[:n]) * _lfo(n, 1, 0.55) * 0.7
+    out = wind + _hum(n, [(55.0, 0.06), (82.4, 0.05), (110.0, 0.02)]) * _lfo(n, 2, 0.3)
+    for t, f in ((3.0, 180), (10.5, 150)):     # timbers creaking far away
+        d = 0.7
+        creak = lowpass(square(vibrato(sweep(f, f * 0.8, d), d, 9.0, 0.05), d, 0.3), 900)
+        _place(out, creak * env(int(d * RATE), 0.2, 0.0, 1.0, 0.3) * 0.06, t)
+    return echo(out, 0.45, 0.45, 0.35, loop=True)
+
+
+def amb_vault():
+    n = int(AMB_LEN * RATE)
+    hum = _hum(n, [(110.0, 0.12), (165.0, 0.05), (220.0, 0.04)]) * _lfo(n, 2, 0.35)
+    air = _circular(lambda x: lowpass(x, 600), noise(AMB_LEN, 111)[:n]) * 0.12
+    out = hum + air
+    for t, f in ((1.5, 880.0), (7.0, 1318.5), (12.0, 987.8)):     # faint chimes
+        d = 2.0
+        chime = (sine(f, d) + 0.3 * sine(f * 2.01, d)) * exp_decay(int(d * RATE), 0.6)
+        _place(out, chime * 0.05, t)
+    return echo(out, 0.5, 0.4, 0.35, loop=True)
+
+
+def amb_gate():
+    n = int(AMB_LEN * RATE)
+    rng = np.random.default_rng(121)
+    gust = _circular(lambda x: lowpass(x, 700), noise(AMB_LEN, 122)[:n])
+    gust *= np.clip(_lfo(n, 3, 0.8, 0.45), 0.05, None) * 0.6
+    rustle = _circular(lambda x: highpass(x, 3500), noise(AMB_LEN, 123)[:n]) * _lfo(n, 5, 0.5, 0.5) * 0.08
+    out = gust + rustle
+    for t in rng.uniform(0, AMB_LEN, 4):      # birds far away, beyond the gate
+        d = 0.12
+        chirp = sine(sweep(rng.uniform(2600, 3200), rng.uniform(3400, 4000), d), d)
+        chirp *= env(int(d * RATE), 0.01, 0.0, 1.0, 0.06) * 0.05
+        _place(out, chirp, t)
+        _place(out, chirp * 0.7, t + 0.18)
+    return echo(out, 0.3, 0.3, 0.2, loop=True)
+
+
+AMBIENCE = {
+    "cells": (amb_cells, "Forgotten Cells — low draught, drips, a chain shifting"),
+    "cistern": (amb_cistern, "Flooded Cistern — running water and many drips"),
+    "hall": (amb_hall, "Hall of Bones — hollow wind, distant creaks"),
+    "vault": (amb_vault, "Treasure Vault — a still hum and faint chimes"),
+    "gate": (amb_gate, "Gate of Dawn — gusts, rustling, birds beyond the gate"),
+}
+
+LOOP_IMPORT = """[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+
+[params]
+
+edit/loop_mode=2
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
+"""
+
+
+def _ensure_loop_import(path):
+    """New loops get an import file that makes Godot loop them."""
+    imp = path + ".import"
+    if not os.path.exists(imp):
+        with open(imp, "w") as f:
+            f.write(LOOP_IMPORT)
 
 
 def main():
@@ -571,12 +751,22 @@ def main():
     lines += ["", "## Music (`Assets/Audio/Music`, seamless loops)", "", "| Track | Length (s) | Notes |",
               "|---|---|---|"]
     for name, (fn, desc) in MUSIC.items():
-        length = write_wav(os.path.join(MUSIC_DIR, name + ".wav"), fn(), 0.7, fade=False)
+        path = os.path.join(MUSIC_DIR, name + ".wav")
+        length = write_wav(path, fn(), 0.7, fade=False)
+        _ensure_loop_import(path)
         lines.append(f"| `{name}` | {length:.1f} | {desc} |")
         print(f"music {name}: {length:.1f}s")
+    os.makedirs(AMB_DIR, exist_ok=True)
+    lines += ["", "## Ambience (`Assets/Audio/Ambience`, seamless loops on the Sounds bus)", "",
+              "| Loop | Length (s) | Notes |", "|---|---|---|"]
+    for name, (fn, desc) in AMBIENCE.items():
+        path = os.path.join(AMB_DIR, name + ".wav")
+        length = write_wav(path, fn(), 0.6, fade=False)
+        _ensure_loop_import(path)
+        lines.append(f"| `{name}` | {length:.1f} | {desc} |")
     with open(os.path.join(ROOT, "docs", "AUDIO.md"), "w") as f:
         f.write("\n".join(lines) + "\n")
-    print(f"wrote {len(SFX)} sfx, {len(MUSIC)} music tracks")
+    print(f"wrote {len(SFX)} sfx, {len(MUSIC)} music tracks, {len(AMBIENCE)} ambience loops")
 
 
 if __name__ == "__main__":

@@ -132,6 +132,10 @@ func _build_tileset() -> TileSet:
 	ts.add_physics_layer()
 	ts.set_physics_layer_collision_layer(1, WATER_LAYER)
 	ts.set_physics_layer_collision_mask(1, 0)
+	# v2: the sound a footstep makes on each floor tile ("" = stone)
+	ts.add_custom_data_layer()
+	ts.set_custom_data_layer_name(0, "step")
+	ts.set_custom_data_layer_type(0, TYPE_STRING)
 	var src := TileSetAtlasSource.new()
 	src.texture = load(ATLAS)
 	src.texture_region_size = Vector2i(TILE, TILE)
@@ -170,6 +174,16 @@ func _build_tileset() -> TileSet:
 		for c in tmap["arch"][style]:
 			arches[_v(c)] = true
 
+	var steps: Dictionary = {}
+	for key in tmap["rug"]:
+		steps[_v(tmap["rug"][key])] = "soft"
+	for key in tmap["bridge"]:
+		steps[_v(tmap["bridge"][key])] = "soft"
+	for mat in ["w", "g"]:          # worn slabs with earth, and bare earth
+		for kind in ["plain", "shadow"]:
+			for c in tmap["floors"][mat][kind]:
+				steps[_v(c)] = "earth"
+
 	var half := TILE * 0.5
 	var square := PackedVector2Array([Vector2(-half, -half), Vector2(half, -half),
 		Vector2(half, half), Vector2(-half, half)])
@@ -187,6 +201,8 @@ func _build_tileset() -> TileSet:
 		elif low.has(cell):
 			data.add_collision_polygon(1)
 			data.set_collision_polygon_points(1, 0, square)
+		if steps.has(cell):
+			data.set_custom_data("step", steps[cell])
 		# Overhead tiles y-sort at the foot of the wall they belong to (see
 		# _overhead_layer): arches sit one row above it, lintels two.
 		if arches.has(cell):

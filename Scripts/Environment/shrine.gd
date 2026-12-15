@@ -54,6 +54,7 @@ func pray(player: Player) -> bool:
 	var saved := SaveGame.write(GameState.to_dict())
 	if saved:
 		GameState.run_saved = true
+		Events.game_saved.emit()
 	_show_lit(true)
 	sprite.play(&"pray")
 	sprite.animation_finished.connect(func() -> void: sprite.play(&"lit"), CONNECT_ONE_SHOT)

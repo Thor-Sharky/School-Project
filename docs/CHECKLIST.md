@@ -116,13 +116,14 @@ Design contract: `docs/DESIGN.md`. Handbook chapters in brackets.
 - [x] Tests: tests/suites/test_world_v2.gd (save file, restore, shrine, shortcut, puzzle, secret, arena)
 
 **V2-4 Readability, UI, comfort, audio** [25, 40, 49-50, 53, 57]
-- [ ] Map screen with explored rooms, symbols and player marker; objective text
+- [x] Map screen with explored rooms, symbols and player marker; objective text
 - [x] Interaction prompts with verbs and failure reasons (done in V2-3)
-- [ ] HUD: damage direction, boss bar, save confirmation
-- [ ] Occlusion: overhead lintels and tall props fade when an actor is behind them
-- [ ] Debug overlay (F3): collision, hit/hurtboxes, enemy states and paths, ground anchors
-- [ ] Options: key remapping, screen shake, flashing effects
-- [ ] New sounds (dodge, footsteps per material, telegraphs, arrows, bat, boss, shrine, lever, puzzle) and ambience
+- [x] HUD: damage direction, boss bar, save confirmation
+- [x] Occlusion: overhead lintels and tall props fade when an actor is behind them
+- [x] Debug overlay (F3): collision, hit/hurtboxes, enemy states and paths, ground anchors
+- [x] Options: key remapping, screen shake, flashing effects
+- [x] New sounds (dodge, footsteps per material, telegraphs, arrows, bat, boss, shrine, lever, puzzle), boss music and ambience
+- [x] Tests: tests/suites/test_ui_v2.gd (options, remapping, HUD, objectives, map, debug view, occlusion, audio)
 
 **V2-5 Verification and release** [23, 25, 33, 35, 58]
 - [ ] Grayscale / value audit of in-game screenshots

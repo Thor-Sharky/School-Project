@@ -20,7 +20,13 @@ static func spawn(context: Node, anim: StringName, world_pos: Vector2) -> Animat
 	return fx
 
 
+## Screen shake, scaled by the player's Screen shake option (Off / Low / Full).
 static func shake(context: Node, strength: float, duration: float = 0.15) -> void:
+	var settings := context.get_node_or_null("/root/Settings")
+	if settings != null:
+		strength *= settings.shake_scale()
+	if strength <= 0.0:
+		return
 	var cam := context.get_viewport().get_camera_2d()
 	if cam and cam.has_method("shake"):
 		cam.shake(strength, duration)

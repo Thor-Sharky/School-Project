@@ -543,8 +543,26 @@ def build_world_v2():
                  (16, 16), [(i, 0) for i in range(4)], 6, True)
 
 
+def build_ui_v2():
+    import ui2
+    d = "res://Assets/Sprites/UI/"
+    reg.save_image(d + "keycap.png", ui2.keycap(),
+                   "Blank key cap for rebound prompts; 9-slice margins 5 / 4 / 5 / 5.")
+    reg.save_image(d + "boss_bar_under.png", ui2.boss_bar_under(), "Boss bar trough, 9-slice margins 3.")
+    reg.save_image(d + "boss_bar_fill.png", ui2.boss_bar_fill(), "Boss bar fill, 9-slice margins 3.")
+    reg.save_image(d + "boss_bar_trail.png", ui2.boss_bar_trail(), "Boss bar damage trail, margins 3.")
+    reg.save_sheet(d + "damage_marker.png", [ui2.damage_markers()], (11, 11), ["directions"],
+                   "Damage direction chevrons, 11x11: right, down-right, down, down-left, left, "
+                   "up-left, up, up-right (index = round(angle / 45 deg) mod 8).")
+    reg.save_image(d + "save_icon.png", ui2.save_icon(), "Save confirmation icon (shrine flame).")
+    icons = ui2.map_icons()
+    path = "res://Assets/Sprites/UI/map_icons.png"
+    reg.save_sheet(path, [[icons[n] for n in ui2.MAP_ICON_ORDER]], (11, 11), ["icons"],
+                   "Map screen symbols, 11x11, columns: " + ", ".join(ui2.MAP_ICON_ORDER) + ".")
+
+
 STAGES = [build_palette, build_player, build_effects, build_combat_fx, build_enemies,
-          build_environment, build_items, build_world_v2, build_ui]
+          build_environment, build_items, build_world_v2, build_ui, build_ui_v2]
 
 
 def main():

@@ -1,6 +1,7 @@
 extends RefCounted
 ## Screenshot setup for Stage 7 UI. SCENARIO = menu | options | controls |
 ## hud | dialog | pause | pause_options (scene Main or MainMenu as needed).
+## Version 2: map | boss | damage | saved | debug | occlusion | prompt (Main).
 func run(tree: SceneTree, scene: Node) -> void:
 	await tree.process_frame
 	var scenario := OS.get_environment("SCENARIO")
@@ -33,6 +34,61 @@ func run(tree: SceneTree, scene: Node) -> void:
 			scene.pause_menu.open()
 			await _wait(tree, 5)
 			scene.pause_menu.options_button.pressed.emit()
+		"map":
+			await _wait(tree, 10)
+			for id in ["Room01_Start", "Room02_SlimeCavern", "Room03_BoneHall"]:
+				GameState.mark_visited(id)
+			GameState.add_key("iron")
+			var hall: Room = scene.dungeon.get_node("Room03_BoneHall")
+			scene.player.global_position = hall.global_position + Vector2(40 * 16, 20 * 16)
+			await _wait(tree, 60)
+			scene.map_screen.open()
+			await _wait(tree, 10)
+		"boss":
+			await _wait(tree, 10)
+			var seal: ArenaSeal = tree.get_first_node_in_group("arena_seals")
+			if seal == null:
+				for n in scene.dungeon.find_children("*", "Node2D", true, false):
+					if n is ArenaSeal:
+						seal = n
+			scene.player.global_position = seal.global_position + Vector2(0, 60)
+			await _wait(tree, 60)
+			seal.engage()
+			await _wait(tree, 50)
+			var boss: Node = scene.hud.boss
+			boss.health.take_damage(6)
+			await _wait(tree, 8)
+		"damage":
+			await _wait(tree, 20)
+			scene.player.health.take_damage(1)
+			scene.hud.show_damage_marker(Vector2(1, -0.4))
+			await _wait(tree, 6)
+		"saved":
+			await _wait(tree, 40)
+			scene.hud.show_save_notice()
+			await _wait(tree, 20)
+		"debug":
+			await _wait(tree, 10)
+			var hall2: Room = scene.dungeon.get_node("Room03_BoneHall")
+			scene.player.global_position = hall2.global_position + Vector2(62 * 16, 22 * 16)
+			await _wait(tree, 60)
+			scene.debug_overlay.set_shown(true)
+			await _wait(tree, 40)
+		"occlusion":
+			await _wait(tree, 10)
+			var target := OS.get_environment("PROP")
+			var prop: Node2D = scene.dungeon.find_child(target, true, false)
+			scene.player.global_position = prop.global_position + Vector2(0, -7)
+			await _wait(tree, 70)
+		"prompt":
+			await _wait(tree, 10)
+			var ev := InputEventKey.new()
+			ev.physical_keycode = KEY_F
+			Settings.rebind("interact", "key", ev)
+			var chest: Node2D = scene.dungeon.find_child(OS.get_environment("PROP"), true, false)
+			scene.player.global_position = chest.global_position + Vector2(0, 16)
+			scene.player.facing = Vector2.UP
+			await _wait(tree, 70)
 
 
 func _wait(tree: SceneTree, frames: int) -> void:

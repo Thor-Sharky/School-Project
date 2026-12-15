@@ -7,10 +7,15 @@ extends Node
 ##    e.g. a burst of ten coins does not clip.
 ##  * Music comes from res://Assets/Audio/Music/<name>.wav (imported as loops)
 ##    and cross-fades between two players on the "Music" bus.
+##  * Room ambience comes from res://Assets/Audio/Ambience/<name>.wav (loops)
+##    and cross-fades quietly on the "SFX" bus, so the Sounds slider sets it.
 ## Runs while the tree is paused so menus keep their sounds and music.
 
 const SFX_DIR := "res://Assets/Audio/SFX/"
 const MUSIC_DIR := "res://Assets/Audio/Music/"
+const AMBIENCE_DIR := "res://Assets/Audio/Ambience/"
+## Ambience sits well under the effects.
+const AMBIENCE_DB := -13.0
 const POOL_SIZE := 10
 const MAX_SAME_SOUND := 3
 const MIN_REPEAT_MSEC := 30
@@ -18,6 +23,7 @@ const MUSIC_BUS := &"Music"
 const SFX_BUS := &"SFX"
 
 var current_track: String = ""
+var current_ambience: String = ""
 
 var _pool: Array[AudioStreamPlayer] = []
 var _cache: Dictionary = {}            # name -> AudioStream (or null if missing)
@@ -25,6 +31,9 @@ var _last_played: Dictionary = {}      # name -> ticks msec
 var _music: Array[AudioStreamPlayer] = []
 var _active_music: int = 0
 var _music_tween: Tween
+var _ambience: Array[AudioStreamPlayer] = []
+var _active_ambience: int = 0
+var _ambience_tween: Tween
 
 
 func _ready() -> void:
@@ -42,14 +51,24 @@ func _ready() -> void:
 		m.volume_db = -80.0
 		add_child(m)
 		_music.append(m)
+	for i in 2:
+		var a := AudioStreamPlayer.new()
+		a.name = "Ambience%d" % i
+		a.bus = SFX_BUS
+		a.volume_db = -80.0
+		add_child(a)
+		_ambience.append(a)
 
 
 ## Stops everything and drops every stream reference.
 func release_all() -> void:
 	if _music_tween:
 		_music_tween.kill()
+	if _ambience_tween:
+		_ambience_tween.kill()
 	current_track = ""
-	for p in _pool + _music:
+	current_ambience = ""
+	for p in _pool + _music + _ambience:
 		p.stop()
 		p.stream = null
 	_cache.clear()
@@ -187,6 +206,50 @@ func _fade(out_player: AudioStreamPlayer, in_player: AudioStreamPlayer, fade_tim
 		_music_tween.chain().tween_callback(out_player.stop)
 	elif not in_player:
 		_music_tween.kill()
+
+
+# ------------------------------------------------------------------- ambience
+## Cross-fades the room ambience to `amb_name` ("" fades it out).
+func play_ambience(amb_name: String, fade_time: float = 1.5) -> void:
+	if amb_name == current_ambience:
+		return
+	var path := AMBIENCE_DIR + amb_name + ".wav"
+	if amb_name != "" and not ResourceLoader.exists(path):
+		push_warning("AudioManager: missing ambience '%s'" % amb_name)
+		return
+	current_ambience = amb_name
+	var old := _ambience[_active_ambience]
+	_active_ambience = 1 - _active_ambience
+	var new := _ambience[_active_ambience]
+	if _ambience_tween:
+		_ambience_tween.kill()
+		_ambience_tween = null
+	new.stop()
+	if amb_name != "":
+		new.stream = load(path)
+		new.volume_db = -50.0
+		new.play()
+	if fade_time <= 0.0:
+		old.stop()
+		new.volume_db = AMBIENCE_DB
+		return
+	_ambience_tween = create_tween().set_parallel(true)
+	if amb_name != "":
+		_ambience_tween.tween_property(new, "volume_db", AMBIENCE_DB, fade_time) \
+				.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	if old.playing:
+		_ambience_tween.tween_property(old, "volume_db", -60.0, fade_time)
+		_ambience_tween.chain().tween_callback(old.stop)
+	elif amb_name == "":
+		_ambience_tween.kill()
+
+
+func stop_ambience(fade_time: float = 1.0) -> void:
+	play_ambience("", fade_time)
+
+
+func is_ambience_playing() -> bool:
+	return current_ambience != "" and _ambience[_active_ambience].playing
 
 
 ## Muffles the music (low-pass on the Music bus), e.g. while paused.

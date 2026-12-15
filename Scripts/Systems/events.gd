@@ -11,6 +11,8 @@ signal dialog_closed(source: Node)
 signal boss_started(boss: Node)
 signal boss_health_changed(current: int, maximum: int)
 signal boss_defeated(boss: Node)
+## The run was saved at a shrine (HUD save confirmation).
+signal game_saved
 
 ## The last notice, kept for tests and debugging.
 var last_message: String = ""

@@ -1,3 +1,4 @@
+class_name CrackedWall
 extends StaticBody2D
 ## A cracked stretch of wall filling a 2-tile opening: a hinted secret
 ## (visible cracks, dust at its foot). Three sword hits break it open; the

@@ -3,16 +3,16 @@
 [ext_resource type="Script" path="res://Scripts/UI/options_menu.gd" id="1"]
 
 [node name="OptionsMenu" type="PanelContainer"]
-custom_minimum_size = Vector2(230, 0)
+custom_minimum_size = Vector2(250, 0)
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -115.0
-offset_top = -50.0
-offset_right = 115.0
-offset_bottom = 50.0
+offset_left = -125.0
+offset_top = -72.0
+offset_right = 125.0
+offset_bottom = 72.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
@@ -83,6 +83,31 @@ size_flags_horizontal = 0
 text = "F11"
 
 [node name="Spacer" type="Control" parent="VBox/Grid"]
+layout_mode = 2
+
+[node name="ShakeLabel" type="Label" parent="VBox/Grid"]
+layout_mode = 2
+text = "Screen shake"
+
+[node name="Shake" type="Button" parent="VBox/Grid"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Full"
+
+[node name="Spacer2" type="Control" parent="VBox/Grid"]
+layout_mode = 2
+
+[node name="FlashLabel" type="Label" parent="VBox/Grid"]
+layout_mode = 2
+text = "Flashing"
+
+[node name="Flashing" type="CheckBox" parent="VBox/Grid"]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Reduce"
+
+[node name="Spacer3" type="Control" parent="VBox/Grid"]
 layout_mode = 2
 
 [node name="Back" type="Button" parent="VBox"]

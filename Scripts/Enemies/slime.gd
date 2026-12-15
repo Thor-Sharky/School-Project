@@ -118,7 +118,7 @@ func _update_hop(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, 900.0 * delta)
 	# Crimson: glows on the falling frame, just before the acid lands.
 	if crimson and ai_state == AIState.ATTACK:
-		sprite.modulate = Color(1.5, 1.25, 1.25) if sprite.frame == 4 else Color.WHITE
+		sprite.modulate = Color.WHITE.lerp(Color(1.5, 1.25, 1.25), Settings.flash_strength()) if sprite.frame == 4 else Color.WHITE
 	if _hop_t >= hop_length() - 0.01:
 		if ai_state == AIState.ATTACK:
 			_land()

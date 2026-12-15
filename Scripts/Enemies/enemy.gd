@@ -52,6 +52,9 @@ var is_dead: bool = false
 ## Optional pathfinding provider with `get_next_point(from, to) -> Vector2`.
 var navigator: Object = null
 var ai_state: AIState = AIState.IDLE
+## Where the enemy last tried to walk, and when (for the F3 debug overlay).
+var debug_move_target: Vector2 = Vector2.ZERO
+var debug_move_frame: int = -1000
 ## Seconds spent in the current ai_state.
 var state_time: float = 0.0
 
@@ -180,6 +183,8 @@ func _notice() -> void:
 ## Direction to walk to reach `target_pos`, using the room's pathfinding grid
 ## when available so enemies route around pillars.
 func move_direction_to(target_pos: Vector2) -> Vector2:
+	debug_move_target = target_pos
+	debug_move_frame = Engine.get_physics_frames()
 	var next := target_pos
 	if navigator != null:
 		next = navigator.get_next_point(global_position, target_pos)

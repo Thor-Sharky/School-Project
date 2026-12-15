@@ -98,6 +98,16 @@ func recall(id: String) -> String:
 	return str(world.get(id, ""))
 
 
+## Rooms the knight has entered are shown on the map (saved with the world).
+func mark_visited(room_id: String) -> void:
+	if room_id != "" and not is_visited(room_id):
+		remember(room_id, "visited")
+
+
+func is_visited(room_id: String) -> bool:
+	return recall(room_id) == "visited"
+
+
 ## Stable id of a node placed in a room scene: "<room id>/<path in the room>".
 ## Nodes created at runtime (loot, summoned enemies) have none ("").
 static func world_id(node: Node) -> String:
