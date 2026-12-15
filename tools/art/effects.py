@@ -42,13 +42,22 @@ def slash_frame(d, i):
     return _crescent(d, SLASH_FRAMES[i], DIR_SIGN[d])
 
 
-def _crescent(d, spec, sgn):
+# Bone Warden sweep: one big crescent per frame (64x64, centred on the boss).
+BOSS_SWEEP_FRAMES = [(-100, -20, 16, 28, 0.0), (-80, 40, 14, 30, 0.0),
+                     (-20, 80, 18, 30, 0.35), (40, 90, 22, 29, 0.7)]
+
+
+def boss_sweep_frame(d, i):
+    return _crescent(d, BOSS_SWEEP_FRAMES[i], DIR_SIGN[d], 64)
+
+
+def _crescent(d, spec, sgn, size=32):
     a0, a1, r_in, r_out, dis = spec
-    c = Canvas(32, 32)
-    cx, cy = 16.0, 16.0
+    c = Canvas(size, size)
+    cx, cy = size / 2.0, size / 2.0
     base = DIR_ANGLE[d]
-    for y in range(32):
-        for x in range(32):
+    for y in range(size):
+        for x in range(size):
             dx, dy = x + 0.5 - cx, y + 0.5 - cy
             r = math.hypot(dx, dy)
             ang = math.degrees(math.atan2(dy, dx))

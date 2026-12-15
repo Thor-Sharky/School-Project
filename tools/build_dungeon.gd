@@ -23,6 +23,8 @@ const LAYOUTS_JSON := "res://tools/rooms/layouts.json"
 const TILESET_PATH := "res://Resources/Tilesets/dungeon_tileset.tres"
 const ROOM_SCRIPT := "res://Scripts/Systems/room.gd"
 const WATER_FPS := 5.0
+## Physics layer 10 ("water").
+const WATER_LAYER := 512
 
 const ENV := "res://Scenes/Environment/"
 ## entity type -> [scene, placement]; placement: floor | wide | wall | door
@@ -111,6 +113,11 @@ func _build_tileset() -> TileSet:
 	ts.add_physics_layer()
 	ts.set_physics_layer_collision_layer(0, 1)    # "world"
 	ts.set_physics_layer_collision_mask(0, 0)
+	# v2: water is its own layer so flyers (bats) and arrows cross it while
+	# walkers (the knight, slimes, skeletons) are stopped by it.
+	ts.add_physics_layer()
+	ts.set_physics_layer_collision_layer(1, WATER_LAYER)
+	ts.set_physics_layer_collision_mask(1, 0)
 	var src := TileSetAtlasSource.new()
 	src.texture = load(ATLAS)
 	src.texture_region_size = Vector2i(TILE, TILE)
@@ -175,8 +182,8 @@ func _build_tileset() -> TileSet:
 		src.set_tile_animation_frames_count(base, frames)
 		src.set_tile_animation_speed(base, WATER_FPS)
 		var data := src.get_tile_data(base, 0)
-		data.add_collision_polygon(0)
-		data.set_collision_polygon_points(0, 0, square)
+		data.add_collision_polygon(1)
+		data.set_collision_polygon_points(1, 0, square)
 	var err := ResourceSaver.save(ts, TILESET_PATH)
 	assert(err == OK, "failed to save tileset")
 	return load(TILESET_PATH)

@@ -22,7 +22,7 @@ size = Vector2(22, 14)
 
 [node name="Skeleton" type="CharacterBody2D" groups=["enemies"]]
 collision_layer = 4
-collision_mask = 5
+collision_mask = 517
 motion_mode = 1
 script = ExtResource("1")
 max_health = 6

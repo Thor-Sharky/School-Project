@@ -1,9 +1,19 @@
 class_name Enemy
 extends CharacterBody2D
-## Shared enemy behaviour: health, aggro, hurt reaction + knockback, death and
-## loot. Subclasses implement `_ai(delta)` and the animation hooks.
+## Shared enemy behaviour (v2): a readable state machine, wake-up grace,
+## noticing the knight, separation, hurt reaction + knockback, death and loot.
+##
+## Every enemy moves through the same states (handbook 44.4), which the F3
+## debug overlay shows above its head:
+##   IDLE -> NOTICE -> CHASE -> TELEGRAPH -> ATTACK -> RECOVER -> CHASE ...
+##   any  -> HURT -> CHASE,  any -> DEAD
+## Subclasses implement `_ai(delta)` and drive TELEGRAPH / ATTACK / RECOVER.
 
 signal defeated(enemy: Enemy)
+
+enum AIState { IDLE, NOTICE, CHASE, TELEGRAPH, ATTACK, RECOVER, HURT, DEAD }
+const STATE_NAMES := ["idle", "notice", "chase", "telegraph", "attack", "recover", "hurt",
+	"dead"]
 
 @export var max_health: int = 3
 @export var move_speed: float = 40.0
@@ -12,6 +22,14 @@ signal defeated(enemy: Enemy)
 ## 0 = full knockback, 1 = immovable.
 @export_range(0.0, 1.0) var knockback_resistance: float = 0.0
 @export var hurt_time: float = 0.22
+## When its room wakes up the enemy waits this long before acting (fairness).
+@export var wake_grace: float = 0.6
+## Pause after noticing the knight, while the "!" shows.
+@export var notice_time: float = 0.3
+## Enemies closer than this push apart so groups stay readable.
+@export var separation_radius: float = 16.0
+## Height of the head above the feet (for the "!" and the debug label).
+@export var head_height: float = 26.0
 
 @export_group("Loot")
 @export_range(0.0, 1.0) var coin_drop_chance: float = 0.6
@@ -19,15 +37,25 @@ signal defeated(enemy: Enemy)
 @export var coin_drop_max: int = 2
 @export_range(0.0, 1.0) var heart_drop_chance: float = 0.1
 
-## Rooms switch this on only while the player is inside them.
-var active: bool = true
+## Rooms switch this on only while the player is inside them. Waking up
+## starts the grace period.
+var active: bool = true:
+	set(value):
+		if value and not active:
+			_wake_timer = wake_grace
+		active = value
 ## True once the enemy has noticed the player.
 var aggro: bool = false
 var is_dead: bool = false
 ## Optional pathfinding provider with `get_next_point(from, to) -> Vector2`.
 var navigator: Object = null
+var ai_state: AIState = AIState.IDLE
+## Seconds spent in the current ai_state.
+var state_time: float = 0.0
 
 var _hurt_timer: float = 0.0
+var _wake_timer: float = 0.0
+var _noticed: bool = false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var hurtbox: Hurtbox = $Hurtbox
@@ -45,6 +73,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	state_time += delta
 	if is_dead:
 		velocity = velocity.move_toward(Vector2.ZERO, 600.0 * delta)
 		move_and_slide()
@@ -54,14 +83,41 @@ func _physics_process(delta: float) -> void:
 		velocity = velocity.move_toward(Vector2.ZERO, 700.0 * delta)
 		move_and_slide()
 		if _hurt_timer <= 0.0:
+			set_ai_state(AIState.CHASE if aggro else AIState.IDLE)
 			_on_hurt_finished()
 		return
 	if not active:
 		velocity = Vector2.ZERO
 		return
+	if _wake_timer > 0.0:
+		_wake_timer -= delta
+		velocity = velocity.move_toward(Vector2.ZERO, 600.0 * delta)
+		move_and_slide()
+		return
 	_update_aggro()
-	_ai(delta)
+	if ai_state == AIState.NOTICE:
+		velocity = velocity.move_toward(Vector2.ZERO, 600.0 * delta)
+		if state_time >= notice_time:
+			set_ai_state(AIState.CHASE)
+	else:
+		_ai(delta)
+	if uses_separation():
+		velocity += separation_push() * delta * 60.0
 	move_and_slide()
+
+
+func set_ai_state(s: AIState) -> void:
+	ai_state = s
+	state_time = 0.0
+
+
+func state_name() -> String:
+	return STATE_NAMES[ai_state]
+
+
+## True while the enemy waits out its wake-up grace period.
+func is_waking() -> bool:
+	return _wake_timer > 0.0
 
 
 # ------------------------------------------------------------------- targeting
@@ -75,9 +131,23 @@ func get_player() -> Player:
 func _update_aggro() -> void:
 	var p := get_player()
 	if p == null:
-		aggro = false
+		if aggro:
+			aggro = false
+			set_ai_state(AIState.IDLE)
 	elif not aggro and global_position.distance_to(p.global_position) <= detection_radius:
 		aggro = true
+		_notice()
+
+
+## The knight has been spotted: a "!" pops above the head with a short cue.
+func _notice() -> void:
+	if _noticed:
+		set_ai_state(AIState.CHASE)
+		return
+	_noticed = true
+	set_ai_state(AIState.NOTICE)
+	FX.spawn(self, &"alert", global_position + Vector2(0, -head_height - 6))
+	AudioManager.play_sfx("enemy_notice", 0.1, -6.0)
 
 
 ## Direction to walk to reach `target_pos`, using the room's pathfinding grid
@@ -96,21 +166,53 @@ static func to_cardinal(v: Vector2) -> Vector2:
 	return Vector2.DOWN if v.y >= 0.0 else Vector2.UP
 
 
+## Steering away from nearby enemies (pixels per second).
+func separation_push() -> Vector2:
+	var push := Vector2.ZERO
+	for node in get_tree().get_nodes_in_group("enemies"):
+		var other := node as Enemy
+		if other == null or other == self or other.is_dead:
+			continue
+		var d := global_position - other.global_position
+		var dist := d.length()
+		if dist < separation_radius:
+			if dist < 0.5:
+				d = Vector2.RIGHT.rotated(float(get_instance_id() % 628) / 100.0)
+				dist = 0.5
+			push += d / dist * (separation_radius - dist) / separation_radius
+	return push * 50.0
+
+
+## Committed attacks are not nudged off course; subclasses may override.
+func uses_separation() -> bool:
+	return ai_state != AIState.ATTACK and ai_state != AIState.TELEGRAPH
+
+
+## A telegraph glint at `offset` from the feet plus an optional cue sound.
+func telegraph_glint(offset: Vector2, sfx: String = "") -> void:
+	FX.spawn(self, &"glint", global_position + offset)
+	if sfx != "":
+		AudioManager.play_sfx(sfx, 0.08)
+
+
 # ----------------------------------------------------------------------- damage
 func _on_hurt(hitbox: Hitbox) -> void:
 	if is_dead:
 		return
 	aggro = true
+	_noticed = true
 	velocity = hitbox.get_knockback(global_position) * (1.0 - knockback_resistance)
 	AudioManager.play_sfx("enemy_hit", 0.1)
 	health.take_damage(hitbox.damage)   # may trigger _die()
 	if not is_dead:
 		_hurt_timer = hurt_time
+		set_ai_state(AIState.HURT)
 		_on_hurt_started()
 
 
 func _die() -> void:
 	is_dead = true
+	set_ai_state(AIState.DEAD)
 	contact_hitbox.deactivate()
 	hurtbox.invulnerable = true
 	set_deferred("collision_layer", 0)

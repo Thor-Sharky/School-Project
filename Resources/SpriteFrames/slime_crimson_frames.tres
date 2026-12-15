@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Enemies/slime_crimson_move.png" id="2"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Enemies/slime_crimson_hurt.png" id="3"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Enemies/slime_crimson_death.png" id="4"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemies/slime_crimson_tell.png" id="5"]
 
 [sub_resource type="AtlasTexture" id="atlas_1"]
 atlas = ExtResource("1")
@@ -76,6 +77,18 @@ region = Rect2(96, 0, 24, 24)
 [sub_resource type="AtlasTexture" id="atlas_18"]
 atlas = ExtResource("4")
 region = Rect2(120, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_19"]
+atlas = ExtResource("5")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_20"]
+atlas = ExtResource("5")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_21"]
+atlas = ExtResource("5")
+region = Rect2(48, 0, 24, 24)
 
 [resource]
 animations = [{
@@ -152,4 +165,18 @@ animations = [{
 "loop": false,
 "name": &"death",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 10.0,
+"texture": SubResource("atlas_19")
+}, {
+"duration": 12.0,
+"texture": SubResource("atlas_20")
+}, {
+"duration": 13.0,
+"texture": SubResource("atlas_21")
+}],
+"loop": false,
+"name": &"tell",
+"speed": 100.0
 }]

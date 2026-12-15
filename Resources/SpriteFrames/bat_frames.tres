@@ -1,0 +1,133 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemies/bat_fly.png" id="1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemies/bat_screech.png" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemies/bat_swoop.png" id="3"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemies/bat_hurt.png" id="4"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Enemies/bat_death.png" id="5"]
+
+[sub_resource type="AtlasTexture" id="atlas_1"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_2"]
+atlas = ExtResource("1")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_3"]
+atlas = ExtResource("1")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_4"]
+atlas = ExtResource("1")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_5"]
+atlas = ExtResource("2")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_6"]
+atlas = ExtResource("2")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_7"]
+atlas = ExtResource("3")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_8"]
+atlas = ExtResource("3")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_9"]
+atlas = ExtResource("4")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_10"]
+atlas = ExtResource("4")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_11"]
+atlas = ExtResource("5")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_12"]
+atlas = ExtResource("5")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_13"]
+atlas = ExtResource("5")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="atlas_14"]
+atlas = ExtResource("5")
+region = Rect2(72, 0, 24, 24)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("atlas_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_4")
+}],
+"loop": true,
+"name": &"fly",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("atlas_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_6")
+}],
+"loop": true,
+"name": &"screech",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("atlas_7")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_8")
+}],
+"loop": true,
+"name": &"swoop",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("atlas_9")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_10")
+}],
+"loop": false,
+"name": &"hurt",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("atlas_11")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_12")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_13")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_14")
+}],
+"loop": false,
+"name": &"death",
+"speed": 8.0
+}]

@@ -113,6 +113,148 @@ def sfx_urn_break():
     return mix(*parts)
 
 
+# ---------------------------------------------------------------- v2 additions
+def sfx_enemy_notice():
+    """Short two-note rise: an enemy has spotted the knight."""
+    a = square(freq_of(76), 0.05, 0.25) * exp_decay(int(0.05 * RATE), 0.03)
+    b = square(freq_of(83), 0.08, 0.25) * exp_decay(int(0.08 * RATE), 0.04)
+    return mix(a * 0.6, (b * 0.6, 0.05))
+
+
+def sfx_slime_tell():
+    """Wet squelch as a slime squashes before a hop."""
+    d = 0.3
+    f = sweep(220, 120, d)
+    body = sine(vibrato(f, d, 18, 0.1), d) * env(int(d * RATE), 0.02, 0.0, 1.0, 0.1)
+    wet = lowpass(noise(d, 60), 900) * env(int(d * RATE), 0.05, 0, 0.6, 0.1)
+    return mix(body * 0.7, wet * 0.4)
+
+
+def sfx_acid_hiss():
+    d = 0.45
+    hiss = highpass(noise(d, 61), 3000) * env(int(d * RATE), 0.01, 0.0, 0.8, 0.3)
+    pops = [(sine(900 + 200 * i, 0.03) * exp_decay(int(0.03 * RATE), 0.008), 0.05 + i * 0.09)
+            for i in range(4)]
+    return mix(hiss * 0.5, *pops)
+
+
+def sfx_blade_glint():
+    """Metallic 'shing': a blade catching the light before a strike."""
+    d = 0.32
+    ring = sine(np.full(int(d * RATE), 3150.0), d) * exp_decay(int(d * RATE), 0.09)
+    ring2 = sine(np.full(int(d * RATE), 4720.0), d) * exp_decay(int(d * RATE), 0.06)
+    scrape = highpass(noise(0.06, 62), 4000) * exp_decay(int(0.06 * RATE), 0.02)
+    return mix(ring * 0.45, ring2 * 0.25, scrape * 0.5)
+
+
+def sfx_bow_draw():
+    """Creaking bow limbs and a tightening string (0.55 s)."""
+    d = 0.55
+    creak = lowpass(square(vibrato(sweep(90, 140, d), d, 31, 0.12), d, 0.15), 1400)
+    return creak * env(int(d * RATE), 0.08, 0.0, 0.8, 0.08) * 0.6
+
+
+def sfx_arrow_shot():
+    twang = triangle(sweep(420, 180, 0.12), 0.12) * exp_decay(int(0.12 * RATE), 0.04)
+    whoosh = lowpass(highpass(noise(0.15, 63), 1200), 5000) * env(int(0.15 * RATE), 0.01, 0, 1, 0.1)
+    return mix(twang * 0.8, (whoosh * 0.4, 0.02))
+
+
+def sfx_arrow_hit():
+    thunk = triangle(sweep(260, 120, 0.07), 0.07) * exp_decay(int(0.07 * RATE), 0.02)
+    tick = highpass(noise(0.02, 64), 2500) * exp_decay(int(0.02 * RATE), 0.005)
+    return mix(thunk, tick * 0.6)
+
+
+def sfx_bat_screech():
+    d = 0.3
+    f = vibrato(sweep(2600, 3400, d), d, 40, 0.05)
+    tone = square(f, d, 0.3) * env(int(d * RATE), 0.01, 0.0, 1.0, 0.12)
+    return bitcrush(lowpass(tone, 6000) * 0.5, 24)
+
+
+def sfx_boss_roar():
+    d = 1.0
+    f = vibrato(sweep(95, 70, d), d, 11, 0.08)
+    growl = square(f, d, 0.4) * env(int(d * RATE), 0.1, 0.0, 1.0, 0.35)
+    breath = lowpass(noise(d, 65), 1300) * env(int(d * RATE), 0.15, 0, 0.8, 0.4)
+    return bitcrush(mix(lowpass(growl, 900) * 0.8, breath * 0.5), 28)
+
+
+def sfx_boss_slam():
+    d = 0.7
+    boom = sine(sweep(90, 35, d), d) * exp_decay(int(d * RATE), 0.2)
+    crack = lowpass(noise(0.25, 66), 2400) * exp_decay(int(0.25 * RATE), 0.06)
+    debris = [(highpass(noise(0.04, 67 + i), 1500) * exp_decay(int(0.04 * RATE), 0.01) * 0.3,
+               0.12 + i * 0.07) for i in range(5)]
+    return mix(boom, crack * 0.8, *debris)
+
+
+def sfx_boss_windup():
+    """Grinding scrape of the Warden's cleaver being dragged back."""
+    d = 0.55
+    grind = lowpass(highpass(noise(d, 70), 400), sweep(900, 2600, d)) * env(int(d * RATE), 0.08, 0, 1, 0.1)
+    return grind * 0.7
+
+
+def sfx_boss_die():
+    d = 1.6
+    fall = square(sweep(140, 40, d, 0.7), d, 0.45) * exp_decay(int(d * RATE), 0.6)
+    rattle = [(highpass(noise(0.05, 80 + i), 1800) * exp_decay(int(0.05 * RATE), 0.01) * 0.4,
+               0.1 + i * 0.09) for i in range(12)]
+    return echo(mix(lowpass(fall, 800) * 0.7, *rattle), 0.15, 0.35, 0.3, 0.8)
+
+
+def sfx_shrine():
+    """Prayer at a shrine: a soft bell chord (healing + progress saved)."""
+    parts = [(sine(freq_of(m), 1.0) * exp_decay(int(1.0 * RATE), 0.35) * 0.35, i * 0.07)
+             for i, m in enumerate([69, 76, 81, 88])]
+    shimmer = sine(sweep(1800, 3600, 0.8), 0.8) * exp_decay(int(0.8 * RATE), 0.25) * 0.12
+    return echo(mix(*parts, (shimmer, 0.1)), 0.14, 0.4, 0.4, 0.8)
+
+
+def sfx_lever():
+    clunk = triangle(sweep(180, 90, 0.12), 0.12) * exp_decay(int(0.12 * RATE), 0.04)
+    chain = [(highpass(noise(0.03, 90 + i), 2200) * exp_decay(int(0.03 * RATE), 0.008) * 0.4,
+              0.1 + i * 0.05) for i in range(8)]
+    return mix(clunk, *chain)
+
+
+def sfx_wall_break():
+    d = 0.8
+    crash = lowpass(noise(d, 95), 1800) * exp_decay(int(d * RATE), 0.2)
+    thud = sine(sweep(110, 45, 0.4), 0.4) * exp_decay(int(0.4 * RATE), 0.12)
+    stones = [(triangle(300 + 90 * (i % 4), 0.05) * exp_decay(int(0.05 * RATE), 0.015) * 0.35,
+               0.15 + i * 0.06) for i in range(8)]
+    return mix(crash * 0.8, thud, *stones)
+
+
+def sfx_brazier_light():
+    d = 0.6
+    whoosh = lowpass(noise(d, 97), sweep(600, 2400, d)) * env(int(d * RATE), 0.04, 0, 0.9, 0.3)
+    crackle = [(highpass(noise(0.015, 98 + i), 3000) * 0.3, 0.15 + i * 0.07) for i in range(6)]
+    return mix(whoosh * 0.8, *crackle)
+
+
+def sfx_secret():
+    """A short rising discovery motif (secret found, puzzle solved)."""
+    parts = [(triangle(freq_of(m), 0.25) * exp_decay(int(0.25 * RATE), 0.09), i * 0.09)
+             for i, m in enumerate([67, 71, 74, 79, 83])]
+    return echo(mix(*parts), 0.11, 0.3, 0.3, 0.4)
+
+
+def sfx_heart_container():
+    lead = [(square(freq_of(m), dur, 0.3) * env(int(dur * RATE), 0.005, 0.03, 0.6, 0.05), t)
+            for m, t, dur in ((72, 0.0, 0.1), (76, 0.1, 0.1), (79, 0.2, 0.1), (84, 0.3, 0.5))]
+    return echo(mix(*lead) * 0.6, 0.12, 0.3, 0.3, 0.5)
+
+
+def sfx_map_open():
+    d = 0.25
+    rustle = highpass(lowpass(noise(d, 99), 5000), 900) * env(int(d * RATE), 0.02, 0, 0.7, 0.12)
+    return rustle * 0.6
+
+
 def _blip(m, d, duty=0.5, decay=None):
     s = square(freq_of(m), d, duty)
     return s * (exp_decay(len(s), decay) if decay else env(len(s), 0.002, 0, 1, d * 0.4))
@@ -221,6 +363,25 @@ SFX = {
     "sword_swing2": (sfx_sword_swing2, 0.55),
     "roll": (sfx_roll, 0.45),
     "footstep": (sfx_footstep, 0.3),
+    "enemy_notice": (sfx_enemy_notice, 0.35),
+    "slime_tell": (sfx_slime_tell, 0.35),
+    "acid_hiss": (sfx_acid_hiss, 0.4),
+    "blade_glint": (sfx_blade_glint, 0.5),
+    "bow_draw": (sfx_bow_draw, 0.45),
+    "arrow_shot": (sfx_arrow_shot, 0.55),
+    "arrow_hit": (sfx_arrow_hit, 0.5),
+    "bat_screech": (sfx_bat_screech, 0.4),
+    "boss_roar": (sfx_boss_roar, 0.8),
+    "boss_slam": (sfx_boss_slam, 0.85),
+    "boss_windup": (sfx_boss_windup, 0.55),
+    "boss_die": (sfx_boss_die, 0.8),
+    "shrine": (sfx_shrine, 0.6),
+    "lever": (sfx_lever, 0.6),
+    "wall_break": (sfx_wall_break, 0.75),
+    "brazier_light": (sfx_brazier_light, 0.55),
+    "secret": (sfx_secret, 0.55),
+    "heart_container": (sfx_heart_container, 0.6),
+    "map_open": (sfx_map_open, 0.4),
     "enemy_hit": (sfx_enemy_hit, 0.7),
     "hit_dummy": (sfx_hit_dummy, 0.6),
     "player_hurt": (sfx_player_hurt, 0.75),

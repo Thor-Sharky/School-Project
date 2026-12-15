@@ -185,7 +185,7 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 
 - Frame size: **32x32 px**, grid 4 cols x 4 rows (sheet 128x128 px)
 - Rows: row 0: down (4 frames), row 1: up (4 frames), row 2: left (4 frames), row 3: right (4 frames)
-- Animation `attack_<dir>`: 4 frames @ 10 fps (frame durations [3, 1, 1, 2]), play once — wind-up (held 3x, telegraph), swing, strike, recover
+- Animation `attack_<dir>`: 4 frames @ 100 fps (frame durations [40, 4, 12, 50]), play once — wind-up 0.4 s (telegraph: glint + rattle), swing + strike (hitbox live 0.40-0.56 s), recover 0.5 s
 - Notes: rows: down, up, left, right. Anchor (16, 28).
 
 ### `res://Assets/Sprites/Enemies/skeleton_hurt.png`
@@ -201,6 +201,176 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 - Rows: row 0: death (6 frames)
 - Animation `death`: 6 frames @ 9 fps, play once — flash, collapse x3, bone pile fading
 - Notes: Anchor (16, 28).
+
+### `res://Assets/Sprites/Enemies/slime_green_tell.png`
+
+- Frame size: **24x24 px**, grid 3 cols x 1 rows (sheet 72x24 px)
+- Rows: row 0: tell (3 frames)
+- Animation `tell`: 3 frames, 100/120/130 ms, play once — squash before hopping at the knight (0.35 s telegraph)
+- Notes: Anchor (12, 22).
+
+### `res://Assets/Sprites/Enemies/slime_crimson_tell.png`
+
+- Frame size: **24x24 px**, grid 3 cols x 1 rows (sheet 72x24 px)
+- Rows: row 0: tell (3 frames)
+- Animation `tell`: 3 frames, 100/120/130 ms, play once — squash before hopping at the knight (0.35 s telegraph)
+- Notes: Anchor (12, 22).
+
+### `res://Assets/Sprites/Enemies/archer_idle.png`
+
+- Frame size: **32x32 px**, grid 4 cols x 4 rows (sheet 128x128 px)
+- Rows: row 0: down (4 frames), row 1: up (4 frames), row 2: left (4 frames), row 3: right (4 frames)
+- Animation `idle_<dir>`: 4 frames, 4 fps, loop — bob, bow lowered
+- Notes: rows: down, up, left, right. Anchor (16, 28).
+
+### `res://Assets/Sprites/Enemies/archer_walk.png`
+
+- Frame size: **32x32 px**, grid 4 cols x 4 rows (sheet 128x128 px)
+- Rows: row 0: down (4 frames), row 1: up (4 frames), row 2: left (4 frames), row 3: right (4 frames)
+- Animation `walk_<dir>`: 4 frames, 7 fps, loop — shamble, bow lowered
+- Notes: rows: down, up, left, right. Anchor (16, 28).
+
+### `res://Assets/Sprites/Enemies/archer_draw.png`
+
+- Frame size: **32x32 px**, grid 3 cols x 4 rows (sheet 96x128 px)
+- Rows: row 0: down (3 frames), row 1: up (3 frames), row 2: left (3 frames), row 3: right (3 frames)
+- Animation `draw_<dir>`: 3 frames, ms [150, 200, 250], play once — raise, half draw, full draw (telegraph 0.6 s with creak + aim line)
+- Notes: rows: down, up, left, right. Anchor (16, 28).
+
+### `res://Assets/Sprites/Enemies/archer_shoot.png`
+
+- Frame size: **32x32 px**, grid 2 cols x 4 rows (sheet 64x128 px)
+- Rows: row 0: down (2 frames), row 1: up (2 frames), row 2: left (2 frames), row 3: right (2 frames)
+- Animation `shoot_<dir>`: 2 frames, ms [100, 300], play once — release (arrow spawns), recover
+- Notes: rows: down, up, left, right. Anchor (16, 28).
+
+### `res://Assets/Sprites/Enemies/archer_hurt.png`
+
+- Frame size: **32x32 px**, grid 2 cols x 4 rows (sheet 64x128 px)
+- Rows: row 0: down (2 frames), row 1: up (2 frames), row 2: left (2 frames), row 3: right (2 frames)
+- Animation `hurt_<dir>`: 2 frames, 10 fps, play once — white flash, recoil
+- Notes: rows: down, up, left, right. Anchor (16, 28).
+
+### `res://Assets/Sprites/Enemies/archer_death.png`
+
+- Frame size: **32x32 px**, grid 6 cols x 1 rows (sheet 192x32 px)
+- Rows: row 0: death (6 frames)
+- Animation `death`: 6 frames @ 9 fps, play once — flash, collapse, fade
+- Notes: Anchor (16, 28).
+
+### `res://Assets/Sprites/Enemies/arrow.png`
+
+- Frame size: **16x16 px**, grid 16 cols x 1 rows (sheet 256x16 px)
+- Rows: row 0: arrow (16 frames)
+- Notes: Frame k points at k * 22.5 degrees (0 = right, clockwise). Pre-rotated so arrows never show rotated (mixel) pixels.
+
+### `res://Assets/Sprites/Enemies/bat_fly.png`
+
+- Frame size: **24x24 px**, grid 4 cols x 1 rows (sheet 96x24 px)
+- Rows: row 0: fly (4 frames)
+- Animation `fly`: 4 frames @ 12 fps, loop — wings up, mid, down, mid
+- Notes: Anchor = centre (12, 12); the bat flies ~10 px above its ground shadow.
+
+### `res://Assets/Sprites/Enemies/bat_screech.png`
+
+- Frame size: **24x24 px**, grid 2 cols x 1 rows (sheet 48x24 px)
+- Rows: row 0: screech (2 frames)
+- Animation `screech`: 2 frames @ 10 fps, loop — wings spread, mouth open (0.35 s tell)
+- Notes: Anchor = centre (12, 12); the bat flies ~10 px above its ground shadow.
+
+### `res://Assets/Sprites/Enemies/bat_swoop.png`
+
+- Frame size: **24x24 px**, grid 2 cols x 1 rows (sheet 48x24 px)
+- Rows: row 0: swoop (2 frames)
+- Animation `swoop`: 2 frames @ 12 fps, loop — wings folded, diving
+- Notes: Anchor = centre (12, 12); the bat flies ~10 px above its ground shadow.
+
+### `res://Assets/Sprites/Enemies/bat_hurt.png`
+
+- Frame size: **24x24 px**, grid 2 cols x 1 rows (sheet 48x24 px)
+- Rows: row 0: hurt (2 frames)
+- Animation `hurt`: 2 frames @ 10 fps, play once — flash, recoil
+- Notes: Anchor = centre (12, 12); the bat flies ~10 px above its ground shadow.
+
+### `res://Assets/Sprites/Enemies/bat_death.png`
+
+- Frame size: **24x24 px**, grid 4 cols x 1 rows (sheet 96x24 px)
+- Rows: row 0: death (4 frames)
+- Animation `death`: 4 frames @ 8 fps, play once — flash, fall, fade
+- Notes: Anchor = centre (12, 12); the bat flies ~10 px above its ground shadow.
+
+### `res://Assets/Sprites/Enemies/warden_idle.png`
+
+- Frame size: **64x64 px**, grid 4 cols x 1 rows (sheet 256x64 px)
+- Rows: row 0: idle (4 frames)
+- Animation `idle`: 4 frames, 4 fps, loop — breathing, cleaver resting
+- Notes: Anchor (32, 62). Faces the camera; flip_h for sweeps toward the knight's right.
+
+### `res://Assets/Sprites/Enemies/warden_walk.png`
+
+- Frame size: **64x64 px**, grid 4 cols x 1 rows (sheet 256x64 px)
+- Rows: row 0: walk (4 frames)
+- Animation `walk`: 4 frames, 6 fps, loop — heavy stride
+- Notes: Anchor (32, 62). Faces the camera; flip_h for sweeps toward the knight's right.
+
+### `res://Assets/Sprites/Enemies/warden_sweep.png`
+
+- Frame size: **64x64 px**, grid 5 cols x 1 rows (sheet 320x64 px)
+- Rows: row 0: sweep (5 frames)
+- Animation `sweep`: 5 frames, ms [600, 50, 120, 250, 350], play once — chamber + glint (0.6 s), smear, strike (live), follow-through, recover
+- Notes: Anchor (32, 62). Faces the camera; flip_h for sweeps toward the knight's right.
+
+### `res://Assets/Sprites/Enemies/warden_slam.png`
+
+- Frame size: **64x64 px**, grid 5 cols x 1 rows (sheet 320x64 px)
+- Rows: row 0: slam (5 frames)
+- Animation `slam`: 5 frames, ms [700, 50, 200, 450, 250], play once — cleaver overhead + glint (0.7 s), smash, impact (shockwave), stuck (punish), pull free
+- Notes: Anchor (32, 62). Faces the camera; flip_h for sweeps toward the knight's right.
+
+### `res://Assets/Sprites/Enemies/warden_roar.png`
+
+- Frame size: **64x64 px**, grid 3 cols x 1 rows (sheet 192x64 px)
+- Rows: row 0: roar (3 frames)
+- Animation `roar`: 3 frames, ms [200, 450, 450], play once — half-health roar, summons
+- Notes: Anchor (32, 62). Faces the camera; flip_h for sweeps toward the knight's right.
+
+### `res://Assets/Sprites/Enemies/warden_death.png`
+
+- Frame size: **64x64 px**, grid 8 cols x 1 rows (sheet 512x64 px)
+- Rows: row 0: death (8 frames)
+- Animation `death`: 8 frames, 7 fps, play once — flash, kneel, collapse, fade
+- Notes: Anchor (32, 62). Faces the camera; flip_h for sweeps toward the knight's right.
+
+### `res://Assets/Sprites/Effects/alert.png`
+
+- Frame size: **8x16 px**, grid 4 cols x 1 rows (sheet 32x16 px)
+- Rows: row 0: alert (4 frames)
+- Animation `alert`: 4 frames, ms [60, 340, 100, 100], play once — "!" above an enemy that noticed the knight
+
+### `res://Assets/Sprites/Effects/glint.png`
+
+- Frame size: **16x16 px**, grid 5 cols x 1 rows (sheet 80x16 px)
+- Rows: row 0: glint (5 frames)
+- Animation `glint`: 5 frames, 20 fps, play once — attack telegraph: eye / blade glint
+
+### `res://Assets/Sprites/Effects/acid_spawn.png`
+
+- Frame size: **32x16 px**, grid 2 cols x 1 rows (sheet 64x16 px)
+- Rows: row 0: acid_spawn (2 frames)
+- Animation `acid_spawn`: 2 frames, ms [80, 80], play once — crimson acid puddle spreading
+
+### `res://Assets/Sprites/Effects/acid.png`
+
+- Frame size: **32x16 px**, grid 3 cols x 1 rows (sheet 96x16 px)
+- Rows: row 0: acid (3 frames)
+- Animation `acid`: 3 frames, 6 fps, loop — acid puddle bubbling
+
+### `res://Assets/Sprites/Effects/boss_sweep.png`
+
+- Frame size: **64x64 px**, grid 4 cols x 4 rows (sheet 256x256 px)
+- Rows: row 0: down (4 frames), row 1: up (4 frames), row 2: left (4 frames), row 3: right (4 frames)
+- Animation `boss_sweep_<dir>`: 4 frames, ms [50, 120, 150, 100], play once — matches the sweep's smear/strike/follow-through
+- Notes: Centred on the Bone Warden's chest.
 
 ### `res://Assets/Sprites/Environment/dungeon_tiles.png`
 

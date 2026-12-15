@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Enemies/bat.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://Resources/SpriteFrames/bat_frames.tres" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Effects/shadow_small.png" id="3"]
+[ext_resource type="Script" path="res://Scripts/Systems/hurtbox.gd" id="4"]
+[ext_resource type="Script" path="res://Scripts/Systems/hitbox.gd" id="5"]
+[ext_resource type="Script" path="res://Scripts/Systems/health.gd" id="6"]
+
+[sub_resource type="CircleShape2D" id="body"]
+radius = 4.0
+
+[sub_resource type="RectangleShape2D" id="hurt"]
+size = Vector2(16, 12)
+
+[sub_resource type="RectangleShape2D" id="contact"]
+size = Vector2(10, 10)
+
+[node name="Bat" type="CharacterBody2D" groups=["enemies"]]
+collision_layer = 0
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1")
+max_health = 2
+move_speed = 75.0
+detection_radius = 170.0
+hurt_time = 0.2
+head_height = 20.0
+coin_drop_chance = 0.5
+heart_drop_chance = 0.05
+
+[node name="Shadow" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.35)
+texture = ExtResource("3")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2")
+animation = &"fly"
+offset = Vector2(0, -16)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("body")
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("4")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -14)
+shape = SubResource("hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 64
+collision_mask = 32
+script = ExtResource("5")
+knockback_force = 120.0
+active = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+position = Vector2(0, -12)
+shape = SubResource("contact")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("6")
+max_health = 2

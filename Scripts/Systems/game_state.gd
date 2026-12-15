@@ -5,6 +5,7 @@ extends Node
 signal coins_changed(total: int)
 signal keys_changed
 signal victory_reached
+signal flag_set(flag: String)
 
 const KEY_NAMES := {"iron": "Iron Key", "gold": "Gold Key"}
 
@@ -14,11 +15,14 @@ var enemies_defeated: int = 0
 var run_time: float = 0.0
 var run_active: bool = false
 var victory: bool = false
+## World flags that persist in the save (boss defeated, shortcut opened, ...).
+var flags: Dictionary = {}
 
 
 func reset_run() -> void:
 	coins = 0
 	keys.clear()
+	flags.clear()
 	enemies_defeated = 0
 	run_time = 0.0
 	run_active = true
@@ -54,6 +58,16 @@ func use_key(key_id: String) -> bool:
 		keys.erase(key_id)
 	keys_changed.emit()
 	return true
+
+
+func set_flag(flag: String) -> void:
+	if not flags.has(flag):
+		flags[flag] = true
+		flag_set.emit(flag)
+
+
+func has_flag(flag: String) -> bool:
+	return flags.has(flag)
 
 
 static func key_display_name(key_id: String) -> String:

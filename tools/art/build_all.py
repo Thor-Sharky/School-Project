@@ -178,8 +178,9 @@ def build_enemies():
     for name, fn, fps, loop, durations, desc in (
             ("idle", R.idle_frames, 4, True, None, "rattle bob"),
             ("walk", R.walk_frames, 7, True, None, "shamble cycle"),
-            ("attack", lambda d: R.attack_frames(d, skeleton.rusty_blade), 10, False,
-             [3, 1, 1, 2], "wind-up (held 3x, telegraph), swing, strike, recover"),
+            ("attack", lambda d: R.attack_frames(d, skeleton.rusty_blade), 100, False,
+             [40, 4, 12, 50], "wind-up 0.4 s (telegraph: glint + rattle), swing + strike "
+             "(hitbox live 0.40-0.56 s), recover 0.5 s"),
             ("hurt", R.hurt_frames, 10, False, None, "white flash, red recoil")):
         rows = [fn(d) for d in DIRS]
         path = f"res://Assets/Sprites/Enemies/skeleton_{name}.png"
@@ -196,6 +197,125 @@ def build_enemies():
         {"name": "death", "desc": "6 frames @ 9 fps, play once — flash, collapse x3, "
          "bone pile fading"}])
     reg.add_anim(tres, "death", path, cell, [(i, 0) for i in range(6)], 9, False)
+    build_enemies_v2()
+
+
+def _timed(tres, name, path, cell, row, ms, loop=False):
+    reg.add_anim(tres, name, path, cell, [(c, row, m / 10.0) for c, m in enumerate(ms)],
+                 100, loop)
+
+
+def build_enemies_v2():
+    """v2 roster: slime tell, skeleton archer + arrows, bat, Bone Warden."""
+    import slime
+    import enemies2 as e2
+    import boss
+    # ---- slime tell (squash before a hop at the knight)
+    for variant, colours in (("green", slime.GREEN), ("crimson", slime.CRIMSON)):
+        tres = f"res://Resources/SpriteFrames/slime_{variant}_frames.tres"
+        frames = [slime.blob(rx, ry, 0, colours).outlined()
+                  for rx, ry in ((8.0, 4.5), (8.8, 3.8), (9.3, 3.3))]
+        path = f"res://Assets/Sprites/Enemies/slime_{variant}_tell.png"
+        reg.save_sheet(path, [frames], (24, 24), ["tell"], "Anchor (12, 22).", anims=[
+            {"name": "tell", "desc": "3 frames, 100/120/130 ms, play once — squash "
+             "before hopping at the knight (0.35 s telegraph)"}])
+        _timed(tres, "tell", path, (24, 24), 0, [100, 120, 130])
+    # ---- skeleton archer
+    tres = "res://Resources/SpriteFrames/archer_frames.tres"
+    cell = (32, 32)
+    note = "rows: down, up, left, right. Anchor (16, 28)."
+    for name, fn, timing, loop, desc in (
+            ("idle", e2.archer_idle, 4, True, "bob, bow lowered"),
+            ("walk", e2.archer_walk, 7, True, "shamble, bow lowered"),
+            ("draw", e2.archer_draw, [150, 200, 250], False, "raise, half draw, full draw "
+             "(telegraph 0.6 s with creak + aim line)"),
+            ("shoot", e2.archer_shoot, [100, 300], False, "release (arrow spawns), recover"),
+            ("hurt", e2.ARCHER_RIG.hurt_frames, 10, False, "white flash, recoil")):
+        rows = [fn(d) for d in DIRS]
+        path = f"res://Assets/Sprites/Enemies/archer_{name}.png"
+        reg.save_sheet(path, rows, cell, DIRS, note, anims=[
+            {"name": f"{name}_<dir>", "desc": f"{len(rows[0])} frames, "
+             f"{'ms ' + str(timing) if isinstance(timing, list) else str(timing) + ' fps'}, "
+             f"{'loop' if loop else 'play once'} — {desc}"}])
+        for r, d in enumerate(DIRS):
+            if isinstance(timing, list):
+                _timed(tres, f"{name}_{d}", path, cell, r, timing, loop)
+            else:
+                reg.add_anim(tres, f"{name}_{d}", path, cell,
+                             [(c, r) for c in range(len(rows[0]))], timing, loop)
+    path = "res://Assets/Sprites/Enemies/archer_death.png"
+    reg.save_sheet(path, [e2.archer_death()], cell, ["death"], "Anchor (16, 28).", anims=[
+        {"name": "death", "desc": "6 frames @ 9 fps, play once — flash, collapse, fade"}])
+    reg.add_anim(tres, "death", path, cell, [(i, 0) for i in range(6)], 9, False)
+    path = "res://Assets/Sprites/Enemies/arrow.png"
+    reg.save_sheet(path, [[e2.arrow_frame(k) for k in range(e2.ARROW_DIRS)]], (16, 16),
+                   ["arrow"], "Frame k points at k * 22.5 degrees (0 = right, clockwise). "
+                   "Pre-rotated so arrows never show rotated (mixel) pixels.")
+    # ---- bat
+    tres = "res://Resources/SpriteFrames/bat_frames.tres"
+    for name, frames, fps, loop, desc in (
+            ("fly", e2.bat_fly(), 12, True, "wings up, mid, down, mid"),
+            ("screech", e2.bat_screech(), 10, True, "wings spread, mouth open (0.35 s tell)"),
+            ("swoop", e2.bat_swoop(), 12, True, "wings folded, diving"),
+            ("hurt", e2.bat_hurt(), 10, False, "flash, recoil"),
+            ("death", e2.bat_death(), 8, False, "flash, fall, fade")):
+        path = f"res://Assets/Sprites/Enemies/bat_{name}.png"
+        reg.save_sheet(path, [frames], (24, 24), [name], "Anchor = centre (12, 12); the "
+                       "bat flies ~10 px above its ground shadow.", anims=[
+                           {"name": name, "desc": f"{len(frames)} frames @ {fps} fps, "
+                            f"{'loop' if loop else 'play once'} — {desc}"}])
+        reg.add_anim(tres, name, path, (24, 24), [(i, 0) for i in range(len(frames))],
+                     fps, loop)
+    # ---- the Bone Warden
+    tres = "res://Resources/SpriteFrames/warden_frames.tres"
+    bcell = (boss.CELL, boss.CELL)
+    for name, frames, timing, loop, desc in (
+            ("idle", boss.idle(), 4, True, "breathing, cleaver resting"),
+            ("walk", boss.walk(), 6, True, "heavy stride"),
+            ("sweep", boss.sweep(), boss.SWEEP_MS, False, "chamber + glint (0.6 s), smear, "
+             "strike (live), follow-through, recover"),
+            ("slam", boss.slam(), boss.SLAM_MS, False, "cleaver overhead + glint (0.7 s), "
+             "smash, impact (shockwave), stuck (punish), pull free"),
+            ("roar", boss.roar(), boss.ROAR_MS, False, "half-health roar, summons"),
+            ("death", boss.death(), 7, False, "flash, kneel, collapse, fade")):
+        path = f"res://Assets/Sprites/Enemies/warden_{name}.png"
+        reg.save_sheet(path, [frames], bcell, [name], "Anchor (32, 62). Faces the camera; "
+                       "flip_h for sweeps toward the knight's right.", anims=[
+                           {"name": name, "desc": f"{len(frames)} frames, "
+                            f"{'ms ' + str(timing) if isinstance(timing, list) else str(timing) + ' fps'}"
+                            f", {'loop' if loop else 'play once'} — {desc}"}])
+        if isinstance(timing, list):
+            _timed(tres, name, path, bcell, 0, timing, loop)
+        else:
+            reg.add_anim(tres, name, path, bcell, [(i, 0) for i in range(len(frames))],
+                         timing, loop)
+    # ---- telegraph + hazard effects
+    import effects
+    tres = "res://Resources/SpriteFrames/effects_frames.tres"
+    for name, fn, n, cell_e, timing, loop, desc in (
+            ("alert", e2.alert, 4, (8, 16), [60, 340, 100, 100], False,
+             "\"!\" above an enemy that noticed the knight"),
+            ("glint", e2.glint, 5, (16, 16), 20, False, "attack telegraph: eye / blade glint"),
+            ("acid_spawn", lambda i: e2.acid(i), 2, (32, 16), [80, 80], False,
+             "crimson acid puddle spreading"),
+            ("acid", lambda i: e2.acid(i + 2), 3, (32, 16), 6, True, "acid puddle bubbling")):
+        path = f"res://Assets/Sprites/Effects/{name}.png"
+        frames = [fn(i) for i in range(n)]
+        reg.save_sheet(path, [frames], cell_e, [name], "", anims=[
+            {"name": name, "desc": f"{n} frames, "
+             f"{'ms ' + str(timing) if isinstance(timing, list) else str(timing) + ' fps'}, "
+             f"{'loop' if loop else 'play once'} — {desc}"}])
+        if isinstance(timing, list):
+            _timed(tres, name, path, cell_e, 0, timing, loop)
+        else:
+            reg.add_anim(tres, name, path, cell_e, [(i, 0) for i in range(n)], timing, loop)
+    path = "res://Assets/Sprites/Effects/boss_sweep.png"
+    rows = [[effects.boss_sweep_frame(d, i) for i in range(4)] for d in DIRS]
+    reg.save_sheet(path, rows, (64, 64), DIRS, "Centred on the Bone Warden's chest.", anims=[
+        {"name": "boss_sweep_<dir>", "desc": "4 frames, ms [50, 120, 150, 100], play once — "
+         "matches the sweep's smear/strike/follow-through"}])
+    for r, d in enumerate(DIRS):
+        _timed(tres, f"boss_sweep_{d}", path, (64, 64), r, [50, 120, 150, 100])
 
 
 def build_environment():

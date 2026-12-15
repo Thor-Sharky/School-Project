@@ -78,15 +78,15 @@ class Rig:
         return cell
 
     # ---------------------------------------------------------------- frames
-    def idle_frames(self, d):
+    def idle_frames(self, d, decorate=None):
         frames = []
         for i in range(4):
             bob = 1 if i in (2, 3) else 0
             hb = 1 if i == 2 or i == 3 else 0
             frames.append(self.compose(d, head_dy=hb, torso_dy=bob if i == 3 else 0))
-        return [f.outlined() for f in frames]
+        return _finish(d, frames, decorate)
 
-    def walk_frames(self, d):
+    def walk_frames(self, d, decorate=None):
         frames = []
         if d in ("down", "up"):
             # contact, left-leg lift, contact, right-leg lift
@@ -100,7 +100,7 @@ class Rig:
             for legs, bob in zip(legs_seq, (0, -1, 0, -1)):
                 frames.append(self.compose(d, head_dy=bob, torso_dy=bob,
                                            legs_override=legs, legs_dy=0))
-        return [f.outlined() for f in frames]
+        return _finish(d, frames, decorate)
 
     def attack_frames(self, d, weapon, sweep=(-105, -45, 15, 55)):
         """Four frames: wind-up, swing, strike (lunge), recover."""
@@ -201,6 +201,13 @@ class Rig:
         f4 = lie.shaded(-1).outlined()
         f5 = lie.shaded(-2).outlined()
         return [f0, f1, f2, f3, f4, f5]
+
+
+def _finish(d, frames, decorate):
+    """Apply an optional per-frame decoration (e.g. a held bow), then outline."""
+    if decorate is not None:
+        frames = [decorate(d, i, f) for i, f in enumerate(frames)]
+    return [f.outlined() for f in frames]
 
 
 def _hurt_tint(ch):

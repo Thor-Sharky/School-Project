@@ -44,7 +44,7 @@ func _test_layers() -> void:
 	var s := _spawn(SLIME, Vector2(700, 400))
 	await wait_physics(1)
 	check_eq(s.collision_layer, 4, "enemy body on layer 3 (enemy)")
-	check_eq(s.collision_mask, 5, "enemy collides with world + enemies")
+	check_eq(s.collision_mask, 517, "walking enemy collides with world + enemies + water")
 	check_eq(s.hurtbox.collision_layer, 16, "enemy hurtbox on layer 5")
 	check_eq(s.contact_hitbox.collision_layer, 64, "contact hitbox on layer 7")
 	check_eq(s.contact_hitbox.collision_mask, 32, "contact hitbox scans player hurtbox")

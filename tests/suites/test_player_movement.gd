@@ -13,7 +13,7 @@ func run() -> void:
 	camera = arena.get_node("Camera")
 	check(player != null and player is Player, "player instanced with Player script")
 	check_eq(player.collision_layer, 2, "player body on layer 2 (player)")
-	check_eq(player.collision_mask, 1, "player collides with layer 1 (world)")
+	check_eq(player.collision_mask, 513, "player collides with world + water (layers 1, 10)")
 	check_eq(player.motion_mode, CharacterBody2D.MOTION_MODE_FLOATING, "top-down floating motion")
 	check_eq(player.sprite.animation, &"idle_down", "starts idle facing down")
 

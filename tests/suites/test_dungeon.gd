@@ -142,7 +142,11 @@ func _test_structures() -> void:
 	check(cavern.is_cell_solid(Vector2i(6, 16)), "water is solid for pathfinding")
 	check(not cavern.is_cell_solid(Vector2i(13, 16)), "bridge deck is walkable")
 	var data := structures.get_cell_tile_data(Vector2i(6, 16))
-	check(data != null and data.get_collision_polygons_count(0) > 0, "water tiles have collision")
+	check(data != null and data.get_collision_polygons_count(1) > 0
+			and data.get_collision_polygons_count(0) == 0,
+			"water tiles collide on the water layer only (flyers cross it)")
+	var ts := structures.tile_set
+	check_eq(ts.get_physics_layer_collision_layer(1), 512, "water physics layer = layer 10")
 	var src := structures.tile_set.get_source(0) as TileSetAtlasSource
 	check(src.get_tile_animation_frames_count(structures.get_cell_atlas_coords(Vector2i(6, 16))) == 4,
 			"water is animated (4 frames)")

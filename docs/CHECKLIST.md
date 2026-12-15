@@ -90,21 +90,21 @@ Design contract: `docs/DESIGN.md`. Handbook chapters in brackets.
 - [x] Design brief, pillars, combat contract, enemy roster and room roles written down (`docs/DESIGN.md`) [37, 42, 44, 45, 61]
 
 **V2-1 Player** [9-11, 22, 28-29, 39, 45, 51]
-- [ ] 2-hit combo (slash, back-slash) with anticipation, contact, follow-through and recovery poses and explicit frame durations
-- [ ] Hitbox driven by the contact frames; trail follows the weapon arc
-- [ ] Dodge roll with i-frames, cooldown, passes through enemies; dodge cancels recovery; input buffer
-- [ ] Footstep events on contact frames (dust + material sound); landing dust after a roll
-- [ ] Contact shadow for every actor
-- [ ] Tests for phases, buffer, cancel windows, i-frames
+- [x] 2-hit combo (slash, back-slash) with anticipation, contact, follow-through and recovery poses and explicit frame durations
+- [x] Hitbox driven by the contact frames; trail follows the weapon arc
+- [x] Dodge roll with i-frames, cooldown, passes through enemies; dodge cancels recovery; input buffer
+- [x] Footstep events on contact frames (dust + material sound); landing dust after a roll
+- [x] Contact shadow for every actor
+- [x] Tests for phases, buffer, cancel windows, i-frames
 
 **V2-2 Enemies** [43-45, 60]
-- [ ] Enemy state machine with readable states (debug-visible), wake-up grace, separation steering
-- [ ] Slime (chaser) squash tell; crimson slime (controller) acid puddles
-- [ ] Skeleton (bruiser) glint tell and punish window
-- [ ] Skeleton archer (zoner): aim line, arrows blocked by walls/columns, backs away
-- [ ] Bat (flanker): hover-screech tell, swoop, flies over water
-- [ ] Bone Warden boss (elite): sweep, slam shockwave, summons, arena lock, boss bar
-- [ ] Art, sounds and tests for each
+- [x] Enemy state machine with readable states (debug-visible), wake-up grace, separation steering
+- [x] Slime (chaser) squash tell; crimson slime (controller) acid puddles
+- [x] Skeleton (bruiser) glint tell and punish window
+- [x] Skeleton archer (zoner): aim line, arrows blocked by walls/columns, backs away
+- [x] Bat (flanker): hover-screech tell, swoop, flies over water
+- [x] Bone Warden boss (elite): sweep, slam shockwave, summons (arena lock -> V2-3, boss bar -> V2-4)
+- [x] Art, sounds and tests for each (tests/suites/test_enemies_v2.gd)
 
 **V2-3 World and progression** [42, 46-48, 54]
 - [ ] Shrines: heal, save, checkpoint; respawn at the last shrine
