@@ -56,7 +56,8 @@ ROOM_RECTS = {
 # entity type -> number of cells it covers horizontally (2-wide props are
 # anchored on the line between their two cells)
 WIDE = {"rubble_heap", "fallen_column", "weapon_rack", "table", "shelves",
-        "altar", "sarcophagus", "bench", "pier_broken", "light_shaft"}
+        "altar", "sarcophagus", "bench", "pier_broken", "light_shaft", "warden",
+        "shrine_wide"}
 
 
 class Map:
@@ -199,7 +200,7 @@ def gate_of_dawn(M):
     M.paint(52, 7, 6, 4, "w")
     M.arch(54, 16)
 
-    M.ent("exit", 38, 2)
+    M.ent("exit", 38, 2, requires="boss_defeated")
     M.ent("light_shaft", 38, 4); M.ent("light_shaft", 40, 6)
     M.face("ent", "torch", (31, 46), 2)
     M.face("ent", "torch", (24, 50), 17)
@@ -220,8 +221,11 @@ def gate_of_dawn(M):
     M.ent("rubble_heap", 53, 22)
     M.ent("rubble_heap", 18, 21)
     M.ents("brazier", ((36, 27), (42, 27)))
-    M.ent("altar", 54, 8)
+    # Shrine 3: the old side chapel, the last safe place before the Warden
+    M.ent("shrine_wide", 54, 8)
     M.ents("candelabra", ((52, 7), (57, 7)))
+    M.ent("tablet", 57, 11, text="The last keeper of the dawn gate swore to hold the stair "
+          "until the sun returned. The sun returned. He did not leave.")
     M.dec("rubble", ((24, 22), (55, 25), (20, 24), (49, 19), (28, 26), (54, 21)))
     M.dec("debris", ((25, 19), (33, 26), (44, 19), (50, 24), (53, 12), (35, 18), (30, 14)))
     M.dec("grass", ((33, 4), (44, 5), (30, 3), (47, 3), (38, 8), (40, 7), (52, 11), (57, 8),
@@ -231,10 +235,14 @@ def gate_of_dawn(M):
     M.dec("bones", ((23, 27), (54, 27), (20, 22)))
     M.dec("cobweb_l", ((22, 18), (51, 6)))
     M.dec("cobweb_r", ((58, 6), (55, 19)))
-    # the last guard
-    M.ents("skeleton", ((35, 11), (42, 11)))
-    M.ents("slime_crimson", ((27, 23), (49, 23)))
-    M.ent("slime", 38, 21)
+    # antechamber: a remix of everything learned (skeleton + archer + crimson)
+    M.ent("skeleton", 30, 23)
+    M.ent("archer", 49, 19)
+    M.ent("slime_crimson", 41, 22)
+    # the stair hall is the boss arena: a ward rises across the bottom of the
+    # staircase when the knight climbs in, and the Bone Warden awakens
+    M.ent("arena_seal", 33, 16, width=12)
+    M.ent("warden", 38, 6)
 
 
 # ============================================================ Treasure Vault
@@ -285,7 +293,7 @@ def vault(M):
     M.dec("candles", ((16, 7), (26, 7), (2, 14), (41, 14)))
     M.ents("coin", ((12, 17), (31, 17), (10, 13), (33, 13), (16, 20), (27, 20), (4, 11), (39, 11)))
     M.ents("heart", ((6, 14), (37, 14)))
-    M.ent("skeleton", 21, 18)
+    M.ent("shrine", 21, 20)
     M.dec("cobweb_l", ((2, 10), (13, 4)))
     M.dec("cobweb_r", ((41, 10), (30, 4)))
 
@@ -300,6 +308,13 @@ def bone_hall(M):
     # nave with aisles
     M.carve(4, 13, 96, 14)
     M.carve(2, 16, 2, 8)                 # west apse: the ossuary wall
+    # the forgotten stair behind the ossuary, down to the cells (shortcut)
+    M.carve(1, 22, 2, 10)
+    M.paint(1, 26, 2, 6, "^")
+    # a walled-up alcove behind the north aisle: a hinted secret
+    M.carve(33, 5, 6, 4)
+    M.carve(35, 9, 2, 4)
+    M.paint(33, 5, 6, 4, "%")
     # transepts and passages to the gate (vault) and the gold door (exit)
     M.carve(13, 2, 16, 11)
     M.carve(20, 0, 2, 2)
@@ -353,11 +368,12 @@ def bone_hall(M):
     M.ent("altar", 51, 6)
     M.ents("candelabra", ((48, 5), (55, 5), (47, 8), (56, 8)))
     M.ents("sarcophagus", ((11, 27), (29, 27), (53, 27)))
-    M.ents("urn", ((10, 28), (14, 28), (28, 28), (32, 28), (56, 28), (2, 16), (2, 23)))
+    M.ents("urn", ((10, 28), (14, 28), (28, 28), (32, 28), (56, 28), (2, 16), (3, 16)))
     M.ents("brazier", ((71, 27), (78, 27)))
     # walls: skull niches all along the north aisle, sun reliefs in the apse
     niche_xs = [x for x in range(5, 100, 3)
-                if not (12 <= x <= 29 or 42 <= x <= 61 or 74 <= x <= 91) and x < 92]
+                if not (12 <= x <= 29 or 42 <= x <= 61 or 74 <= x <= 91) and x < 92
+                and x not in (35, 36)]
     M.face("detail", "niche_skulls", niche_xs, 12)
     M.face("detail", "niche_skulls", (14, 17, 24, 27, 76, 79, 86, 89), 1)
     M.face("detail", "relief_sun", (51, 52), 1)
@@ -383,10 +399,24 @@ def bone_hall(M):
     M.dec("candles", ((44, 9), (59, 9), (12, 28), (30, 28), (54, 28)))
     M.ents("coin", ((44, 20), (12, 14), (65, 25)))
     M.ent("heart", 3, 19)
-    # the hall's dead
-    M.ents("skeleton", ((30, 18), (48, 22), (64, 17), (14, 20)))
-    M.ents("slime", ((8, 17), (72, 22)))
-    M.ent("slime_crimson", 40, 16)
+    # the secret: three sword blows open the cracked wall
+    M.ent("cracked_wall", 35, 12)
+    M.dec("debris", ((35, 13), (37, 13)))
+    M.ent("chest", 34, 6, item="heart", coins=12)
+    M.ent("tablet", 37, 6, text="Here the builders walled up their tools and their names. "
+          "The temple was for the sun; the bones came later.")
+    M.dec("bones", ((33, 8), (38, 8)))
+    M.dec("cobweb_l", ((33, 5),))
+    # the hall's dead, in teaching order from the landing (east) to the west:
+    # a lone skeleton (bruiser), archers on the apse dais (zoners, the
+    # colonnade is cover), then a mixed group guarding the vault gate
+    M.ent("skeleton", 66, 20)
+    M.ents("archer", ((49, 7), (54, 7)))
+    M.ent("skeleton", 22, 21)
+    M.ent("slime", 14, 17)
+    M.ent("slime_crimson", 12, 23)
+    M.ent("archer", 5, 19)
+    # the lever at the foot of the forgotten stair opens the shortcut gate
 
 
 # ============================================================ Forgotten Cells
@@ -401,9 +431,12 @@ def prison(M):
     for k in range(5):
         M.carve(4 + 6 * k, 6, 5, 5)
     M.paint(3, 11, 33, 3, "c")
-    # collapsed old stair at the west end
-    M.carve(1, 9, 2, 2)
+    # the old stair up to the Hall of Bones, barred by a portcullis that only
+    # a lever on the far side raises (the shortcut)
+    M.carve(1, 0, 2, 11)
+    M.paint(1, 0, 2, 6, "^")
     M.paint(1, 9, 2, 2, "^")
+    M.carve(3, 4, 1, 1)                  # lever niche
     # guard room south of the corridor, reached through an arch
     M.carve(7, 17, 24, 10)
     M.paint(7, 17, 24, 10, ".")
@@ -437,10 +470,14 @@ def prison(M):
     M.face("detail", "chains_wall", (4, 12, 22, 26, 32), 5)
     M.face("ent", "torch", (9, 21, 33), 10)
     M.face("detail", "chains_wall", (3,), 10)
-    M.ent("rubble_heap", 1, 10)
-    M.dec("rubble", ((2, 12), (3, 13), (2, 13)))
-    M.face("detail", "crack_big", (1,), 8)
-    M.ent("sign", 7, 12, text="WASD or Arrow Keys to move.")
+    M.ent("door", 1, 8, door_type="lever", flag="shortcut_open")
+    M.ent("lever", 3, 4, flag="shortcut_open")
+    M.dec("rubble", ((3, 13), (2, 13)))
+    M.ent("sign", 7, 12, text="WASD or Arrow Keys to move. Shift, K or Right Click: "
+          "dodge roll. Nothing can hurt you in the middle of a roll.")
+    M.ent("tablet", 8, 7, text="Scratches count the days. Below them: 'The dawn gate is sealed "
+          "and the Warden holds the stair. Pray at the sun shrines: their light raises "
+          "the fallen.'")
     # guard room: racks on the walls, a table, the dummy for practice
     M.ents("weapon_rack", ((9, 17), (24, 17)))
     M.ents("armor_stand", ((13, 17), (28, 17)))
@@ -448,10 +485,13 @@ def prison(M):
     M.dec("stool", ((11, 21), (14, 21), (11, 23), (14, 23)))
     M.dec("pottery", ((12, 22),))
     M.ent("dummy", 24, 22)
-    M.ent("sign", 21, 20, text="Left Click, J or Space swings your sword. Practice on the dummy!")
+    M.ent("sign", 21, 20, text="Left Click, J or Space swings your sword. Swing again "
+          "quickly for a second, heavier blow. Practice on the dummy!")
     M.ents("barrel", ((7, 25), (8, 25), (30, 26)))
     M.ents("crate", ((7, 24), (29, 26)))
-    M.ent("brazier", 18, 25)
+    # Shrine 1: the first checkpoint, under the arch from the cells
+    M.ent("shrine_wide", 18, 24)
+    M.ents("brazier", ((15, 25), (22, 25)))
     M.face("ent", "torch", (16, 21), 16)
     M.face("ent", "banner", (11, 26), 16)
     M.arch(18, 15)
@@ -468,7 +508,9 @@ def prison(M):
     M.ent("armor_stand", 37, 17)
     M.dec("stool", ((38, 18),))
     M.ent("barrel", 39, 17)
-    M.ent("sign", 43, 21, text="Monsters lurk to the east. Press E to open chests, find keys for locked doors and ESCAPE!")
+    M.ent("slime", 37, 19)                # the guard post: the first real fight
+    M.ent("sign", 43, 21, text="Monsters show what they are about to do: a flash, a crouch, "
+          "a raised blade. Strike first or roll away. E opens chests and reads tablets.")
     M.dec("cobweb_l", ((7, 17), (1, 19)))
     M.dec("cobweb_r", ((30, 17),))
 
@@ -535,18 +577,26 @@ def cistern(M):
     M.dec("bones", ((35, 13), (14, 23)))
     M.dec("skull", ((4, 23),))
     M.dec("cobweb_l", ((4, 7),))
-    # storeroom
+    # storeroom: the brazier puzzle. Three sun-marked braziers; light them so
+    # all three burn at once and the storekeeper's heart container appears.
     M.ents("shelves", ((5, 27), (9, 27)))
-    M.ents("crate", ((4, 31), (4, 32), (5, 32), (13, 27), (14, 27), (14, 28)))
-    M.ents("barrel", ((12, 32), (13, 32), (14, 32), (14, 31)))
-    M.ents("sacks", ((7, 32), (8, 32), (11, 27)))
-    M.ents("urn", ((4, 29), (10, 32)))
+    M.ents("crate", ((13, 27), (14, 27), (4, 32), (5, 32)))
+    M.ents("barrel", ((12, 32), (13, 32)))
+    M.ent("sacks", 11, 27)
+    M.ent("urn", 14, 32)
+    M.ents("puzzle_brazier", ((4, 29), (14, 30), (9, 32)), puzzle="storeroom")
+    M.ent("heart_container", 9, 30, reveal="puzzle_storeroom")
+    M.dec("candles", ((8, 30), (10, 30)))
+    M.ent("tablet", 12, 29, text="Three suns for the keeper of stores. Let all three burn "
+          "together, and the keeper's gift is yours.")
     M.face("ent", "torch", (8, 12), 26)
     M.dec("cobweb_r", ((14, 29),))
-    M.ents("coin", ((6, 22), (8, 30)))
-    # slimes thrive in the damp
-    M.ents("slime", ((9, 13), (30, 10), (12, 20), (26, 20), (38, 22)))
-    M.ent("slime_crimson", 46, 22)
+    M.ent("coin", 6, 22)
+    # slimes thrive in the damp (west), crimson slimes in the flooded
+    # corners (east), bats hunt over the channel
+    M.ents("slime", ((9, 12), (28, 10), (14, 21)))
+    M.ents("slime_crimson", ((40, 11), (44, 21)))
+    M.ents("bat", ((20, 16), (33, 16)))
 
 
 def build():
@@ -579,10 +629,15 @@ def validate(M):
     taken = {}
     for e in M.entities:
         x, y = e["cell"]
-        if e["type"] in ("torch", "banner", "door", "exit", "key_spawn", "light_shaft"):
+        if e["type"] in ("torch", "banner", "door", "exit", "key_spawn", "light_shaft",
+                         "arena_seal", "cracked_wall"):
             continue
         cells = [(x, y), (x + 1, y)] if e["type"] in WIDE else [(x, y)]
+        if e["type"] == "shrine":                 # 32 px wide, centred on its cell
+            cells = [(x - 1, y), (x, y), (x + 1, y)]
         for c in cells:
+            if e["type"] == "bat" and M.g[c[1]][c[0]] in ".=":
+                continue                          # bats fly over water
             if M.g[c[1]][c[0]] != ".":
                 err(f"{e['type']} at {(x, y)} is not on floor ({M.g[c[1]][c[0]]})")
             if c in taken:
@@ -604,7 +659,10 @@ def preview(M):
     marks = {"slime": "s", "slime_crimson": "S", "skeleton": "k", "chest": "C",
              "chest_ornate": "G", "door": "D", "exit": "E", "player_start": "P",
              "key_spawn": "K", "coin": "$", "heart": "h", "column": "O",
-             "column_broken": "o", "bars": "|", "bars_broken": "/", "sign": "?"}
+             "column_broken": "o", "bars": "|", "bars_broken": "/", "sign": "?",
+             "archer": "a", "bat": "b", "warden": "W", "shrine": "+", "shrine_wide": "+",
+             "lever": "L", "puzzle_brazier": "f", "tablet": "T", "cracked_wall": "X",
+             "heart_container": "H", "arena_seal": "="}
     out = []
     for y in range(M.h):
         row = []

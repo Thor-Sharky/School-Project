@@ -107,7 +107,7 @@ func _test_wiring() -> void:
 	for r in main.rooms:
 		coins += _pickups(r, Pickup.Kind.COIN).size()
 		hearts += _pickups(r, Pickup.Kind.HEART).size()
-	check_eq(coins, 16, "16 coins placed in the dungeon")
+	check_eq(coins, 15, "15 coins placed in the dungeon")
 	check_eq(hearts, 3, "3 heart pickups placed")
 	var cavern := _room("Room02_SlimeCavern")
 	var hall := _room("Room03_BoneHall")
@@ -293,18 +293,21 @@ func _test_vault_chests() -> void:
 	var coin_chest: Node = chests.filter(func(c: Node) -> bool: return c.contents == "coins")[0]
 	var heart_chest: Node = chests.filter(func(c: Node) -> bool: return c.contents == "heart")[0]
 	# interact from far away does nothing
-	await _warp(vault, Vector2i(21, 19))
+	await _warp(vault, Vector2i(16, 18))
+	await wait_physics(2)
+	check(player.interact_target == null and not player.prompt.visible, "no prompt with nothing in reach")
 	await tap(&"interact")
 	check(not ornate.is_open, "interact does nothing away from chests")
 	# walk up to the ornate chest and press E
 	player.global_position = ornate.global_position + Vector2(0, 30)
 	await wait_physics(2)
 	await _hold(&"move_up", 0.4)
-	check(ornate.prompt.visible, "'E' prompt shows next to a closed chest")
+	check(player.interact_target == ornate.interactable and player.prompt.text() == "Open",
+			"'[E] Open' prompt shows next to a closed chest")
 	await tap(&"interact")
 	check(ornate.is_open, "pressing E opens the chest")
 	await wait_physics(2)
-	check(not ornate.prompt.visible, "prompt hidden once opened")
+	check(player.interact_target == null and not player.prompt.visible, "prompt hidden once opened")
 	await wait_seconds(1.4)
 	if not GameState.has_key("gold"):
 		var keys := _pickups(vault, Pickup.Kind.KEY)

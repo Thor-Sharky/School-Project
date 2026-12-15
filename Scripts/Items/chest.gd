@@ -1,6 +1,7 @@
 extends StaticBody2D
-## Treasure chest. Press Interact (E) next to it to open; it pops out its
-## contents (coins, a heart or a key) as pickups.
+## Treasure chest. Interact ("Open") next to it to open; it pops out its
+## contents (coins, a heart or a key) as pickups. Remembered in the save: an
+## opened chest stays open, and a key or heart left inside is still there.
 
 signal opened(chest)
 
@@ -11,45 +12,29 @@ signal opened(chest)
 @export var key_id: String = ""
 
 var is_open: bool = false
-var _player_near: bool = false
-var _time: float = 0.0
+var memory_id: String = ""
 
 @onready var sprite: AnimatedSprite2D = $Sprite
-@onready var prompt: Sprite2D = $Prompt
-@onready var detect: Area2D = $Detect
+@onready var interactable: Interactable = $Interact
 
 
 func _ready() -> void:
+	add_to_group("persistent")
+	memory_id = GameState.world_id(self)
 	sprite.play(StringName(_kind() + "_closed"))
-	prompt.visible = false
-	detect.body_entered.connect(_on_body_entered)
-	detect.body_exited.connect(_on_body_exited)
+	interactable.interacted.connect(func(_p: Player) -> void: open())
 
 
 func _kind() -> String:
 	return "ornate" if ornate else "wood"
 
 
-func _process(delta: float) -> void:
-	_time += delta
-	prompt.visible = _player_near and not is_open
-	if prompt.visible:
-		prompt.position.y = -26.0 + round(sin(_time * 4.0))
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("interact") and _player_near and not is_open:
-		var player := get_tree().get_first_node_in_group("player") as Player
-		if player and not player.is_dead():
-			get_viewport().set_input_as_handled()
-			open()
-
-
 func open() -> void:
 	if is_open:
 		return
 	is_open = true
-	prompt.visible = false
+	interactable.enabled = false
+	GameState.remember(memory_id, "open")
 	sprite.play(StringName(_kind() + "_open"))
 	AudioManager.play_sfx("chest_open")
 	opened.emit(self)
@@ -58,23 +43,37 @@ func open() -> void:
 			func() -> void: sprite.play(StringName(_kind() + "_opened")), CONNECT_ONE_SHOT)
 
 
+func _item_id() -> String:
+	return memory_id + "/item" if memory_id != "" else ""
+
+
 func _release_contents() -> void:
 	var mouth := global_position + Vector2(0, -6)
 	match contents:
 		"key":
-			Loot.spawn_key(self, key_id, mouth, Vector2(0, 30), 150.0, 4.0)
+			var k := Loot.spawn_key(self, key_id, mouth, Vector2(0, 30), 150.0, 4.0)
+			if k:
+				k.memory_id = _item_id()
 			FX.spawn(self, &"sparkle", mouth + Vector2(0, -6))
 		"heart":
-			Loot.spawn(self, Loot.HEART_SCENE, mouth, Vector2(0, 30), 150.0, 4.0)
+			var h := Loot.spawn(self, Loot.HEART_SCENE, mouth, Vector2(0, 30), 150.0, 4.0)
+			if h:
+				h.memory_id = _item_id()
 	if coin_amount > 0:
 		Loot.burst_coins(self, mouth, coin_amount, Vector2(0, 0.9))
 
 
-func _on_body_entered(body: Node) -> void:
-	if body is Player:
-		_player_near = true
-
-
-func _on_body_exited(body: Node) -> void:
-	if body is Player:
-		_player_near = false
+## Called by Main after a save is loaded.
+func apply_memory() -> void:
+	if GameState.recall(memory_id) != "open" or is_open:
+		return
+	is_open = true
+	interactable.enabled = false
+	sprite.play(StringName(_kind() + "_opened"))
+	if contents in ["key", "heart"] and GameState.recall(_item_id()) != "taken":
+		# The item was never picked up: it waits on the floor in front.
+		var spot := global_position + Vector2(0, 14)
+		var p := Loot.spawn_key(self, key_id, spot) if contents == "key" \
+				else Loot.spawn(self, Loot.HEART_SCENE, spot)
+		if p:
+			p.memory_id = _item_id()

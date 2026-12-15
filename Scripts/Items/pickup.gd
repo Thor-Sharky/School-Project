@@ -1,12 +1,14 @@
 class_name Pickup
 extends Area2D
-## A collectible on the floor: coin, heart or key. Collected by touching it.
+## A collectible on the floor: coin, heart, key or heart container. Collected
+## by touching it. Pickups placed in a room (and keys/hearts that came out of a
+## chest or a cleared room) are remembered in the save once taken.
 ## Freshly dropped loot "pops" out in a little arc (a fake height drawn as a
 ## sprite offset) and cannot be collected until it lands.
 
 signal collected(pickup: Pickup)
 
-enum Kind { COIN, HEART, KEY }
+enum Kind { COIN, HEART, KEY, CONTAINER }
 
 const GRAVITY := 520.0
 const BOUNCE := 0.35
@@ -17,6 +19,11 @@ const BOUNCE := 0.35
 @export var key_id: String = "iron"
 ## Coins slide toward a player standing this close (0 = off).
 @export var magnet_radius: float = 0.0
+## Hidden (and not collectable) until this world flag is set ("" = always there).
+@export var reveal_flag: String = ""
+
+## Stable id for the save ("" = not remembered).
+var memory_id: String = ""
 
 var is_collected: bool = false
 var height: float = 0.0
@@ -33,6 +40,9 @@ var _room: Room
 
 func _ready() -> void:
 	add_to_group("pickups")
+	add_to_group("persistent")
+	if memory_id == "":
+		memory_id = GameState.world_id(self)
 	_time = randf() * TAU
 	match kind:
 		Kind.COIN:
@@ -42,8 +52,38 @@ func _ready() -> void:
 			sprite.play(&"heart")
 		Kind.KEY:
 			sprite.play(StringName("key_" + key_id))
+		Kind.CONTAINER:
+			sprite.play(&"heart_container")
 	_room = _find_room()
 	_update_visual()
+	if reveal_flag != "":
+		_set_hidden(not GameState.has_flag(reveal_flag))
+		GameState.flag_set.connect(_on_flag_set)
+
+
+func is_hidden() -> bool:
+	return not visible
+
+
+func _set_hidden(hidden: bool) -> void:
+	visible = not hidden
+	set_deferred("monitoring", not hidden)
+
+
+func _on_flag_set(flag: String) -> void:
+	if flag == reveal_flag and is_hidden() and not is_collected:
+		_set_hidden(false)
+		FX.spawn(self, &"sparkle", global_position + Vector2(0, -8))
+		pop(Vector2.ZERO, 90.0, 2.0)
+
+
+## Called by Main after a save is loaded.
+func apply_memory() -> void:
+	if memory_id != "" and GameState.recall(memory_id) == "taken":
+		is_collected = true
+		queue_free()
+	elif reveal_flag != "":
+		_set_hidden(not GameState.has_flag(reveal_flag))
 
 
 ## Launches the pickup in an arc. Call before or after adding it to the tree.
@@ -60,7 +100,7 @@ func is_airborne() -> bool:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
-	if is_collected:
+	if is_collected or not visible:
 		return
 	if _airborne:
 		_fly(delta)
@@ -160,6 +200,12 @@ func _collect(player: Player) -> void:
 		Kind.KEY:
 			GameState.add_key(key_id)
 			AudioManager.play_sfx("key_get")
+		Kind.CONTAINER:
+			GameState.bonus_hearts += 1
+			player.set_max_health(player.health.max_health + 1)
+			AudioManager.play_sfx("heart_container")
+			Events.show_message("Heart container! Your health grows by one heart.")
+	GameState.remember(memory_id, "taken")
 	FX.spawn(self, &"sparkle", global_position + Vector2(0, -6 - height))
 	collected.emit(self)
 	queue_free()

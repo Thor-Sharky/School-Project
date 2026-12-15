@@ -1,6 +1,9 @@
 extends Node2D
 ## Gameplay root. Owns the dungeon, player and camera; tracks the current room
 ## and performs room transitions (camera pan + player walks through the door).
+## v2: starts a new run, or restores the one in `SaveGame.pending` (Continue,
+## "Rise at the shrine"): the world's memory is applied to every persistent
+## object and the knight stands up at the last shrine used.
 
 signal room_entered(room: Room)
 signal game_finished(won: bool)
@@ -24,13 +27,32 @@ var finished: bool = false
 @onready var pause_menu: PauseMenu = $PauseMenu
 
 
+## Hearts the knight starts with (heart containers add to it).
+var base_hearts: int = 5
+var restored: bool = false
+
+
 func _ready() -> void:
-	GameState.reset_run()
+	var save := SaveGame.pending
+	SaveGame.pending = {}
+	restored = not save.is_empty()
+	if restored:
+		GameState.from_dict(save)
+	else:
+		GameState.reset_run()
 	for node in get_tree().get_nodes_in_group("rooms"):
 		rooms.append(node as Room)
 	var start := dungeon.find_child("PlayerStart", true, false) as Marker2D
 	if start:
 		player.global_position = start.global_position
+	base_hearts = player.health.max_health
+	_apply_world_memory()
+	if GameState.bonus_hearts > 0:
+		player.set_max_health(base_hearts + GameState.bonus_hearts)
+	if restored:
+		var shrine := find_shrine(GameState.shrine_id)
+		if shrine:
+			player.global_position = shrine.spawn_point()
 	current_room = room_at(player.global_position)
 	assert(current_room != null, "player must start inside a room")
 	camera.bounds = current_room.get_world_rect()
@@ -48,6 +70,23 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Applies the world's memory (from a loaded save) to the level: opened doors
+## and chests, dead enemies, taken pickups, broken walls, lit shrines, flags.
+func _apply_world_memory() -> void:
+	get_tree().call_group("persistent", "apply_memory")
+	for r in rooms:
+		r.refresh_after_load()
+
+
+func find_shrine(id: String) -> Shrine:
+	if id == "":
+		return null
+	for node in get_tree().get_nodes_in_group("shrines"):
+		if (node as Shrine).memory_id == id:
+			return node
+	return null
 
 
 func room_at(world_pos: Vector2) -> Room:
@@ -91,9 +130,22 @@ func _on_player_died() -> void:
 		return
 	finished = true
 	GameState.run_active = false
+	GameState.deaths += 1
+	_record_death_in_save()
 	AudioManager.stop_music(0.8)
 	game_finished.emit(false)
 	get_tree().create_timer(0.9, false).timeout.connect(_go_to.bind(GAME_OVER_SCENE))
+
+
+## The death counter survives rising at the shrine (the rest of the run
+## returns to the saved state).
+func _record_death_in_save() -> void:
+	if not GameState.run_saved:
+		return
+	var data := SaveGame.read()
+	if not data.is_empty():
+		data["deaths"] = GameState.deaths
+		SaveGame.write(data)
 
 
 func _on_victory() -> void:

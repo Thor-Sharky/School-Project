@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Items/heart.png" id="2"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Items/key_iron.png" id="3"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Items/key_gold.png" id="4"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Items/heart_container.png" id="5"]
 
 [sub_resource type="AtlasTexture" id="atlas_1"]
 atlas = ExtResource("1")
@@ -75,6 +76,22 @@ region = Rect2(32, 0, 16, 16)
 
 [sub_resource type="AtlasTexture" id="atlas_18"]
 atlas = ExtResource("4")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="atlas_19"]
+atlas = ExtResource("5")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="atlas_20"]
+atlas = ExtResource("5")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="atlas_21"]
+atlas = ExtResource("5")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="atlas_22"]
+atlas = ExtResource("5")
 region = Rect2(48, 0, 16, 16)
 
 [resource]
@@ -151,5 +168,22 @@ animations = [{
 }],
 "loop": true,
 "name": &"key_gold",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("atlas_19")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_20")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_21")
+}, {
+"duration": 1.0,
+"texture": SubResource("atlas_22")
+}],
+"loop": true,
+"name": &"heart_container",
 "speed": 6.0
 }]

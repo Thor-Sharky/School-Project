@@ -479,8 +479,72 @@ def build_ui():
                          "notes": "White vignette mask; tint with modulate (low-health pulse)."})
 
 
+def build_world_v2():
+    """v2 world objects: shrine, lever, puzzle brazier, heart container,
+    lore tablet, cracked wall, arcane ward."""
+    import world2 as w2
+    tres = "res://Resources/SpriteFrames/world_frames.tres"
+    path = "res://Assets/Sprites/Environment/shrine.png"
+    states = ("dormant", "lit", "pray")
+    reg.save_sheet(path, [w2.shrine_frames(s) for s in states], (32, 48), list(states),
+                   "Sun shrine (pray: heal + save). Anchor (16, 45).", anims=[
+                       {"name": "dormant", "desc": "4 frames @ 4 fps, loop — a dim ember"},
+                       {"name": "lit", "desc": "4 frames @ 8 fps, loop — flame and disc glint"},
+                       {"name": "pray", "desc": "4 frames @ 10 fps, once — rays burst out"}])
+    reg.add_anim(tres, "dormant", path, (32, 48), [(i, 0) for i in range(4)], 4, True)
+    reg.add_anim(tres, "lit", path, (32, 48), [(i, 1) for i in range(4)], 8, True)
+    reg.add_anim(tres, "pray", path, (32, 48), [(i, 2) for i in range(4)], 10, False)
+
+    path = "res://Assets/Sprites/Environment/lever.png"
+    reg.save_sheet(path, [w2.lever_frames()], (16, 32), ["lever"],
+                   "Floor lever, anchor (8, 29).", anims=[
+                       {"name": "lever_off", "desc": "frame 0"},
+                       {"name": "lever_pull", "desc": "frames 0-2 @ 12 fps, once"},
+                       {"name": "lever_on", "desc": "frame 2"}])
+    reg.add_anim(tres, "lever_off", path, (16, 32), [(0, 0)], 1, False)
+    reg.add_anim(tres, "lever_pull", path, (16, 32), [(0, 0), (1, 0), (2, 0, 2.0)], 12, False)
+    reg.add_anim(tres, "lever_on", path, (16, 32), [(2, 0)], 1, False)
+
+    path = "res://Assets/Sprites/Environment/puzzle_brazier.png"
+    reg.save_sheet(path, [w2.puzzle_brazier_frames("cold"), w2.puzzle_brazier_frames("burning"),
+                          w2.puzzle_brazier_frames("low")], (16, 32), ["cold", "burning", "low"],
+                   "Puzzle brazier with a sun mark, anchor (8, 29).", anims=[
+                       {"name": "brazier_cold", "desc": "frame 0"},
+                       {"name": "brazier_burning", "desc": "4 frames @ 8 fps, loop"},
+                       {"name": "brazier_low", "desc": "4 frames @ 10 fps, loop — about to go out"}])
+    reg.add_anim(tres, "brazier_cold", path, (16, 32), [(0, 0)], 1, False)
+    reg.add_anim(tres, "brazier_burning", path, (16, 32), [(i, 1) for i in range(4)], 8, True)
+    reg.add_anim(tres, "brazier_low", path, (16, 32), [(i, 2) for i in range(4)], 10, True)
+
+    path = "res://Assets/Sprites/Environment/cracked_wall.png"
+    reg.save_sheet(path, [w2.cracked_wall_frames()], (32, 32), ["cracked_wall"],
+                   "Breakable wall in a 2x2-tile opening; origin = bottom centre.", anims=[
+                       {"name": "cracked_wall", "desc": "frames 0-2 = damage after 0/1/2 hits, "
+                        "3 = broken (rubble only)"}])
+    reg.add_anim(tres, "cracked_wall", path, (32, 32), [(i, 0) for i in range(4)], 1, False)
+
+    path = "res://Assets/Sprites/Environment/ward.png"
+    reg.save_sheet(path, [w2.ward_frames("loop"), w2.ward_frames("rise")], (16, 32),
+                   ["loop", "rise"], "Arcane barrier segment, tile side by side, anchor (8, 30).",
+                   anims=[{"name": "ward", "desc": "4 frames @ 8 fps, loop"},
+                          {"name": "ward_rise", "desc": "4 frames @ 12 fps, once"}])
+    reg.add_anim(tres, "ward", path, (16, 32), [(i, 0) for i in range(4)], 8, True)
+    reg.add_anim(tres, "ward_rise", path, (16, 32), [(i, 1) for i in range(4)], 12, False)
+
+    reg.save_image("res://Assets/Sprites/Environment/tablet.png", w2.tablet(),
+                   "16x32 lore tablet, anchor (8, 30).")
+
+    path = "res://Assets/Sprites/Items/heart_container.png"
+    frames = w2.heart_container_frames()
+    reg.save_sheet(path, [frames], (16, 16), ["heart_container"],
+                   "Heart container pickup (+1 max heart), anchor (8, 14).", anims=[
+                       {"name": "heart_container", "desc": "4 frames @ 6 fps, loop — shine"}])
+    reg.add_anim("res://Resources/SpriteFrames/items_frames.tres", "heart_container", path,
+                 (16, 16), [(i, 0) for i in range(4)], 6, True)
+
+
 STAGES = [build_palette, build_player, build_effects, build_combat_fx, build_enemies,
-          build_environment, build_items, build_ui]
+          build_environment, build_items, build_world_v2, build_ui]
 
 
 def main():

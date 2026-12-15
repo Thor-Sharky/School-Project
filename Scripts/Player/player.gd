@@ -19,6 +19,8 @@ signal dodged(direction: Vector2)
 ## Emitted on each walk contact frame (left / right foot plant).
 signal footstep
 signal died
+## The object the Interact key would use now changed (null = none in reach).
+signal interact_target_changed(target: Interactable)
 
 enum State { MOVE, ATTACK, DODGE, HURT, DEAD }
 
@@ -73,6 +75,9 @@ var state: State = State.MOVE
 var facing: Vector2 = Vector2.DOWN
 ## When false the player ignores input (room transitions, menus, death).
 var controls_enabled: bool = true
+## The Interactable the knight would use with the Interact key (null = none).
+var interact_target: Interactable = null
+var prompt: InteractPrompt
 ## Name of the move being performed ("attack1", "attack2", "roll" or "").
 var current_move: String = ""
 ## Seconds since the current move started.
@@ -114,6 +119,9 @@ func _ready() -> void:
 	hurtbox.hurt.connect(_on_hurt)
 	health.changed.connect(func(c: int, m: int) -> void: health_changed.emit(c, m))
 	health.died.connect(_die)
+	prompt = InteractPrompt.new()
+	prompt.name = "InteractPrompt"
+	add_child(prompt)
 
 
 ## Reads each move's per-frame durations from the knight SpriteFrames.
@@ -138,6 +146,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_attack_pressed_at = _clock
 	elif event.is_action_pressed("dodge"):
 		_dodge_pressed_at = _clock
+	elif event.is_action_pressed("interact"):
+		if state == State.MOVE and interact_target != null and interact_target.is_available():
+			get_viewport().set_input_as_handled()
+			interact_target.interact(self)
 
 
 func _physics_process(delta: float) -> void:
@@ -157,6 +169,29 @@ func _physics_process(delta: float) -> void:
 		State.DEAD:
 			velocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 	move_and_slide()
+	_update_interact_target()
+
+
+# ------------------------------------------------------------------ interaction
+## Picks the nearest usable object in reach, preferring the one the knight
+## faces, so exactly one prompt shows even between two chests.
+func _update_interact_target() -> void:
+	var best: Interactable = null
+	if state == State.MOVE and controls_enabled and _auto_walk_time <= 0.0:
+		var best_score := INF
+		for node in get_tree().get_nodes_in_group("interactables"):
+			var ia := node as Interactable
+			if ia == null or not ia.is_available():
+				continue
+			var to := ia.global_position - global_position
+			var score := to.length() - facing.dot(to.normalized()) * 10.0
+			if score < best_score:
+				best_score = score
+				best = ia
+	if best != interact_target:
+		interact_target = best
+		prompt.show_for(best)
+		interact_target_changed.emit(best)
 
 
 # ------------------------------------------------------------------------ input
@@ -475,6 +510,18 @@ func _start_invulnerability() -> void:
 
 func heal(amount: int) -> int:
 	return health.heal(amount)
+
+
+## Changes the number of hearts (heart containers, loading a save).
+func set_max_health(value: int, refill: bool = true) -> void:
+	health.max_health = maxi(1, value)
+	health.current = health.max_health if refill else mini(health.current, health.max_health)
+	health.changed.emit(health.current, health.max_health)
+
+
+func heal_full() -> void:
+	health.current = health.max_health
+	health.changed.emit(health.current, health.max_health)
 
 
 func is_dead() -> bool:

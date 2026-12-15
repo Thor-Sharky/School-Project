@@ -1,6 +1,8 @@
 extends Node
 ## Title screen: the Hall of Bones drifts by in the background while the logo
-## and menu sit on top. Start / Options / Controls / Quit.
+## and menu sit on top. Continue (when a save exists) / New Game / Options /
+## Controls / Quit. A save that cannot be read is ignored and the hint line
+## says so.
 
 const GAME_SCENE := "res://Main.tscn"
 const DRIFT_SPEED := 9.0          # px per second
@@ -10,7 +12,9 @@ const DRIFT_SPEED := 9.0          # px per second
 @onready var logo: TextureRect = $UI/Logo
 @onready var tagline: Label = $UI/Tagline
 @onready var menu: VBoxContainer = $UI/Menu
+@onready var continue_button: Button = $UI/Menu/Continue
 @onready var start_button: Button = $UI/Menu/Start
+@onready var hint: Label = $UI/Hint
 @onready var options_button: Button = $UI/Menu/Options
 @onready var controls_button: Button = $UI/Menu/Controls
 @onready var quit_button: Button = $UI/Menu/Quit
@@ -28,6 +32,12 @@ func _ready() -> void:
 	get_tree().paused = false
 	GameState.run_active = false
 	quit_button.visible = not OS.has_feature("web")
+	var save := SaveGame.read()
+	continue_button.visible = not save.is_empty()
+	if SaveGame.last_error != "":
+		hint.text = SaveGame.error_message()
+		hint.add_theme_color_override("font_color", Color(0.95, 0.6, 0.45))
+	continue_button.pressed.connect(_on_continue)
 	start_button.pressed.connect(_on_start)
 	options_button.pressed.connect(_open_sub.bind(options))
 	controls_button.pressed.connect(_open_sub.bind(controls))
@@ -43,7 +53,7 @@ func _ready() -> void:
 	camera.position = Vector2(rect.position.x + 320.0, rect.get_center().y)
 	AudioManager.play_music("title", 1.5)
 	_intro()
-	UISounds.focus_quietly(start_button)
+	UISounds.focus_quietly(continue_button if continue_button.visible else start_button)
 
 
 func _process(delta: float) -> void:
@@ -66,9 +76,25 @@ func _intro() -> void:
 	t.tween_property(menu, "modulate:a", 1.0, 0.4)
 
 
+func _on_continue() -> void:
+	if _starting or SceneFader.is_busy():
+		return
+	var save := SaveGame.read()
+	if save.is_empty():
+		continue_button.visible = false
+		return
+	SaveGame.pending = save
+	_begin()
+
+
 func _on_start() -> void:
 	if _starting or SceneFader.is_busy():
 		return
+	SaveGame.pending = {}
+	_begin()
+
+
+func _begin() -> void:
 	_starting = true
 	for b in menu.get_children():
 		if b is Button:

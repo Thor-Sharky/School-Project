@@ -74,8 +74,8 @@ Fairness rules (handbook 43.3, 44.3):
 | Room | Role | Enters from / notices first | Threats (in teaching order) | Landmark | After completion |
 |---|---|---|---|---|---|
 | The Forgotten Cells | Story + tutorial, safe | The broken bars of the knight's own cell | Training dummy (teach attack); one slime at the guard post (test attack and dodge) | Row of barred cells, the guard-room arch | Shrine 1 in the guard room is the first checkpoint |
-| Flooded Cistern | Combat arena + optional puzzle | Steps down from the corridor; the water channel | Slimes (test), crimson slimes in the flooded corner (teach controller), bats over the channel (teach flanker) | The channel and its three bridges | The Iron Key appears on the landing. The storeroom's brazier puzzle opens an alcove with a heart container |
-| Hall of Bones | Combat arena (pillar field) + shortcut | The long nave and its colonnades | A skeleton alone in the west transept (teach bruiser), archers on the apse dais (teach zoner, columns as cover), a mixed group in the east (combine) | The altar apse, the collapsed east end | Gate to the vault rises; a lever opens the shortcut down to the cells; a cracked wall hides a secret alcove |
+| Flooded Cistern | Combat arena + optional puzzle | Steps down from the corridor; the water channel | Slimes (test), crimson slimes in the flooded corners (teach controller), bats over the channel (teach flanker) | The channel and its three bridges | The Iron Key appears on the landing. In the storeroom, three sun braziers lit so they burn together reveal a heart container |
+| Hall of Bones | Combat arena (pillar field) + shortcut | The long nave and its colonnades | A skeleton alone by the landing from the cistern (teach bruiser), archers on the apse dais (teach zoner, columns as cover), a mixed group in the west before the vault gate (combine) | The altar apse, the collapsed east end | Gate to the vault rises; a lever at the foot of the forgotten stair behind the ossuary opens the shortcut down to the cells; a cracked wall hides a secret alcove |
 | Treasure Vault | Reward room, safe | The dais with the ornate chest | None | Octagonal reliquary | Shrine 2; the Gold Key |
 | Gate of Dawn: antechamber | Transition room | The grand staircase beyond the columns | Skeleton + archer + crimson slime (remix) | Daylight on the stairs | Shrine 3, right before the boss |
 | Gate of Dawn: stair hall | Boss arena | The Bone Warden at the top of the stairs | The Bone Warden | Light shafts, the exit | The arena gate opens, the seal on the exit breaks |
@@ -89,7 +89,7 @@ Fairness rules (handbook 43.3, 44.3):
 
 ## 7. Interaction (handbook 46)
 
-- One interaction key (E / gamepad Y) for every object: read, open, pull, pray.
+- One interaction key (E / gamepad Y) for every object: read, open, pull, pray, light. (Tutorial placards are the exception: they show their text as soon as the knight stands next to them, because they teach the keys.)
 - A prompt appears only above the nearest object the knight is facing or standing next to; it says what will happen ("Read", "Open", "Pull", "Pray").
 - A failed interaction says why ("Locked: needs the Gold Key", "The lever is stuck from this side").
 

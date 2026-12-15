@@ -587,6 +587,60 @@ Import into Godot 4.5.1 with the project default **Nearest** filter.
 - Frame size: **16x16 px**, grid 1 cols x 1 rows (sheet 16x16 px)
 - Notes: Interact prompt shown above chests.
 
+### `res://Assets/Sprites/Environment/shrine.png`
+
+- Frame size: **32x48 px**, grid 4 cols x 3 rows (sheet 128x144 px)
+- Rows: row 0: dormant (4 frames), row 1: lit (4 frames), row 2: pray (4 frames)
+- Animation `dormant`: 4 frames @ 4 fps, loop — a dim ember
+- Animation `lit`: 4 frames @ 8 fps, loop — flame and disc glint
+- Animation `pray`: 4 frames @ 10 fps, once — rays burst out
+- Notes: Sun shrine (pray: heal + save). Anchor (16, 45).
+
+### `res://Assets/Sprites/Environment/lever.png`
+
+- Frame size: **16x32 px**, grid 3 cols x 1 rows (sheet 48x32 px)
+- Rows: row 0: lever (3 frames)
+- Animation `lever_off`: frame 0
+- Animation `lever_pull`: frames 0-2 @ 12 fps, once
+- Animation `lever_on`: frame 2
+- Notes: Floor lever, anchor (8, 29).
+
+### `res://Assets/Sprites/Environment/puzzle_brazier.png`
+
+- Frame size: **16x32 px**, grid 4 cols x 3 rows (sheet 64x96 px)
+- Rows: row 0: cold (1 frames), row 1: burning (4 frames), row 2: low (4 frames)
+- Animation `brazier_cold`: frame 0
+- Animation `brazier_burning`: 4 frames @ 8 fps, loop
+- Animation `brazier_low`: 4 frames @ 10 fps, loop — about to go out
+- Notes: Puzzle brazier with a sun mark, anchor (8, 29).
+
+### `res://Assets/Sprites/Environment/cracked_wall.png`
+
+- Frame size: **32x32 px**, grid 4 cols x 1 rows (sheet 128x32 px)
+- Rows: row 0: cracked_wall (4 frames)
+- Animation `cracked_wall`: frames 0-2 = damage after 0/1/2 hits, 3 = broken (rubble only)
+- Notes: Breakable wall in a 2x2-tile opening; origin = bottom centre.
+
+### `res://Assets/Sprites/Environment/ward.png`
+
+- Frame size: **16x32 px**, grid 4 cols x 2 rows (sheet 64x64 px)
+- Rows: row 0: loop (4 frames), row 1: rise (4 frames)
+- Animation `ward`: 4 frames @ 8 fps, loop
+- Animation `ward_rise`: 4 frames @ 12 fps, once
+- Notes: Arcane barrier segment, tile side by side, anchor (8, 30).
+
+### `res://Assets/Sprites/Environment/tablet.png`
+
+- Frame size: **16x32 px**, grid 1 cols x 1 rows (sheet 16x32 px)
+- Notes: 16x32 lore tablet, anchor (8, 30).
+
+### `res://Assets/Sprites/Items/heart_container.png`
+
+- Frame size: **16x16 px**, grid 4 cols x 1 rows (sheet 64x16 px)
+- Rows: row 0: heart_container (4 frames)
+- Animation `heart_container`: 4 frames @ 6 fps, loop — shine
+- Notes: Heart container pickup (+1 max heart), anchor (8, 14).
+
 ### `res://Assets/Fonts/dungeonbound_font.fnt`
 
 - Frame size: **8x10 px**, grid 16 cols x 6 rows (sheet 128x60 px)

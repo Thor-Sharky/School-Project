@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Environment/tablet.gd" id="1"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Environment/tablet.png" id="2"]
+[ext_resource type="Texture2D" path="res://Assets/Sprites/Effects/shadow.png" id="3"]
+[ext_resource type="Script" path="res://Scripts/Systems/interactable.gd" id="4"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(12, 6)
+
+[sub_resource type="CircleShape2D" id="reach"]
+radius = 22.0
+
+[node name="Tablet" type="StaticBody2D" groups=["solid"]]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="Shadow" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.45)
+texture = ExtResource("3")
+offset = Vector2(0, -1)
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+offset = Vector2(0, -14)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -3)
+shape = SubResource("body")
+
+[node name="Interact" type="Area2D" parent="."]
+script = ExtResource("4")
+verb = "Read"
+prompt_offset = Vector2(0, -36)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interact"]
+position = Vector2(0, 4)
+shape = SubResource("reach")

@@ -23,7 +23,9 @@ const LAYOUTS_JSON := "res://tools/rooms/layouts.json"
 const TILESET_PATH := "res://Resources/Tilesets/dungeon_tileset.tres"
 const ROOM_SCRIPT := "res://Scripts/Systems/room.gd"
 const WATER_FPS := 5.0
-## Physics layer 10 ("water").
+## Physics layer 10 ("low"): water, dais risers and balustrades. Walkers (the
+## knight, slimes, skeletons) are stopped by it; bats, arrows and sight lines
+## pass over it, so archers on a dais can shoot down into the nave.
 const WATER_LAYER := 512
 
 const ENV := "res://Scenes/Environment/"
@@ -65,6 +67,18 @@ const ENTITY_SCENES := {
 	"chest_ornate": ["res://Scenes/Items/Chest.tscn", "floor"],
 	"door": ["res://Scenes/Items/Door.tscn", "door"],
 	"exit": ["res://Scenes/Items/ExitStairs.tscn", "door"],
+	# v2
+	"archer": ["res://Scenes/Enemies/Archer.tscn", "floor"],
+	"bat": ["res://Scenes/Enemies/Bat.tscn", "floor"],
+	"warden": ["res://Scenes/Enemies/BoneWarden.tscn", "wide"],
+	"shrine": [ENV + "Shrine.tscn", "floor"],
+	"shrine_wide": [ENV + "Shrine.tscn", "wide"],
+	"lever": [ENV + "Lever.tscn", "floor"],
+	"puzzle_brazier": [ENV + "PuzzleBrazier.tscn", "floor"],
+	"tablet": [ENV + "Tablet.tscn", "floor"],
+	"cracked_wall": [ENV + "CrackedWall.tscn", "door"],
+	"arena_seal": [ENV + "ArenaSeal.tscn", "seal"],
+	"heart_container": ["res://Scenes/Items/HeartContainer.tscn", "floor"],
 }
 
 var tmap: Dictionary
@@ -130,9 +144,10 @@ func _build_tileset() -> TileSet:
 			solid[_v(tmap["face_styles"][style][key])] = true
 	for key in tmap["wall_top"]:
 		solid[_v(tmap["wall_top"][key])] = true
+	var low: Dictionary = {}
 	for group in ["riser", "balustrade"]:
 		for key in tmap[group]:
-			solid[_v(tmap[group][key])] = true
+			low[_v(tmap[group][key])] = true
 	for group in ["floor", "floor_cracked", "floor_moss", "dais", "dais_shadow"]:
 		for c in tmap[group]:
 			walk[_v(c)] = true
@@ -159,6 +174,7 @@ func _build_tileset() -> TileSet:
 	var square := PackedVector2Array([Vector2(-half, -half), Vector2(half, -half),
 		Vector2(half, half), Vector2(-half, half)])
 	var all_cells: Dictionary = solid.duplicate()
+	all_cells.merge(low)
 	all_cells.merge(walk)
 	all_cells.merge(details)
 	all_cells.merge(arches)
@@ -168,6 +184,9 @@ func _build_tileset() -> TileSet:
 		if solid.has(cell):
 			data.add_collision_polygon(0)
 			data.set_collision_polygon_points(0, 0, square)
+		elif low.has(cell):
+			data.add_collision_polygon(1)
+			data.set_collision_polygon_points(1, 0, square)
 		# Overhead tiles y-sort at the foot of the wall they belong to (see
 		# _overhead_layer): arches sit one row above it, lintels two.
 		if arches.has(cell):
@@ -223,7 +242,7 @@ func _collect_lintels(layouts: Dictionary) -> void:
 		for dx in 2:
 			lintels[Vector2i(c.x + dx, c.y - 1)] = true
 	for e in layouts["entities"]:
-		if e["type"] == "door":
+		if e["type"] in ["door", "cracked_wall"]:
 			var c := _v(e["cell"])
 			for dx in 2:
 				lintels[Vector2i(c.x + dx, c.y - 2)] = true
@@ -362,6 +381,11 @@ func _place_entity(e: Dictionary, cell: Vector2i, root: Node, parent: Node) -> v
 			node.position = Vector2(cell.x * TILE + 8, cell.y * TILE)
 		"door":
 			node.position = Vector2(cell.x * TILE + TILE, (cell.y + 1) * TILE)
+		"seal":
+			# (cell) = left cell of the row it spans; the node sits at the
+			# bottom centre of that row.
+			var w := int(e.get("width", 2))
+			node.position = Vector2(cell.x * TILE + w * TILE * 0.5, (cell.y + 1) * TILE)
 	# Unique, readable names. Never let Godot auto-name siblings: generated
 	# "@Type@N" names are not meant to be saved, and a saved one can collide
 	# with a name generated at runtime (e.g. dropped loot), corrupting the tree.
@@ -380,6 +404,22 @@ func _place_entity(e: Dictionary, cell: Vector2i, root: Node, parent: Node) -> v
 			node.set("key_id", e.get("key_id", ""))
 		"door":
 			node.set("door_type", e["door_type"])
+			if e.has("flag"):
+				node.set("open_flag", e["flag"])
+		"exit":
+			node.set("requires_flag", e.get("requires", ""))
+		"warden":
+			node.set("dormant", true)
+		"tablet":
+			node.set("text", e["text"])
+		"arena_seal":
+			node.set("width_tiles", int(e.get("width", 2)))
+		"puzzle_brazier":
+			node.set("puzzle_id", e.get("puzzle", "storeroom"))
+		"heart_container":
+			node.set("reveal_flag", e.get("reveal", ""))
+		"lever":
+			node.set("flag", e.get("flag", "shortcut_open"))
 
 
 # ------------------------------------------------------------------ tile choice

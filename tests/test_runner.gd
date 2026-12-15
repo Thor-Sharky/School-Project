@@ -12,6 +12,9 @@ func _initialize() -> void:
 
 
 func _run_all() -> void:
+	# Never touch the player's real save file.
+	var save_game := root.get_node("SaveGame")
+	save_game.path = "user://test_savegame.json"
 	var wanted := OS.get_cmdline_user_args()
 	var files: Array[String] = []
 	for f in DirAccess.get_files_at(SUITE_DIR):
@@ -29,6 +32,8 @@ func _run_all() -> void:
 			print("[ERROR] could not load suite ", f)
 			total_fail += 1
 			continue
+		save_game.erase()
+		save_game.pending = {}
 		var suite = script.new()
 		suite.tree = self
 		suite.suite_name = f.get_basename()
@@ -43,6 +48,7 @@ func _run_all() -> void:
 			Input.action_release(a)
 		paused = false
 		Engine.time_scale = 1.0
+	save_game.erase()
 	print("TOTAL: %d checks, %d failures" % [total_checks, total_fail])
 	# Let the audio server free sounds that are still playing before exiting.
 	var audio := root.get_node_or_null("AudioManager")

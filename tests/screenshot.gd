@@ -8,6 +8,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	root.get_node("SaveGame").path = "user://screenshot_savegame.json"
 	var args := {}
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=", true, 1)

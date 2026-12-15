@@ -8,6 +8,29 @@ All notable changes to Dungeonbound. Versions follow semantic versioning
 A complete rework of the game based on the *2D Pixel Art, Animation and
 Top-Down Game Design Handbook*. See `docs/DESIGN.md` for the design brief.
 
+### World, progression and saving
+- Three sun shrines (cells, vault, before the boss): Pray to heal and save. After death, *Rise at the Shrine* returns to the last save; the main menu offers *Continue*
+- Save file: one versioned JSON file, written atomically, with stable ids for every persistent object; unreadable or newer files are ignored with a notice
+- The world remembers: opened chests and doors, killed monsters, taken pickups, broken walls, pulled levers, solved puzzles, the defeated boss
+- One interaction key for everything, with a "[E] Open / Pull / Pray / Read / Light" prompt above the one object that will react
+- Lever shortcut: a forgotten stair from the Hall of Bones back down to the cells
+- Storeroom puzzle: light three sun braziers so they burn together to reveal a heart container (+1 heart)
+- A cracked wall in the Hall of Bones hides an alcove (three sword blows)
+- Lore tablets tell the temple's story
+- Encounters reordered to teach, test, combine and remix; the vault is now a safe reward room
+- Boss arena: a ward seals the stair hall when the Bone Warden awakens; the exit stays sealed until it falls
+- Dais risers and balustrades are "low" obstacles: they stop walkers but not arrows, bats or sight lines
+
+### Player
+- Two-hit sword combo with anticipation, active and recovery frames read from the sprite sheet
+- Dodge roll with invulnerability frames, input buffering and cancel windows
+- Footsteps and dust
+
+### Enemies
+- A role for every enemy: slime (pressure), crimson slime (controller, acid puddles), skeleton (bruiser), skeleton archer (zoner), bat (flanker), Bone Warden (boss)
+- Readable state machine (idle, notice, chase, telegraph, attack, recover); every attack is telegraphed by pose, a glint and a sound
+- Wake-up grace, separation, archers that only shoot when visible and in line of sight
+
 ## [1.0.0] — 2026-12-14
 
 The original game.

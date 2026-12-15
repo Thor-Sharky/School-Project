@@ -30,6 +30,8 @@ const STATE_NAMES := ["idle", "notice", "chase", "telegraph", "attack", "recover
 @export var separation_radius: float = 16.0
 ## Height of the head above the feet (for the "!" and the debug label).
 @export var head_height: float = 26.0
+## A dormant enemy ignores the knight until `awaken()` (boss arenas).
+@export var dormant: bool = false
 
 @export_group("Loot")
 @export_range(0.0, 1.0) var coin_drop_chance: float = 0.6
@@ -53,6 +55,8 @@ var ai_state: AIState = AIState.IDLE
 ## Seconds spent in the current ai_state.
 var state_time: float = 0.0
 
+## Stable id for the save: placed enemies stay dead once killed and saved.
+var memory_id: String = ""
 var _hurt_timer: float = 0.0
 var _wake_timer: float = 0.0
 var _noticed: bool = false
@@ -65,6 +69,8 @@ var _noticed: bool = false
 
 func _ready() -> void:
 	add_to_group("enemies")
+	add_to_group("persistent")
+	memory_id = GameState.world_id(self)
 	health.max_health = max_health
 	health.current = max_health
 	hurtbox.hurt.connect(_on_hurt)
@@ -128,7 +134,28 @@ func get_player() -> Player:
 	return p
 
 
+## Called by Main after a save is loaded: enemies killed before the save
+## are gone.
+func apply_memory() -> void:
+	if GameState.recall(memory_id) == "dead":
+		is_dead = true
+		if navigator is Room:
+			(navigator as Room).forget_enemy(self)
+		queue_free()
+
+
+## Ends dormancy: the enemy notices the knight at once.
+func awaken() -> void:
+	dormant = false
+	_wake_timer = 0.0
+	if get_player() and not aggro:
+		aggro = true
+		_notice()
+
+
 func _update_aggro() -> void:
+	if dormant:
+		return
 	var p := get_player()
 	if p == null:
 		if aggro:
@@ -217,6 +244,7 @@ func _die() -> void:
 	hurtbox.invulnerable = true
 	set_deferred("collision_layer", 0)
 	GameState.enemies_defeated += 1
+	GameState.remember(memory_id, "dead")
 	AudioManager.play_sfx("enemy_die", 0.08)
 	_on_death_started()
 	defeated.emit(self)

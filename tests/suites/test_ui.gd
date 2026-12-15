@@ -277,9 +277,10 @@ func _test_main_menu() -> void:
 	var menu: Node = await load_scene(MENU)
 	await wait_frames(2)
 	check_eq(AudioManager.current_track, "title", "title music on the main menu")
-	check(menu.start_button.has_focus(), "Start Game has keyboard focus")
-	var buttons: Array = menu.menu.get_children().filter(func(n: Node) -> bool: return n is Button)
-	check(buttons.size() == 4, "menu offers Start / Options / Controls / Quit")
+	check(not menu.continue_button.visible, "no Continue without a save")
+	check(menu.start_button.has_focus(), "New Game has keyboard focus")
+	var buttons: Array = menu.menu.get_children().filter(func(n: Node) -> bool: return n is Button and n.visible)
+	check(buttons.size() == 4, "menu offers New Game / Options / Controls / Quit")
 	check(menu.backdrop.get_alive_enemy_count() > 0 and not menu.backdrop.is_active, "backdrop room is shown but asleep")
 	var cam_x: float = menu.camera.position.x
 	await wait_seconds(1.0)
@@ -304,7 +305,7 @@ func _test_main_menu() -> void:
 	check(not menu.controls.visible and menu.menu.visible, "Back closes Controls")
 	# start the game
 	menu.start_button.pressed.emit()
-	check(await _wait_for_scene(MAIN), "Start Game loads the dungeon")
+	check(await _wait_for_scene(MAIN), "New Game loads the dungeon")
 	check(GameState.run_active and GameState.coins == 0, "a fresh run starts")
 	await unload_scene(_scene())
 

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Scripts/Items/chest.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://Resources/SpriteFrames/chest_frames.tres" id="2"]
 [ext_resource type="Texture2D" path="res://Assets/Sprites/Effects/shadow.png" id="3"]
-[ext_resource type="Texture2D" path="res://Assets/Sprites/UI/prompt_e.png" id="4"]
+[ext_resource type="Script" path="res://Scripts/Systems/interactable.gd" id="4"]
 
 [sub_resource type="RectangleShape2D" id="body"]
 size = Vector2(14, 8)
@@ -30,16 +30,14 @@ offset = Vector2(0, -8)
 position = Vector2(0, -4)
 shape = SubResource("body")
 
-[node name="Detect" type="Area2D" parent="."]
+[node name="Interact" type="Area2D" parent="."]
 collision_layer = 256
 collision_mask = 2
 monitorable = false
+script = ExtResource("4")
+verb = "Open"
+prompt_offset = Vector2(0, -28)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Detect"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Interact"]
 position = Vector2(0, -2)
 shape = SubResource("detect")
-
-[node name="Prompt" type="Sprite2D" parent="."]
-z_index = 20
-position = Vector2(0, -26)
-texture = ExtResource("4")

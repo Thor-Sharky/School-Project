@@ -12,7 +12,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Environment/Torch.tscn" id="10_hs2yr"]
 [ext_resource type="PackedScene" path="res://Scenes/Items/Coin.tscn" id="11_rc5l3"]
 [ext_resource type="PackedScene" path="res://Scenes/Items/HeartPickup.tscn" id="12_42pqc"]
-[ext_resource type="PackedScene" path="res://Scenes/Enemies/Skeleton.tscn" id="13_8wo5q"]
+[ext_resource type="PackedScene" path="res://Scenes/Environment/Shrine.tscn" id="13_8wo5q"]
 
 [node name="Room04_Vault" type="Node2D"]
 y_sort_enabled = true
@@ -173,8 +173,8 @@ position = Vector2(104, 238)
 [node name="HeartPickup_37_14" parent="Entities" instance=ExtResource("12_42pqc")]
 position = Vector2(600, 238)
 
-[node name="Skeleton_21_18" parent="Entities" instance=ExtResource("13_8wo5q")]
-position = Vector2(344, 302)
+[node name="Shrine_21_20" parent="Entities" instance=ExtResource("13_8wo5q")]
+position = Vector2(344, 334)
 
 [node name="Overhead" type="TileMapLayer" parent="."]
 y_sort_enabled = true

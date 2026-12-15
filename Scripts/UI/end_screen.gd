@@ -29,7 +29,12 @@ func _ready() -> void:
 	coins_value.text = str(GameState.coins)
 	kills_value.text = str(GameState.enemies_defeated)
 	time_value.text = format_time(GameState.run_time)
-	retry_button.pressed.connect(_leave.bind(GAME_SCENE))
+	if not victory and GameState.run_saved and SaveGame.has_save():
+		# Death is a setback, not the end (handbook 54): back to the last shrine.
+		retry_button.text = "Rise at the Shrine"
+		retry_button.pressed.connect(_rise)
+	else:
+		retry_button.pressed.connect(_leave.bind(GAME_SCENE))
 	menu_button.pressed.connect(_leave.bind(MENU_SCENE))
 	UISounds.wire(buttons)
 	if victory:
@@ -62,6 +67,13 @@ func _intro() -> void:
 	t.tween_property(subtitle, "modulate:a", 1.0, 0.4)
 	t.tween_property(stats, "modulate:a", 1.0, 0.4)
 	t.tween_property(buttons, "modulate:a", 1.0, 0.3)
+
+
+func _rise() -> void:
+	if _leaving or SceneFader.is_busy():
+		return
+	SaveGame.pending = SaveGame.read()
+	_leave(GAME_SCENE)
 
 
 func _leave(path: String) -> void:

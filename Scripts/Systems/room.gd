@@ -52,6 +52,28 @@ func register_enemy(enemy: Enemy) -> void:
 	enemy.defeated.connect(_on_enemy_defeated)
 
 
+## Removes an enemy without counting it as a kill (it died before the save).
+func forget_enemy(enemy: Enemy) -> void:
+	_enemies.erase(enemy)
+
+
+## Called by Main after a save is loaded and dead enemies are removed: a room
+## that is now empty counts as cleared (silently), and its reward key waits on
+## the floor if it was never picked up.
+func refresh_after_load() -> void:
+	if is_cleared or get_alive_enemy_count() > 0:
+		return
+	is_cleared = true
+	if key_spawn_id != "" and GameState.recall(_reward_key_id()) != "taken":
+		var k := Loot.spawn_key(self, key_spawn_id, global_position + key_spawn_position)
+		if k:
+			k.memory_id = _reward_key_id()
+
+
+func _reward_key_id() -> String:
+	return room_id + "/reward_key"
+
+
 func set_active(on: bool) -> void:
 	is_active = on
 	for e in _enemies:
@@ -62,7 +84,7 @@ func set_active(on: bool) -> void:
 func get_alive_enemy_count() -> int:
 	var n := 0
 	for e in _enemies:
-		if is_instance_valid(e) and not e.is_dead:
+		if is_instance_valid(e) and not e.is_dead and not e.is_queued_for_deletion():
 			n += 1
 	return n
 
@@ -85,7 +107,9 @@ func _spawn_reward_key() -> void:
 
 func _drop_reward_key() -> void:
 	var pos := global_position + key_spawn_position
-	Loot.spawn_key(self, key_spawn_id, pos, Vector2.ZERO, 0.0, 40.0)
+	var k := Loot.spawn_key(self, key_spawn_id, pos, Vector2.ZERO, 0.0, 40.0)
+	if k:
+		k.memory_id = _reward_key_id()
 	FX.spawn(self, &"sparkle", pos + Vector2(0, -8))
 	AudioManager.play_sfx("key_appear")
 
@@ -131,6 +155,13 @@ func solid_cells_of(node: Node2D) -> Array[Vector2i]:
 func world_to_cell(world_pos: Vector2) -> Vector2i:
 	var local := world_pos - global_position
 	return Vector2i(floori(local.x / TILE), floori(local.y / TILE))
+
+
+## Marks cells solid or free in the pathfinding grid (breakable walls).
+func set_cells_solid(cells: Array[Vector2i], solid: bool) -> void:
+	for cell in cells:
+		if _astar.is_in_boundsv(cell):
+			_astar.set_point_solid(cell, solid)
 
 
 ## Frees a prop's nav cell (e.g. a smashed urn) so enemies and loot can use it.

@@ -107,15 +107,17 @@ Design contract: `docs/DESIGN.md`. Handbook chapters in brackets.
 - [x] Art, sounds and tests for each (tests/suites/test_enemies_v2.gd)
 
 **V2-3 World and progression** [42, 46-48, 54]
-- [ ] Shrines: heal, save, checkpoint; respawn at the last shrine
-- [ ] Versioned, atomic save file with stable IDs; Continue in the main menu; corrupt-save handling
-- [ ] Lever shortcut hall -> cells; brazier puzzle -> heart container; breakable secret wall; lore tablets
-- [ ] Encounters reordered: teach -> test -> combine -> remix; vault is a safe reward room
-- [ ] Boss arena with arena gate and sealed exit
+- [x] Shrines (Pray: heal + save), one per act; "Rise at the Shrine" after death; refused near monsters
+- [x] Versioned, atomic save file with stable IDs; Continue in the main menu; corrupt/newer-save handling
+- [x] Lever shortcut hall -> cells; brazier puzzle -> heart container; breakable secret wall; lore tablets
+- [x] Encounters reordered: teach -> test -> combine -> remix; vault is a safe reward room
+- [x] Boss arena: a ward seals the stair hall while the Warden lives; the exit is sealed until it falls
+- [x] One interaction key with a "[E] verb" prompt over the nearest usable object (moved up from V2-4)
+- [x] Tests: tests/suites/test_world_v2.gd (save file, restore, shrine, shortcut, puzzle, secret, arena)
 
 **V2-4 Readability, UI, comfort, audio** [25, 40, 49-50, 53, 57]
 - [ ] Map screen with explored rooms, symbols and player marker; objective text
-- [ ] Interaction prompts with verbs and failure reasons
+- [x] Interaction prompts with verbs and failure reasons (done in V2-3)
 - [ ] HUD: damage direction, boss bar, save confirmation
 - [ ] Occlusion: overhead lintels and tall props fade when an actor is behind them
 - [ ] Debug overlay (F3): collision, hit/hurtboxes, enemy states and paths, ground anchors
@@ -130,5 +132,5 @@ Design contract: `docs/DESIGN.md`. Handbook chapters in brackets.
 ## Not done / possible extensions
 - Not listened to on real speakers in this environment (no audio device in the container): sounds were checked numerically (levels, DC offset, clicks, loop seams) and through the engine's playback state.
 - Fullscreen toggle and a physical gamepad were not tested (headless / virtual display only); keyboard navigation of every menu is tested.
-- No save game between runs (each run is short); no difficulty settings or key rebinding.
+- No difficulty settings.
 - No web/desktop export presets are committed (export is done from the Godot editor).
