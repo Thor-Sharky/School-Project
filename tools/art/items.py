@@ -97,6 +97,18 @@ def chest_frames(ornate):
             c.rect(2, top, 12, 2, wood[1]); c.hline(2, 13, top, wood[3])
             c.vline(2, top, top + 1, trim[1]); c.vline(13, top, top + 1, trim[0])
         if ornate:
+            # v2 value pass (docs/VALUE_AUDIT.md): gold straps and bands on dark
+            # wood, so the vault's prize reads as light-on-dark in grayscale
+            for x in (4, 11):
+                c.vline(x, 9, 12, "S")
+            c.hline(3, 12, 11, "T")
+            if i == 0:
+                for x in (4, 11):
+                    c.vline(x, 4, 6, "S")
+                c.hline(2, 13, 4, "T"); c.hline(3, 12, 3, "S")
+                c.rect(7, 6, 2, 3, "U"); c.set(7, 8, "0")              # gold lock
+            else:
+                c.hline(3, 12, 6 - [0, 2, 4, 4][i] - 2, "T")           # lid band
             c.set(4, 10, "I"); c.set(11, 10, "I")                       # gems
         frames.append(c.outlined())
     return frames

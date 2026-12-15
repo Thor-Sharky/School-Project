@@ -210,6 +210,10 @@ _WINGS = {
 }
 
 
+# value scheme (membrane, leading edge, rib, body ramp); see docs/VALUE_AUDIT.md
+BAT_VALUES = ("k", "l", "j", "jkll")
+
+
 def bat(pose, mouth=False, dy=0):
     c = Canvas(24, 24)
     tip, trail = _WINGS[pose]
@@ -218,18 +222,22 @@ def bat(pose, mouth=False, dy=0):
             return (12 + (p[0] - 12) * side, p[1] + dy)
         sh_top, sh_bot = m((13.5, 9)), m((13.5, 13))
         wing = [sh_top, m(tip)] + [m(p) for p in trail] + [sh_bot]
-        _poly(c, wing, "j")
+        # v2 value pass (docs/VALUE_AUDIT.md): four schemes were measured in
+        # the cistern; the lighter one (k membranes, l leading edge, j rib,
+        # jkll body) was the only one to separate from lit water
+        membrane, edge, rib, body = BAT_VALUES
+        _poly(c, wing, membrane)
         for x, y in c.line_points(sh_top[0], sh_top[1], m(tip)[0], m(tip)[1]):
-            c.set(x, y, "k")
+            c.set(x, y, edge)
         for p in trail[:1]:
             q = m(p)
             for x, y in c.line_points(sh_top[0], sh_top[1] + 1, q[0], q[1]):
-                if c.get(x, y) == "j":
-                    c.set(x, y, "i")
-    c.shaded_ellipse(12, 11.5 + dy, 3.5, 4.5, "ijkl")
+                if c.get(x, y) == membrane:
+                    c.set(x, y, rib)
+    c.shaded_ellipse(12, 11.5 + dy, 3.5, 4.5, body)
     for ex in (10, 13):                         # ears
-        c.set(ex, 6 + dy, "k")
-        c.set(ex + (0 if ex < 12 else 1) - (1 if ex < 12 else 0), 7 + dy, "j")
+        c.set(ex, 6 + dy, "l")
+        c.set(ex + (0 if ex < 12 else 1) - (1 if ex < 12 else 0), 7 + dy, "k")
     c.set(10, 10 + dy, "J" if mouth else "I")   # eyes
     c.set(13, 10 + dy, "J" if mouth else "I")
     if mouth:

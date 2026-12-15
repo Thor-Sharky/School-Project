@@ -6,7 +6,7 @@
 ############viiiiiiiiiiiiiiiiivv#########################################ttttttttiiiitttgtttt###########
 ###########vvivvvvvvvvvvvvvvvivvv########################################ttttttttiWi*tttttttt##~~~~~~~~#
 ##########vvvivv___________vvivvvv######################################tttttttttiiiittttttttt#~*wwww*~#
-#########vv*viv|_*_______*_|vivv*vv#####################################tttttttttiiiittttttttt#~ww+www~#
+#########vv*viv|___*___*___|vivv*vv#####################################tttttttttiiiittttttttt#~ww+www~#
 ########vvvvviv|_____G_____|vivvvvvv#####################################*tt|^^^^^^^^^^^^|tt*##~wwwwww~#
 ##*ttt*vvvvvviv|___________|vivvvvvvv*ttt*###############################ttt|^^^^^^^^^^^^|ttt##~wwwwww~#
 ##tt$ttvvvvvviv|___________|vivvvvvvvtt$tt###############################ttt|^^^^^^^^^^^^|ttt##~~~~~~T~#

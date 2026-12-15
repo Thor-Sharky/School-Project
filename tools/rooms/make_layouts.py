@@ -274,7 +274,7 @@ def vault(M):
     M.ent("chest_ornate", 21, 9, item="key", key_id="gold")
     M.ent("chest", 3, 12, item="coins", coins=15)
     M.ent("chest", 40, 12, item="heart", coins=8)
-    M.ents("candelabra", ((17, 8), (25, 8)))
+    M.ents("candelabra", ((19, 8), (23, 8)))   # flank the gold-key chest: its pool of light
     M.ents("brazier", ((11, 8), (32, 8), (11, 18), (32, 18)))
     M.ents("statue_priest", ((9, 12), (34, 12)))
     M.ents("statue", ((18, 23), (25, 23)))
