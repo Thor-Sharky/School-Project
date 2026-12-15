@@ -3,7 +3,7 @@
 All notable changes to Dungeonbound. Versions follow semantic versioning
 (MAJOR.MINOR.PATCH). Archived builds of every release are in `releases/`.
 
-## [2.0.0] — in development
+## [2.0.0] — 2026-12-15
 
 A complete rework of the game based on the *2D Pixel Art, Animation and
 Top-Down Game Design Handbook*. See `docs/DESIGN.md` for the design brief.
@@ -37,6 +37,18 @@ Top-Down Game Design Handbook*. See `docs/DESIGN.md` for the design brief.
 - Room ambience loops: draughts and drips in the cells, running water in the cistern, hollow wind in the hall, a still hum in the vault, gusts and birds at the gate
 - Boss music for the Bone Warden's fight
 - Footsteps by floor: stone, muffled on carpets and bridges, gritty on earth
+
+### Readability fixes from the value audit
+- The knight carries a soft light, so the player stands out from every floor (grayscale audit: 2/5 rooms passed before, 5/5 after)
+- The vault's gold-key chest has gold straps and bands and stands between the dais candelabras (3 % → 30 % of its pixels separated)
+- Bats re-valued after four schemes were measured, so they read against the lit cistern water
+- `docs/VALUE_AUDIT.md`: method, evidence log and the remaining weak results
+
+### Documentation and checks
+- Style guide rewritten to the handbook's template (`docs/ART_STYLE.md`); quality rubric with evidence (`docs/RUBRIC.md`)
+- `test_assets` now rejects any sprite pixel outside the 50-colour palette
+- New screenshots of every room, the boss fight, the map, the menus and the remapping panel
+- 1,317 automated checks in 10 suites
 
 ### Player
 - Two-hit sword combo with anticipation, active and recovery frames read from the sprite sheet

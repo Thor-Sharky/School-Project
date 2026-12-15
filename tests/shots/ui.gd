@@ -1,7 +1,8 @@
 extends RefCounted
 ## Screenshot setup for Stage 7 UI. SCENARIO = menu | options | controls |
 ## hud | dialog | pause | pause_options (scene Main or MainMenu as needed).
-## Version 2: map | boss | damage | saved | debug | occlusion | prompt (Main).
+## Version 2: map | boss | boss_fight | damage | saved | debug | occlusion | prompt (Main).
+## NO_OBJECTIVE=1 hides the objective panel.
 func run(tree: SceneTree, scene: Node) -> void:
 	await tree.process_frame
 	var scenario := OS.get_environment("SCENARIO")
@@ -58,6 +59,20 @@ func run(tree: SceneTree, scene: Node) -> void:
 			var boss: Node = scene.hud.boss
 			boss.health.take_damage(6)
 			await _wait(tree, 8)
+		"boss_fight":
+			# the knight inside the stair hall, the Warden awake and coming down
+			await _wait(tree, 10)
+			var seal2: ArenaSeal = null
+			for n in scene.dungeon.find_children("*", "Node2D", true, false):
+				if n is ArenaSeal:
+					seal2 = n
+			scene.player.global_position = seal2.global_position + Vector2(0, -56)
+			scene.player.facing = Vector2.UP
+			await _wait(tree, 30)
+			seal2.engage()
+			await _wait(tree, int(OS.get_environment("WAIT")) if OS.get_environment("WAIT") != "" else 70)
+			scene.hud.boss.health.take_damage(4)
+			await _wait(tree, 8)
 		"damage":
 			await _wait(tree, 20)
 			scene.player.health.take_damage(1)
@@ -89,6 +104,12 @@ func run(tree: SceneTree, scene: Node) -> void:
 			scene.player.global_position = chest.global_position + Vector2(0, 16)
 			scene.player.facing = Vector2.UP
 			await _wait(tree, 70)
+	# NO_OBJECTIVE=1: hide the objective panel (warping skips the story, so it
+	# would still show the first room's objective)
+	if OS.get_environment("NO_OBJECTIVE") == "1" and scene.get("hud") != null:
+		scene.hud.set("_objective_poll", 999.0)
+		scene.hud.objective_panel.hide()
+		await _wait(tree, 1)
 
 
 func _wait(tree: SceneTree, frames: int) -> void:

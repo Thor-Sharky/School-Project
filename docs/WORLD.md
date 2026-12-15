@@ -31,16 +31,22 @@ from one room into the next.
 
 1. **The Forgotten Cells** (start). The knight's cell has broken bars. A
    corridor runs past the other cells. An arched doorway leads down into the
-   guard room (training dummy, weapon racks, armour stands, a table).
-2. A fortified corridor runs east past a guard post into the **Flooded
-   Cistern**. Clear it and the **Iron Key** appears on the landing.
+   guard room (training dummy, weapon racks, armour stands, a table) and the
+   first **sun shrine**.
+2. A fortified corridor runs east past a guard post (one slime: the first
+   test) into the **Flooded Cistern**. Clear its slimes and the **Iron Key**
+   appears on the landing. Optional: the storeroom's three sun braziers, lit
+   so they burn together, reveal a heart container.
 3. The iron door at the top of the landing opens onto a stair up into the
    **Hall of Bones**. Defeat its skeletons and the gate in the west transept
-   rises.
-4. The gate leads to the **Treasure Vault**. The ornate chest on the dais
-   holds the **Gold Key**.
+   rises. A lever at the foot of a forgotten stair behind the ossuary opens a
+   **shortcut** back down to the cells, and a cracked wall hides an alcove.
+4. The gate leads to the **Treasure Vault**, a safe room with the second
+   shrine. The gold-banded chest on the dais holds the **Gold Key**.
 5. Back through the hall: the gold door in the east transept opens into the
-   **Gate of Dawn**. Climb the grand staircase into daylight.
+   **Gate of Dawn**. A last shrine waits in the east chapel. At the top of the
+   grand staircase the **Bone Warden** wakes, a ward seals the stair hall, and
+   the exit opens only when it falls.
 
 ## Architectural language
 
@@ -69,8 +75,8 @@ barrels and straw.
 | Forgotten Cells | prison | a row of 5 cells off a long corridor; the guard room below it through an arch; a closet; a fortified corridor and guard post to the east | broken bars in the start cell, straw bedding, buckets, chains; armour, weapon racks and a training dummy in the guard room; a collapsed stair in the west |
 | Flooded Cistern | waterworks and storage | a landing with steps down into a pillared hall; a water channel crossed by 3 bridges; a pond in the flooded corner; a service corridor to a storeroom | brick piers, wall spouts feeding the channel, collapsed masonry in the NE corner, shelves, sacks and barrels in the storeroom |
 | Hall of Bones | processional nave, now an ossuary | a 96-tile nave with two colonnades; two transepts (the gate and the gold door); an octagonal apse with a raised altar; small side chapels; a collapsed east end | skull niches along the walls, sarcophagi in the chapels, fallen and broken columns, rubble and cracks where the roof came down |
-| Treasure Vault | reliquary | an octagon around a dais with balustrades, two side alcoves, an entrance vestibule | marble and sun inlays, candelabras, priest statues, the ornate chest on the dais |
-| Gate of Dawn | the temple's original entrance | an antechamber with columns; a grand staircase between balustrades up to the exit; a small east shrine through an arch | the oldest, most weathered masonry, roots, earth and moss on the floor, shafts of daylight falling down the stairs |
+| Treasure Vault | reliquary; a safe reward room | an octagon around a dais with balustrades, two side alcoves, an entrance vestibule | marble and sun inlays, priest statues, the gold-banded chest on the dais between two candelabras |
+| Gate of Dawn | the temple's original entrance; the boss arena | an antechamber with columns; a grand staircase between balustrades up to the exit; a small east shrine through an arch | the oldest, most weathered masonry, roots, earth and moss on the floor, shafts of daylight falling down the stairs, the Bone Warden waiting at the top |
 
 ## Composition rules
 
@@ -92,7 +98,29 @@ below enforce them:
 - **Readable depth.** Lintels and arches are drawn on a y-sorted Overhead
   layer, so the knight walks *under* them.
 
-## What changed from the first version
+## What changed in version 2
+
+The map is the same building; v2 changed what happens in it (see
+`docs/DESIGN.md` for the reasons):
+
+- **Encounters teach, test, combine and remix.** One slime at the guard post,
+  then the cistern's slimes, crimson slimes and bats; a lone skeleton in the
+  hall before the archers and the mixed group; a remix in the antechamber; the
+  boss last. The vault has no enemies.
+- **Shrines** in the cells, the vault and the gate are the only save points.
+- **A shortcut**: the forgotten stair from the hall down to the cells,
+  opened by a lever from the hall's side only.
+- **An optional puzzle** (storeroom braziers) and **a secret** (the cracked
+  wall).
+- **The boss arena**: an arena seal closes the stair hall when the Bone
+  Warden wakes.
+- **Low obstacles**: dais risers and balustrades stop walkers but not arrows,
+  bats or the knight's view.
+- **Value fixes** from the grayscale audit (`docs/VALUE_AUDIT.md`): the dais
+  candelabras now flank the gold-key chest, so the vault's goal stands in a
+  pool of light.
+
+## The first redesign (version 1.0.0)
 
 The first version of the dungeon was five separate rectangles with the same
 3-row walls, symmetric 2x3 pillar blocks, a rug in the middle and props spread

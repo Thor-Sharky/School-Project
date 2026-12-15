@@ -23,7 +23,7 @@ the combat contract (45.1), the enemy sheet (61.3) and the room sheet (61.2).
 | World structure | One handcrafted, connected fortress (linear critical path with an optional room, a secret and a shortcut) |
 | Progression | Key gates (iron, gold), a cleared-room gate, an arena gate for the boss, a lever shortcut, heart containers |
 | Platform and controls | Desktop; keyboard, mouse or gamepad; every action can be remapped |
-| Visual and audio identity | Dark violet stone lit by pools of warm fire; crimson and gold reserved for the player, danger and rewards; each region has its own masonry, palette accent and ambient sound |
+| Visual and audio identity | Dark violet stone lit by pools of warm fire; the knight carries a soft light so the player always reads first (`docs/VALUE_AUDIT.md`); crimson and gold reserved for the player, danger and rewards; each region has its own masonry, palette accent and ambient sound |
 | What makes it distinct | Every room is a believable part of one building, and every enemy is a different question the player has to answer |
 
 ## 2. Design pillars
@@ -82,7 +82,7 @@ Fairness rules (handbook 43.3, 44.3):
 
 ## 6. Saving, checkpoints and failure (handbook 48.3, 54)
 
-- Praying at a shrine (E) heals the knight to full and saves the game. This is the only save trigger, and the HUD confirms it ("Progress saved").
+- Praying at a shrine (E) heals the knight to full and saves the game. This is the only save trigger, and the HUD confirms it ("Game saved").
 - The save is one JSON file (`user://savegame.json`) with a format version, stable IDs for every persistent object (`<room id>/<node name>`), the last shrine, hearts, coins, keys, statistics and world flags. It is written atomically (temporary file, then rename). Unreadable or newer-format files are ignored with a notice.
 - On death the *You Fell* screen offers **Rise at the shrine**: the world returns to the state of the last save. Rooms cleared before the save stay cleared; bosses stay defeated.
 - The main menu offers **Continue** when a save exists.

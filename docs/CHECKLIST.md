@@ -126,9 +126,10 @@ Design contract: `docs/DESIGN.md`. Handbook chapters in brackets.
 - [x] Tests: tests/suites/test_ui_v2.gd (options, remapping, HUD, objectives, map, debug view, occlusion, audio)
 
 **V2-5 Verification and release** [23, 25, 33, 35, 58]
-- [ ] Grayscale / value audit of in-game screenshots
-- [ ] Style guide rewritten to the handbook's template; quality rubric with evidence
-- [ ] README, CHANGELOG, KNOWN_BUGS updated; screenshots; `releases/v2.0.0/`
+- [x] Grayscale / value audit of in-game screenshots: measured per actor (`tests/shots/value_audit.gd`, `tools/value_audit.py`), three targeted fixes re-tested, remaining weak results logged (`docs/VALUE_AUDIT.md`)
+- [x] Style guide rewritten to the handbook's template (`docs/ART_STYLE.md`); quality rubric with evidence (`docs/RUBRIC.md`); palette now enforced by `test_assets`
+- [x] README, CHANGELOG, KNOWN_BUGS, WORLD and DESIGN updated; new screenshots in `docs/screenshots`; `releases/v2.0.0/`
+- [ ] Playtest with players who have not seen the game (handbook ch. 58): not possible in this environment; see `docs/RUBRIC.md`
 
 ## Not done / possible extensions
 - Not listened to on real speakers in this environment (no audio device in the container): sounds were checked numerically (levels, DC offset, clicks, loop seams) and through the engine's playback state.
